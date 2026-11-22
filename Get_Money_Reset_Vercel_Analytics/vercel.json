@@ -1,0 +1,89 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/resources/map-your-paycheck",
+      "destination": "/go/25-day-checklist/",
+      "permanent": true
+    },
+    {
+      "source": "/resources/review-recurring-charges",
+      "destination": "/go/25-day-checklist/",
+      "permanent": true
+    },
+    {
+      "source": "/resources/start-a-savings-plan",
+      "destination": "/go/25-day-checklist/",
+      "permanent": true
+    },
+    {
+      "source": "/resources/list-shared-housing-costs",
+      "destination": "/go/25-day-checklist/",
+      "permanent": true
+    },
+    {
+      "source": "/products/25-day-checklist",
+      "destination": "/go/25-day-checklist/",
+      "permanent": true
+    },
+    {
+      "source": "/products/financial-reset-scorecard",
+      "destination": "/go/25-day-checklist/",
+      "permanent": true
+    },
+    {
+      "source": "/go/financial-reset-scorecard",
+      "destination": "/go/25-day-checklist/",
+      "permanent": true
+    },
+    {
+      "source": "/products/where-is-my-money-going",
+      "destination": "/go/25-day-checklist/",
+      "permanent": true
+    },
+    {
+      "source": "/go/where-is-my-money-going",
+      "destination": "/go/25-day-checklist/",
+      "permanent": true
+    },
+    {
+      "source": "/products/grocery-savings-quickstart",
+      "destination": "/go/25-day-checklist/",
+      "permanent": true
+    },
+    {
+      "source": "/go/grocery-savings-quickstart",
+      "destination": "/go/25-day-checklist/",
+      "permanent": true
+    },
+    {
+      "source": "/products/next-payday-survival-planner",
+      "destination": "/go/25-day-checklist/",
+      "permanent": true
+    },
+    {
+      "source": "/go/next-payday-survival-planner",
+      "destination": "/go/25-day-checklist/",
+      "permanent": true
+    },
+    {
+      "source": "/resources",
+      "destination": "/go/25-day-checklist/",
+      "permanent": true
+    },
+    {
+      "source": "/email/check-your-inbox",
+      "destination": "/go/25-day-checklist/check-your-inbox/",
+      "permanent": true
+    },
+    {
+      "source": "/email/try-again",
+      "destination": "/go/25-day-checklist/try-again/",
+      "permanent": true
+    }
+  ]
+}

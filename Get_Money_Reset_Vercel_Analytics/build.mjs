@@ -1,0 +1,500 @@
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { email, policies, socialLinks } from './content/site.mjs'
+
+import { funnelPath, checklistPath as leadPath, checklistInboxPath, checklistRetryPath, checklistThanksPath, starterKitPath, starterKitDownloadPath, starterKitRetryPath } from './content/funnel-routes.mjs'
+const leadLabel = 'Get the free checklist'
+const origin = 'https://www.getmoneyreset.com'
+const indexingPreference = process.env.PUBLIC_INDEXING
+const indexable = process.env.VERCEL_ENV !== 'preview' &&
+  (indexingPreference === 'true' || (indexingPreference === undefined && process.env.VERCEL_ENV === 'production'))
+import { checklistFunnel } from './assets/funnel-tracking.js'
+import { product as starterKit, spreadsheet } from './server/starter-kit.mjs'
+
+const analyticsEnabled = process.env.VERCEL_ENV === 'production'
+const analyticsScript = process.env.VERCEL_ANALYTICS_SCRIPT?.trim()
+if (analyticsScript && !/^\/(?:[a-zA-Z0-9_-]+\/)+script\.js$/.test(analyticsScript)) {
+  throw new Error('VERCEL_ANALYTICS_SCRIPT must be a site-relative path ending in /script.js')
+}
+
+const checkoutEnabled = process.env.ENABLE_STARTER_KIT_CHECKOUT === 'true'
+const signupEnabled = process.env.ENABLE_EMAIL_SIGNUP === 'true'
+const catalog = JSON.parse(await readFile('content/catalog.json', 'utf8'))
+const families = ['Free tools', 'Budgeting', 'Saving & spending', 'Debt & credit', 'Housing & household', 'Courses', 'Long-term planning', 'Software & memberships', 'Guided programs']
+const covers = {6:'01-frugal-living-starter-kit', 12:'03-meal-system', 24:'02-roommate-toolkit', 28:'04-30-day-money-reset'}
+const pages = []
+
+const escape = value => String(value).replace(/[&<>"']/g, character => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+})[character])
+const e = escape
+const link = (label, href, style = '') => `<a ${style ? `class="${style}" ` : ''}href="${e(href)}">${e(label)}</a>`
+const icon = name => `<img class="icon" src="/assets/icons/${name}.svg" alt="" width="24" height="24">`
+const section = (body, style = '') => `<section class="section ${style}"><div class="wrap">${body}</div></section>`
+const intro = (title, description, eyebrow = '') => section(`<div class="narrow">${eyebrow ? `<p class="eyebrow">${e(eyebrow)}</p>` : ''}<h1>${e(title)}</h1><p class="lede">${e(description)}</p></div>`, 'intro')
+const card = ({ title, summary, href, label = 'Read more', glyph, topic, cover, level = 3 }) => `<article class="card">${cover ? `<div class="cover"><img src="/assets/covers/${cover}.png" width="960" height="1200" alt="" loading="lazy"></div>` : ''}<div class="card-body">${glyph ? icon(glyph) : ''}${topic ? `<p class="eyebrow">${e(topic)}</p>` : ''}<h${level}>${e(title)}</h${level}><p>${e(summary)}</p>${href ? link(label, href, 'text-link') : ''}</div></article>`
+const grid = (items, cols = 3) => `<div class="grid cols-${cols}">${items.map(card).join('')}</div>`
+const contact = (subject = '') => `mailto:${email}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`
+const add = (path, title, description, purpose, conversion, body, options = {}) => pages.push({path, title, description, purpose, conversion, body, ...options})
+const cover = (name, alt = '') => `<img class="product-art" src="/assets/covers/${name}.png" width="960" height="1200" alt="${e(alt)}">`
+
+function signup() {
+  return `<form class="signup" action="/api/subscribe" method="post" id="signup">
+    <label for="sub-email">Email address</label>
+    <div class="signup-row">
+      <input required id="sub-email" name="email" aria-describedby="signup-consent" type="email" maxlength="254" autocomplete="email" inputmode="email" ${signupEnabled ? '' : 'disabled'}>
+      <button class="button" type="submit" ${signupEnabled ? '' : 'disabled'}>Send my checklist</button>
+      <p class="small" id="signup-consent">By selecting “Send my checklist,” you agree to receive the PDF and occasional marketing emails, including money tips, from Get Money Reset. Unsubscribe anytime. ${link('Privacy policy', '/legal/privacy/')}</p>
+    </div>
+    <div hidden><label for="profile-url">Website</label><input id="profile-url" name="website" tabindex="-1" autocomplete="off"></div>
+  </form>`
+}
+
+const homeQuestions = [
+  ['Do I need a budget before I start?', 'No. Start with one expense, your next payday, or a week of spending. Add more as you go.'],
+  ['Is the 25-Day Checklist free?', `Yes. We’ll email you the PDF once you’ve signed up and confirmed your address if prompted.`, link(leadLabel, leadPath, 'button secondary')],
+  ['Do I have to do the checklist in 25 days?', 'You can work through the tasks at your own pace and pick up where you left off.'],
+  ['What else will I get by email?', 'You’ll receive practical tips and occasional updates from Get Money Reset. You can unsubscribe from any marketing email.']
+]
+const accordion = questions => `<div class="faq">${questions.map(([question, answer, action = '']) => `<details><summary>${e(question)}${icon('chevron-down')}</summary><p>${answer}</p>${action}</details>`).join('')}</div>`
+const homeHero = section(`<div class="editorial-hero">
+  <div class="editorial-hero-copy">
+  <h1>Make sense of your everyday money.</h1>
+  <p class="lede">Get Money Reset makes guides and workbooks for planning around payday, keeping track of bills, and understanding where your money goes.</p>
+  <div class="hero-actions">${link('See the 25-Day Checklist', leadPath, 'button')}</div>
+  <p class="hero-offer">Free PDF. Sent by email after you sign up.</p></div>
+  <figure class="product-spread" aria-label="Get Money Reset digital products and sample spreadsheet views">
+    <img class="spread-checklist" src="/assets/covers/25-day-checklist.webp" width="480" height="600" alt="25-Day Checklist cover">
+    <img class="spread-course" src="/assets/covers/04-30-day-money-reset.png" width="960" height="1200" alt="30-Day Money Reset cover">
+    <img class="spread-meal" src="/assets/covers/03-meal-system.png" width="960" height="1200" alt="Meal System cover">
+    <img class="spread-roommate" src="/assets/covers/02-roommate-toolkit.png" width="960" height="1200" alt="Roommate Toolkit cover">
+    <img class="spread-expense" src="/assets/covers/expense-tracker-preview.webp" width="600" height="340" alt="Sample Expense Tracker sheet with dates, spending categories, and amounts.">
+    <img class="spread-savings" src="/assets/covers/savings-goals-preview.webp" width="600" height="340" alt="Sample Savings Goals sheet showing target amounts and amounts saved.">
+    <img class="spread-starter" src="/assets/covers/01-frugal-living-starter-kit.png" width="960" height="1200" fetchpriority="high" alt="Frugal Living Starter Kit cover">
+  </figure>
+</div>`, 'editorial-masthead')
+const homeLesson = section(`<div class="editorial-split">
+  <div><h2>What has to last until payday?</h2>
+  <p class="lede">Start with the money available today. Set aside the bills and essentials you expect to pay before your next paycheck. If you’re unsure of an amount, mark it as an estimate so you know what to check.</p>
+  ${link(leadLabel, leadPath, 'button secondary')}</div>
+  <div class="lesson-sheet"><div class="sheet-heading">${icon('calendar')}<h3>Before Friday payday</h3></div>
+    <p class="payday-example-note">Illustrative example</p>
+    <dl><div><dt>Available today</dt><dd>$180</dd></div><div><dt>Phone bill due Thursday</dt><dd>−$65</dd></div><div><dt>Groceries before payday</dt><dd>−$45 estimated</dd></div><div class="payday-estimate"><dt>Estimated amount left</dt><dd>$70</dd></div></dl>
+    <p>Update the estimate once you know what groceries actually cost.</p>
+  </div></div>`, 'editorial-lesson payday-example')
+const startingPoints = [
+  { title: 'Budgeting and bills', summary: 'Put payday, due dates, and recurring bills in one place.', funnelUrl: null },
+  { title: 'Spending and saving', summary: 'Review grocery spending, check subscriptions, or plan for a savings goal.', funnelUrl: null },
+  { title: 'Housing and household costs', summary: 'Compare rent, utilities, and move-in costs before you commit.', funnelUrl: null }
+]
+const homeStartingPoints = section(`<div class="editorial-split">
+  <div class="starting-points-intro"><h2>Start with the expense you’re facing.</h2><p class="lede">Pick the topic that fits what’s on your plate this week.</p></div>
+  <ul class="editorial-list starting-points-list">${startingPoints.map(({ title, summary, funnelUrl }) => {
+    const copy = `<div><h3>${e(title)}</h3><p>${e(summary)}</p></div>`
+    return `<li>${funnelUrl ? `<a href="${e(funnelUrl)}">${copy}${icon('arrow-right')}</a>` : `<div class="starting-point-placeholder">${copy}</div>`}</li>`
+  }).join('')}</ul>
+</div>`, 'editorial-section home-starting-points')
+const homeToolPreview = section(`<div class="editorial-split">
+  <div class="tool-preview-copy"><h2>See where your money went.</h2>
+  <p class="lede">An expense tracker gives each purchase a date, a category, and an amount. At the end of the week, you can look back at groceries, transport, or any category you’re trying to understand.</p></div>
+  <figure class="tool-preview-figure">
+    <div class="tracker-card">
+      <div class="tracker-summary"><div><h3>Expense Tracker</h3><p>Oct 1–2 · Sample data</p></div><div><span>Total logged</span><strong>$134.52</strong></div></div>
+      <table aria-label="Sample expense entries">
+        <thead><tr><th scope="col">Date</th><th scope="col">Category</th><th scope="col">Amount</th></tr></thead>
+        <tbody><tr><td>Oct 1</td><td>Groceries</td><td>$96.42</td></tr><tr><td>Oct 2</td><td>Transport</td><td>$38.10</td></tr></tbody>
+      </table>
+    </div>
+    <figcaption>Adapted from the Budget &amp; Savings Planner.</figcaption>
+  </figure>
+</div>`, 'editorial-lesson home-tool-preview')
+const homeEmail = section(`<div class="editorial-split email-panel">
+  <div><p class="eyebrow">Free 25-Day Checklist</p><h2>Try one money task at a time.</h2>
+  <p>Get a PDF with 25 practical prompts for reviewing everyday spending. Start with a task that fits your week.</p>
+  ${link(leadLabel, leadPath, 'button')}</div>
+  <div class="checklist-delivery"><h3>How to get your copy</h3><ol>
+    <li>Enter your email on the checklist page.</li>
+    <li>Confirm your email address if prompted.</li>
+    <li>Watch for the PDF in your inbox.</li>
+  </ol></div>
+</div>`, 'editorial-section home-checklist')
+const homeApproach = section(`<div class="editorial-split">
+  <div class="home-approach-copy"><h2>Work with the numbers you have.</h2>
+    <p class="lede">A budget can start with a bill, a payday, or one week of spending. You can fill in the gaps as you go.</p>
+    ${link('About Get Money Reset', '/about/', 'button secondary')}</div>
+  <ul class="home-approach-list">
+    <li>${icon('calendar')}<div><h3>Start with a real decision</h3><p>Use the next bill or purchase you need to plan for as your starting point.</p></div></li>
+    <li>${icon('clipboard')}<div><h3>Keep estimates visible</h3><p>Mark the numbers you still need to confirm so you can find them later.</p></div></li>
+    <li>${icon('check-circle')}<div><h3>Come back when things change</h3><p>Adjust your plan when a bill changes or a paycheck lands on a different day.</p></div></li>
+  </ul>
+</div>`, 'editorial-lesson home-approach')
+const homeFormats = section(`<div class="section-head"><h2>Choose a tool that fits the job.</h2><p class="lede">Start with the amount of time and detail that works for you.</p></div>
+<div class="home-format-grid">
+  <article>${icon('clipboard')}<h3>Checklists and guides</h3><p>Pick a task and follow the prompts. Useful when you want something you can finish in one sitting.</p></article>
+  <article>${icon('wallet')}<h3>Spreadsheets</h3><p>Use the same columns each week to track numbers you’ll want to compare or revisit.</p></article>
+  <article>${icon('book')}<h3>Courses</h3><p>Work through a topic in order when you want time to learn and practice each step.</p></article>
+</div>`, 'editorial-section home-formats')
+const homeWeeklyReview = section(`<div class="editorial-split">
+  <div class="weekly-review-copy"><h2>Give yourself a weekly reset.</h2><p class="lede">Pick a day you can come back to. Use the same three questions each week so you can pick up where you left off.</p></div>
+  <div class="weekly-review-card"><h3>Three questions for your next check-in</h3><ol>
+    <li>Which amounts did I confirm this week?</li>
+    <li>What’s due before I get paid again?</li>
+    <li>What’s one thing I can check or change next?</li>
+  </ol></div>
+</div>`, 'editorial-lesson home-weekly-review')
+const homeHelp = section(`<div class="editorial-split">
+  <div><h2>Need a hand with a product or order?</h2><p class="lede">Get in touch if you have a question before you buy or need help finding something you’ve already ordered.</p></div>
+  <ul class="editorial-list home-help-list">
+    <li><a href="/contact/"><div><h3>Ask about a product</h3><p>Find out what’s included or which format fits your needs.</p></div>${icon('arrow-right')}</a></li>
+    <li><a href="/support/"><div><h3>Get order or download help</h3><p>Find help with a purchase, delivery email, or file access.</p></div>${icon('arrow-right')}</a></li>
+  </ul>
+</div>`, 'editorial-section home-help')
+add('/', 'Budgeting Tools & Practical Money Guides', 'Plan around payday, track bills, and review everyday spending with Get Money Reset. Start with a free 25-Day Checklist delivered by email.', 'Introduce the brand, show how it teaches, and invite visitors to subscribe.', 'Confirmed email subscription.', homeHero + homeLesson + homeStartingPoints + homeToolPreview + homeEmail + homeApproach + homeFormats + homeWeeklyReview + homeHelp +
+  section(`<div class="editorial-split"><div class="home-faq-intro"><h2>Before you get started</h2><p class="lede">A few answers about the checklist and where to begin.</p></div>${accordion(homeQuestions)}</div>`, 'editorial-section home-faq'))
+
+add('/about/', 'About Our Practical Money Education', 'Learn how Get Money Reset LLC helps adults plan around payday, organize bills, and review everyday spending with practical guides and budgeting tools.', 'Explain who Get Money Reset serves, what it makes, and how it teaches.', 'Read about the brand and its approach.',
+  section(`<div class="editorial-split"><div>
+    <p class="eyebrow">About Get Money Reset</p><h1>Practical money education for everyday life.</h1>
+    <p class="lede">Get Money Reset LLC makes guides, workbooks, and spreadsheets for people who want a clearer picture of their bills, spending, and savings.</p>
+    <p>We build for the moments when you’re looking at a bill, waiting for payday, or trying to make a plan with numbers that keep changing.</p>
+  </div><div class="about-tools">
+    <h2>What we help you do</h2>
+    <ul><li>${icon('calendar')}<span>See what’s due before your next paycheck.</span></li><li>${icon('wallet')}<span>Find out where your spending went.</span></li><li>${icon('home')}<span>Work through decisions about groceries, rent, and shared costs.</span></li></ul>
+  </div></div>`, 'intro about-hero') +
+  section(`<div class="editorial-split"><div><h2>Why we built Get Money Reset</h2>
+    <p class="lede">An annual budget can wait when what you need to know is whether the next paycheck covers rent and groceries.</p>
+    <p>Our approach is to start with that decision, make the numbers visible, and build a routine you can return to when things change.</p>
+  </div><div class="principles">
+    <div><h3>Start with what you know</h3><p>Write down the dates and amounts you can confirm today.</p></div>
+    <div><h3>Keep estimates visible</h3><p>Label amounts you still need to check so you can update them later.</p></div>
+    <div><h3>Leave room to adjust</h3><p>Revisit the plan when a bill changes, an expense comes up, or payday moves.</p></div>
+  </div></div>`, 'editorial-section about-story') +
+  section(`<div class="editorial-split"><div><h2>Who we build for</h2><p class="lede">We build for adults who want to understand their money well enough to make the next decision with confidence.</p></div><div class="principles">
+    <div><h3>When payday and bills don’t line up</h3><p>A paycheck may arrive just after rent is due. A short list of dates and amounts helps you see which bills need attention first.</p></div>
+    <div><h3>When spending is hard to pin down</h3><p>Small purchases can be easy to forget. Looking back at a week of groceries, transportation, or subscriptions can give you a clearer starting point.</p></div>
+    <div><h3>When you’re sharing household costs</h3><p>Rent is only part of what it costs to share a home. Utilities, deposits, and move-in expenses are easier to discuss when everyone can see the same list.</p></div>
+  </div></div>`, 'editorial-values about-story') +
+  section(`<div class="editorial-split"><div><h2>What goes into our tools</h2><p class="lede">Each format serves a different purpose. We choose the format around the task someone needs to do.</p></div><div class="principles">
+    <div><h3>Guides and checklists</h3><p>A guide explains a task in plain language. A checklist helps you work through it one item at a time and see what’s left.</p></div>
+    <div><h3>Workbooks</h3><p>A worked example shows how to approach a decision. Space for your own notes lets you use the same approach with your dates and amounts.</p></div>
+    <div><h3>Spreadsheets</h3><p>Consistent columns make repeated work easier. For example, an expense tracker uses the same fields each week so you can compare what changed.</p></div>
+  </div></div>`, 'editorial-section about-story') +
+  section(`<div class="narrow about-closing"><h2>What we want people to take away</h2><p>Our goal is to make practical money skills easier to learn and use. Progress might mean knowing what’s due next, separating an estimate from an amount you’ve confirmed, or finding one expense you’re ready to review.</p><p>Those small decisions are worth understanding on their own. Over time, they give you a record you can look back on and a routine you can adapt as life changes.</p><p>Get Money Reset provides general financial education. Examples use illustrative numbers so you can see how a tool works.</p></div>`, 'editorial-values'))
+
+add('/mission/', 'Our mission', 'Get Money Reset helps more people build practical money skills through plain-language education and useful tools.', 'Explain the educational mission and teaching standards.', 'Visit the checklist signup page.', intro('Our mission', 'We want more people to understand their money well enough to make their own everyday decisions. That starts with education people can use in the middle of real life.') + section(`<div class="section-head"><h2>What that looks like in practice</h2></div>${grid([
+  {title:'Teach the next step', summary:'Show how to list a bill, understand an expense, or make a plan before asking people to build a whole budget.', glyph:'clipboard'},
+  {title:'Leave room for real life', summary:'People have different incomes, obligations, and time. We build around small steps and routines you can revisit.', glyph:'calendar'},
+  {title:'Explain what we know', summary:'We label examples and estimates clearly, so readers can make decisions using the facts they have.', glyph:'info'}
+])}<div class="action-row">${link(leadLabel, leadPath, 'button')}</div>`, 'plain'))
+
+const productPath = product => product.id <= 5 ? leadPath : `/products/${product.slug}/`
+const featured = catalog.filter(product => covers[product.id])
+const catalogCards = featured.map(product => ({...product, href:productPath(product), label:`View ${product.title}`, topic:families[product.family-1], cover:covers[product.id]}))
+add('/products/', 'Product catalog', 'Browse Get Money Reset’s consumer tools, courses, workbooks, memberships, and guided programs by topic.', 'Help visitors find the relevant product by goal and format.', 'Open a product detail page.', intro('Find the right tool for what’s next.', 'Browse practical workbooks, courses, and tools for the money decisions you’re working on.', 'Product catalog') + section(`<div class="section-head"><p class="eyebrow">Featured collection</p><h2>Four places to start</h2><p>Compare the format and focus before deciding what fits.</p></div>${grid(catalogCards, 4)}`, 'plain') +
+  section(`<h2>Browse by topic</h2><div class="catalog-search" hidden><label for="catalog-query">Search the catalog</label><input id="catalog-query" type="search" placeholder="Try bills, groceries, or housing"><p role="status" id="catalog-status"></p></div><nav class="topic-index" aria-label="Catalog topics">${families.slice(1).map((family,index) => link(family, `#topic-${index+2}`)).join('')}</nav>
+  <section class="section-head"><h3>Free checklist</h3><p>Get the 25-Day Checklist by email.</p>${link(leadLabel, leadPath, 'text-link')}</section>
+  ${families.slice(1).map((family,index) => `<section class="catalog-group" id="topic-${index+2}"><h3>${e(family)}</h3><ul class="catalog-list">${catalog.filter(product => product.family === index+2).map(product => `<li data-product="${e(product.summary)}"><a href="${productPath(product)}"><strong>${e(product.title)}</strong><span>${e(product.format)}</span>${icon('arrow-right')}</a></li>`).join('')}</ul></section>`).join('')}`, 'soft'))
+
+for (const product of catalog.filter(product => product.id > 5)) {
+  const {id, title, format, summary, family} = product
+  const visual = covers[id] ? cover(covers[id], `${title} cover`) : ''
+  const details = `<h2>Product details</h2><dl class="facts"><div><dt>Format</dt><dd>${e(format)}</dd></div><div><dt>Topic</dt><dd>${e(families[family-1])}</dd></div></dl>`
+  add(productPath(product), title, summary, 'Explain the product’s purpose and format.', 'Continue to the product funnel.', intro(title, summary, families[family-1]) +
+    section(`<div class="${visual ? 'two' : 'narrow'}"><div>${details}${link('Explore this product', funnelPath(product.slug), 'button')}${link('Back to catalog', '/products/', 'text-link back')}</div>${visual}</div>`, 'plain'))
+  if (funnelPath(product.slug) === starterKitPath) continue
+  const plannedAction = id === 21 ? 'Open the free hardship guidance.' : family === 9 && id >= 44 ? 'Request program information or enroll, depending on the approved offer.' : 'Complete Stripe Checkout for the matching offer.'
+  add(funnelPath(product.slug), `${title} | Product information`, summary, 'Dedicated funnel entry for campaign traffic and catalog referrals.', plannedAction, intro(title, summary, families[family-1]) +
+    section(`<div class="${visual ? 'two' : 'narrow'}"><div>${details}<div class="notice"><p>Availability and offer details will be posted at launch. For product questions, ${link('contact our team', '/contact/')}.</p></div><div class="inline-links">${link('Digital delivery', '/legal/digital-delivery/')}${link('Refund policy', '/legal/refunds/')}${link('Customer support', '/support/')}</div></div>${visual}</div>`, 'plain'), {noindex:true})
+}
+
+add(leadPath, 'Free 25-Day Spending Checklist', 'Review bills and everyday spending one task at a time with the free Get Money Reset 25-Day Checklist. Get the PDF by email.', 'Collect email requests for the free 25-Day Checklist.', 'Confirm the email address and receive the checklist.',
+  section(`<div class="editorial-split checklist-hero-grid">
+    <div class="checklist-hero-copy"><p class="eyebrow">Free 25-Day Checklist</p><h1>Where did your last paycheck go?</h1>
+    <p class="lede">Go through recent purchases, catch repeat charges, and find one expense worth a closer look. The free 25-Day Checklist gives you a small task to try each day, plus a place to record what actually changed.</p>
+    <div class="checklist-signup"><h2>Get the free PDF by email</h2><p class="checklist-signup-note">One email address. No payment or bank login.</p>${signup()}</div></div>
+    <figure class="checklist-spread">
+      <div class="checklist-fan" aria-hidden="true">
+        <div class="checklist-paper checklist-paper-left">
+          <small>DAILY ACTIONS</small><strong>Days 1–3</strong>
+          <ul><li>Review your spending</li><li>Choose one target</li><li>Find recurring charges</li></ul>
+          <p>My focus category</p><div class="checklist-paper-field"></div>
+        </div>
+        <div class="checklist-paper checklist-paper-right">
+          <small>SAVINGS TRACKER</small><strong>Running record</strong>
+          <div class="checklist-record"><span>Day</span><span>Money kept</span><span>01</span><span></span><span>02</span><span></span><span>03</span><span></span></div>
+          <p>Record actual changes.</p>
+        </div>
+        <img src="/assets/covers/25-day-checklist-brand.svg" width="1200" height="1500" fetchpriority="high" alt="">
+      </div>
+      <figcaption>25-Day Checklist with sample page layouts. 15-page fillable or printable PDF.</figcaption>
+    </figure>
+  </div>`, 'intro checklist-funnel') +
+  section(`<div class="editorial-split"><div><h2>Start with the expenses you already have.</h2><p class="lede">Pull up a recent statement, a bill, or a few receipts. Pick one area you’d like to understand better.</p></div><ul class="home-approach-list">
+    <li>${icon('calendar')}<div><h3>When bills are hard to track</h3><p>Write down which charges recur and when you expect them to hit. Keep any dates you still need to check visible.</p></div></li>
+    <li>${icon('wallet')}<div><h3>When everyday spending adds up</h3><p>Look at one category, like groceries or takeout, and notice what you spent and when.</p></div></li>
+    <li>${icon('clipboard')}<div><h3>When you’re ready to make a change</h3><p>Choose one expense to review. Write down what you decided so you can check later whether it helped.</p></div></li>
+  </ul></div>`, 'editorial-section checklist-detail') +
+  section(`<div class="editorial-split checklist-sample"><div class="checklist-sample-copy"><h2>Start with one charge you recognize.</h2>
+    <p class="lede">A spending review can start with something as small as a subscription. Write down when it renews, check whether you still use it, and decide whether it’s worth keeping.</p>
+    <p>That gives you a specific decision to make and a record you can come back to.</p></div>
+    <div class="lesson-sheet"><div class="sheet-heading">${icon('wallet')}<span>Day 3 · Find recurring charges</span></div>
+    <dl><div><dt>Charge</dt><dd>Streaming subscription</dd></div><div><dt>Amount</dt><dd>$12 per month</dd></div><div><dt>Next charge</dt><dd>April 18</dd></div></dl>
+    <p>Sample entry. Record whether you still use the service before deciding what to do.</p></div></div>`, 'editorial-lesson checklist-detail') +
+  section(`<div class="section-head"><h2>What’s in the 15-page checklist</h2><p class="lede">A setup page, 25 actions with checkboxes and writing prompts, and a two-page running record. Use the fillable PDF in a compatible reader or print it and write by hand.</p></div><div class="home-format-grid">
+    <article>${icon('calendar')}<h3>Days 1–5 · Find your starting point</h3><p>Review seven days of spending, choose one realistic target, find recurring charges, review an unused extra, and pause an impulse purchase.</p></article>
+    <article>${icon('clipboard')}<h3>Days 6–10 · Plan food spending</h3><p>Check what’s in your kitchen, plan three meals, compare shopping prices, make a grocery list, and replace one convenience buy.</p></article>
+    <article>${icon('wallet')}<h3>Days 11–15 · Review bills and fees</h3><p>Review your spending experiment, look for fee triggers, compare a household bill, plan a lower-cost trip, and use something you already have.</p></article>
+    <article>${icon('check-circle')}<h3>Days 16–20 · Revisit everyday costs</h3><p>Revisit a purchase you paused, choose a low-cost activity, agree on a shared cost, plan an irregular expense, and check whether an item can be returned.</p></article>
+    <article>${icon('calendar')}<h3>Days 21–25 · Review what changed</h3><p>Try a planned low-spend day, decide what to do with money freed up, make a reminder, review what changed, and choose a next step.</p></article>
+    <article>${icon('clipboard')}<h3>Your running record</h3><p>Log actual reductions across all 25 days. Keep estimates, refunds, and possible future savings separate.</p></article>
+    </div>`, 'editorial-section checklist-detail') +
+  section(`<div class="editorial-split"><div><h2>Make it easy to pick up again.</h2><p class="lede">You can pause whenever you need to. Before stopping, leave yourself a note about what you found and the next thing you want to check.</p></div>
+    <div class="lesson-sheet"><h3>What to keep track of</h3><dl><div><dt>Confirmed</dt><dd>Amounts you found on a bill, receipt, or statement.</dd></div><div><dt>Estimated</dt><dd>Amounts you’re using for now and still need to check.</dd></div><div><dt>Next step</dt><dd>One thing to look up or review next time.</dd></div></dl></div></div>`, 'editorial-lesson checklist-detail') +
+  section(`<div class="editorial-split"><div><h2>From signup to your inbox</h2><p class="lede">The checklist is free. You’ll need an email address to get your copy.</p></div><ol class="checklist-benefits">
+    <li>Request the checklist using the form above.</li><li>Confirm your email address if prompted.</li><li>Open the separate delivery email for the PDF.</li>
+    </ol></div>`, 'editorial-values checklist-detail') +
+  section(`<div class="editorial-split"><div><h2>Questions about the checklist?</h2></div>${accordion([
+    ['Do I need to finish in 25 days?', 'You can work through the tasks at your own pace and pick up where you left off.'],
+    ['Do I need a complete budget to start?', 'You can start with a single bill, a recent purchase, or an expense you’ve been meaning to review.'],
+    ['What if I can’t find the PDF email?', `Check for a confirmation message first, then check spam or promotions. If you still can’t find it, ${link('contact customer support', '/support/')}.`],
+    homeQuestions[3]
+  ])}</div>`, 'editorial-section checklist-detail') +
+  section(`<div class="band"><div><h2>Pick one spending task to try this week.</h2><p>Start with the free 25-Day Checklist.</p></div>${link('Get the free checklist', '#signup', 'button')}</div>`, 'editorial-values checklist-detail'))
+
+
+add('/contact/', 'Contact Get Money Reset', 'Contact Get Money Reset LLC about our budgeting guides, workbooks, accessibility, feedback, or business inquiries. Find dedicated help for existing orders.', 'Route questions to the right contact channel.', 'Email the team or open Customer Support.',
+  intro('Contact Get Money Reset', 'Ask about a guide, tell us what could be clearer, or get in touch about working together.') +
+  section(`<div class="service-grid">
+    <article class="service-card">${icon('mail')}<h2>Questions and feedback</h2><p>Ask what a tool includes, share feedback, or describe an accessibility issue. For an accessibility issue, tell us which page or file you were using and where you got stuck.</p>${link('Email general inquiries', contact('General inquiry'), 'button')}</article>
+    <article class="service-card">${icon('book')}<h2>Business inquiries</h2><p>Tell us who you’re with, what you have in mind, and how you’d like us to follow up.</p>${link('Email business inquiries', contact('Business inquiry'), 'button secondary')}</article>
+    <article class="service-card">${icon('download')}<h2>Help with an order</h2><p>Find the steps for a missing delivery email, a download problem, or a refund request.</p>${link('Open customer support', '/support/', 'button secondary')}</article>
+  </div>`, 'editorial-section') +
+  section(`<div class="band"><div><h2>Our email address</h2><p>Send general or business inquiries to ${link(email, contact())}.</p></div></div>`, 'editorial-values'))
+
+const faqs = [
+  ['Where do I find my digital order?', 'Search the inbox for the email address you used at checkout. Look for your receipt and a separate access email. Check spam or promotions, then email support if you still can’t find it.'],
+  ['What if a file or download link won’t open?', 'Try opening the link in your browser. If it still fails, tell us which product you ordered, what device you’re using, and what the error says.'],
+  ['Where is my free 25-Day Checklist?', 'If you’re new to the list, check for the confirmation message first. The checklist arrives in a separate email. If you can’t find either message, tell us which email address you used.'],
+  ['How do I ask about a refund?', 'Email support with the email address used at checkout, the product name, and the order reference if you have it.', link('Email about a refund', contact('Refund request'), 'button secondary faq-action')],
+  ['How can I stop marketing emails?', 'Use the unsubscribe link in a marketing email. If you’re having trouble finding or using it, email our team.']
+]
+add('/support/', 'Customer Support', 'Get help with Get Money Reset orders, missing emails, digital downloads, and refund requests. Find troubleshooting steps and contact customer support.', 'Help customers resolve delivery and access issues or contact the team.', 'Email customer support when help is needed.',
+  intro('Customer support', 'Get help with a purchase, a missing checklist email, or a digital file that won’t open.') +
+  section(`<div class="editorial-split service-support"><div><h2>Find an answer</h2>${accordion(faqs)}</div>
+    <section class="service-card"><h2>Email customer support</h2><p>For order and download issues, include:</p><ul>
+    <li>The email address you used at checkout</li><li>The product name and order reference, if available</li><li>What happened, including any error message</li>
+    </ul><p>Keep passwords and full card numbers out of your message.</p>${link('Email customer support', contact('Customer support'), 'button')}</section>
+  </div>`, 'editorial-section') +
+  section(`<div class="band"><div><h2>Asking about a product before buying?</h2><p>Use our contact page for product questions, feedback, and business inquiries.</p></div>${link('Go to Contact', '/contact/', 'button secondary')}</div>`, 'editorial-values'))
+
+add('/legal/', 'Policies and disclosures', 'Find the Get Money Reset pages for privacy, terms, refunds, digital delivery, and educational scope.', 'Provide a central policy directory.', 'Open the relevant policy.', intro('Policies and disclosures', 'Find information about using the site, accessing digital products, and contacting Get Money Reset LLC.') +
+  section(grid(policies.map(policy => ({...policy, level:2, href:`/legal/${policy.slug}/`, label:`View ${policy.title.toLowerCase()}`})), 2), 'plain'))
+
+const webPolicies = {
+  privacy: JSON.parse(await readFile('content/privacy-policy.json', 'utf8')),
+  terms: JSON.parse(await readFile('content/terms-and-conditions.json', 'utf8')),
+  refunds: JSON.parse(await readFile('content/refund-policy.json', 'utf8')),
+  'digital-delivery': JSON.parse(await readFile('content/digital-delivery-policy.json', 'utf8')),
+  'educational-disclaimer': JSON.parse(await readFile('content/educational-disclaimer.json', 'utf8'))
+}
+const policyText = text => e(text.replace(/\s+/g, ' ')).replaceAll(email, link(email, contact()))
+const policyBlock = block => {
+  const lines = block.split('\n')
+  if (/^\s*●/.test(block)) {
+    const items = block.trim().split(/(?:^|\n)\s*●\s*/).filter(Boolean)
+    return `<ul>${items.map(item => `<li>${policyText(item)}</li>`).join('')}</ul>`
+  }
+  if (['IMPORTANT LEGAL NOTICE', 'IMPORTANT NOTICE TO CUSTOMERS', 'IMPORTANT CUSTOMER NOTICE', 'IMPORTANT EDUCATIONAL NOTICE'].includes(lines[0])) return `<h2>${e(lines[0])}</h2><p>${policyText(lines.slice(1).join(' '))}</p>`
+  if (lines.length > 1 && /^(?:Get Money Reset LLC$|(?:Policy Version|Version|Document Version|Document Owner):)/.test(lines[0])) {
+    return `<p>${lines.map(policyText).join('<br>')}</p>`
+  }
+  return `<p>${policyText(block)}</p>`
+}
+for (const policy of policies) {
+  const document = webPolicies[policy.slug]
+  if (document) {
+    const [company, title, ...details] = document.preamble
+    const contents = `<nav class="privacy-contents" aria-label="${e(policy.title)} contents"><h2>On this page</h2><ul>${document.sections.flatMap(({level, title}, index) => level === 2 ? [`<li>${link(title, `#policy-${index}`)}</li>`] : []).join('')}</ul></nav>`
+    add(`/legal/${policy.slug}/`, policy.title, policy.summary, `Present the full ${policy.title.toLowerCase()}.`, 'Read the policy or contact the team.',
+      section(`<div class="narrow"><p class="eyebrow">${e(company)}</p><h1>${policyText(title)}</h1>${details.map(policyBlock).join('')}</div>`, 'intro') +
+      section(`<article class="narrow prose privacy-policy">${contents}${document.sections.map(({level, title, blocks}, index) => `<h${level} id="policy-${index}">${e(title)}</h${level}>${blocks.map(policyBlock).join('')}`).join('')}</article>`, 'plain'))
+    continue
+  }
+  add(`/legal/${policy.slug}/`, policy.title, policy.summary, `Provide a dedicated location for ${policy.title.toLowerCase()} information.`, 'Read the policy or contact the team.', intro(policy.title, policy.summary, 'Get Money Reset LLC') +
+    section(`<article class="narrow prose"><div class="notice"><p>Policy placeholder. Approved text will be added before this page is published. You can send policy questions to Get Money Reset LLC using the link below.</p></div><h2>Topics covered by this policy</h2><ul>${policy.scope.map(item => `<li>${e(item)}</li>`).join('')}</ul>
+      ${link('Ask our team a question', contact(policy.title), 'button secondary')}</article>`, 'plain'), {noindex:true})
+}
+
+const usd = cents => new Intl.NumberFormat('en-US', { style: 'currency', currency: starterKit.currency }).format(cents / 100)
+const kitPrice = usd(starterKit.cents)
+const spreadsheetConfigured = Boolean(process.env.STARTER_KIT_SPREADSHEET_BLOB_PATH?.trim())
+console.info(`Starter Kit checkout: ${checkoutEnabled ? 'enabled' : 'disabled'}; spreadsheet add-on: ${checkoutEnabled && spreadsheetConfigured ? 'enabled' : 'disabled'}`)
+const spreadsheetOffer = checkoutEnabled && spreadsheetConfigured ? `
+  <label class="checkout-bump">
+    <input type="checkbox" name="order_bump" value="${spreadsheet.sku}">
+    <span><strong>Add the Advanced Budgeting &amp; Savings Spreadsheet · ${usd(spreadsheet.cents)}</strong>
+    <small>Compare planned spending with actuals, track upcoming bills, and see your progress toward savings and debt payoff goals. Excel workbook (.xlsx).</small>
+    <small>${usd(starterKit.cents + spreadsheet.cents)} USD total with the add-on.</small></span>
+  </label>` : ''
+const kitCheckout = `<form id="starter-kit-order" class="kit-checkout" action="/api/starter-kit-checkout" method="post">${spreadsheetOffer}<button type="submit" class="button" ${checkoutEnabled ? '' : 'disabled'}>Buy the Starter Kit · ${kitPrice}</button></form>`
+
+
+add(starterKitPath, 'Frugal Living Starter Kit', 'A 25-page fillable or printable spending workbook. Review everyday expenses, build a flexible plan, and keep a reusable record for $7.95.', 'Sell the Frugal Living Starter Kit.', 'Complete Stripe Checkout.',
+  section(`<div class="editorial-split checklist-offer-hero">
+    <div><p class="eyebrow">Frugal Living Starter Kit</p><h1>Spend on what matters to you.</h1>
+    <p class="lede">You can see what left your account and still wonder what to change. This workbook helps you make sense of everyday spending, choose an adjustment that fits your life, and check whether it helped.</p>
+    <div class="hero-actions">${kitCheckout}${link('See what’s included', '#what-you-get', 'button secondary')}</div>
+    <p class="hero-offer">${kitPrice} USD · One-time purchase · Fillable or printable PDF</p>
+    ${checkoutEnabled ? '' : '<p class="hero-offer">Checkout is disabled in this preview.</p>'}</div>
+    <figure class="checklist-offer-cover"><div class="starter-kit-cover-stack"><img src="/assets/covers/01-frugal-living-starter-kit.png" width="960" height="1200" fetchpriority="high" alt="Get Money Reset Frugal Living Starter Kit cover"></div></figure>
+  </div>`, 'intro checklist-offer-section') +
+  section(`<div class="section-head"><h2 id="what-you-get">What you get in the 25-page workbook</h2></div>
+  <div class="home-format-grid">
+    <article>${icon('wallet')}<h3>A spending review and category map</h3><p>Get a clearer picture of where your money is going and which expenses you have room to adjust.</p></article>
+    <article>${icon('clipboard')}<h3>A flexible spending plan</h3><p>Work through decisions about food, bills, shopping, and routines alongside your essential expenses.</p></article>
+    <article>${icon('calendar')}<h3>A tracker and monthly review</h3><p>Keep a record of what you tried, revisit what changed, and carry your action plan into the next month.</p></article>
+  </div>`, 'editorial-section checklist-offer-section') +
+  section(`<div class="editorial-split checklist-status">
+    <div><h2>Built for the spending decisions you already make.</h2><p class="lede">Use the workbook when you want to turn a review into something you can keep using. Work through it over several short sessions and revisit the parts that fit when your bills, schedule, or priorities change.</p></div>
+    <div class="lesson-sheet"><h3>What to expect</h3><ul class="checklist-benefits"><li>A standalone workbook you can start at your own pace.</li><li>A fillable PDF for a reader that saves form entries, with the option to print.</li><li>General financial education with room to use your own numbers.</li></ul></div>
+  </div>`, 'editorial-lesson checklist-offer-section') +
+  section(`<div class="editorial-split"><div><h2>Questions before you buy?</h2></div>${accordion([
+    ['Can I use it on paper?', 'Yes. Print the pages you want to use, or type into the PDF in a reader that supports saving form entries.'],
+    ['Do I need the free checklist first?', 'You can use the Starter Kit on its own. The free checklist is a separate resource.'],
+    ['How do I get the workbook?', 'After Stripe verifies payment, download the PDF in the same browser and save a copy to your device.'],
+    ['Is there a specific savings target?', 'The workbook helps you understand your spending and review what changes. Your results depend on your circumstances.']
+  ])}</div>`, 'editorial-section checklist-offer-section') +
+  section(`<div class="band"><div><h2>Make your next spending decision with a plan.</h2><p>${kitPrice} USD · One-time purchase · ${link('Read the refund policy', '/legal/refunds/')}</p></div><button type="submit" form="starter-kit-order" class="button" ${checkoutEnabled ? '' : 'disabled'}>Buy the Starter Kit</button></div>`, 'editorial-values checklist-offer-section'), {noindex:!checkoutEnabled})
+
+add(starterKitDownloadPath, 'Download your Frugal Living Starter Kit', 'Save your purchased Starter Kit PDF.', 'Offer a verified customer download.', 'Download the PDF.',
+  intro('Download your Starter Kit', 'Save a copy of the PDF to your device. If you have trouble accessing it, contact us with your Stripe receipt details.') +
+  section(`<div class="hero-actions">${checkoutEnabled ? link('Download the PDF', '/api/starter-kit-download', 'button') : '<button type="button" class="button" disabled>Download the PDF</button>'}${link('Get order help', '/support/', 'button secondary')}</div>
+  <p id="spreadsheet-download" hidden>${link('Download the budgeting spreadsheet (.xlsx)', '/api/starter-kit-download?file=spreadsheet', 'button secondary')}</p>`, 'plain'), {noindex:true})
+
+add(starterKitRetryPath, 'Starter Kit checkout help', 'Get help with Starter Kit payment or access.', 'Help customers recover from a checkout or download issue.', 'Contact support or return to the offer.',
+  intro('Let’s get your order sorted out.', 'If you already paid, contact support with the email you used at checkout and your Stripe receipt details. If you haven’t paid, you can return to the offer.') +
+  section(`<div class="hero-actions">${link('Get order help', '/support/', 'button')}${link('Return to the Starter Kit', starterKitPath, 'button secondary')}</div>`, 'plain'), {noindex:true})
+
+const checklistFollowUp = ({ status, instructions, helpTopic, placement }) =>
+  section(`<div class="narrow checklist-delivery">
+    <h1>${e(status)}</h1>
+    <p class="lede">${e(instructions)}</p>
+    <details class="checklist-delivery-help">
+      <summary>Can’t find your checklist email?</summary>
+      <p>Check Spam or Promotions. If you still need help, ${link('contact our team', contact(helpTopic))}.</p>
+    </details>
+  </div>`, 'intro') +
+  section(`<div class="editorial-split checklist-follow-up">
+    <div><p class="eyebrow">Optional workbook</p>
+      <h2>Frugal Living Starter Kit</h2>
+      <p class="lede">Use the 25-page workbook to review your expenses, choose what to change, and track what works for you.</p>
+      <div class="hero-actions"><a class="button secondary" data-carry-campaign href="${e(starterKitPath + '?' + new URLSearchParams({ funnel_id: checklistFunnel, offer_placement: placement }))}">See the Starter Kit · ${kitPrice}</a></div>
+      <p class="hero-offer">One-time purchase in USD. Your free checklist arrives separately.</p>
+    </div>
+    <figure class="checklist-offer-cover"><div class="starter-kit-cover-stack"><img src="/assets/covers/01-frugal-living-starter-kit.png" width="960" height="1200" loading="lazy" alt="Get Money Reset Frugal Living Starter Kit cover"></div></figure>
+  </div>`, 'editorial-section checklist-follow-up-section')
+
+add(checklistInboxPath, 'Check your inbox for the 25-Day Checklist', 'Confirm your email to get your free checklist and explore the Frugal Living Starter Kit.', 'Explain email confirmation and introduce the Starter Kit.', 'Confirm via email or view the Starter Kit sales page.',
+  checklistFollowUp({
+    status: 'Check your inbox to confirm.',
+    instructions: 'New subscribers, confirm your address to receive the free checklist in a separate email.',
+    helpTopic: '25-Day Checklist request',
+    placement: 'checklist_inbox'
+  }), {noindex:true})
+
+add(checklistThanksPath, 'Thanks for confirming your email', 'Find your free checklist delivery email and explore the Frugal Living Starter Kit.', 'Confirm the delivery step and introduce the Starter Kit.', 'View the Starter Kit sales page.',
+  checklistFollowUp({
+    status: 'Find your free 25-Day Checklist',
+    instructions: 'Look for a separate email from Get Money Reset with your free checklist.',
+    helpTopic: '25-Day Checklist delivery',
+    placement: 'checklist_thank_you'
+  }), {noindex:true})
+
+add(checklistRetryPath, 'Try your signup again', 'Get help completing your Get Money Reset email signup.', 'Recover from an unsuccessful signup.', 'Retry signup.', intro('We couldn’t complete your signup', 'Check the email address and try again. If the problem continues, contact our team.') + section(`<div class="narrow">${`<a class="button" href="${leadPath}" data-carry-campaign>Try again</a>`}${link('Contact support', '/support/', 'text-link back')}</div>`, 'plain'), {noindex:true})
+const sitemapSections = [
+  ['Main pages', ['/', '/about/', '/mission/', '/products/', '/contact/', '/support/']],
+  ['Checklist and Starter Kit', [leadPath, starterKitPath]],
+  ...families.slice(1).map((family, index) => [
+    family,
+    catalog.filter(product => product.id > 5 && product.family === index + 2).map(productPath)
+  ]),
+  ['Policies and disclosures', ['/legal/', ...policies.map(({slug}) => `/legal/${slug}/`)]]
+]
+const productPreviews = pages.filter(page =>
+  page.path.startsWith('/go/') && page.path.split('/').length === 4 &&
+  page.path !== leadPath && page.path !== starterKitPath
+)
+
+add('/sitemap/', 'Site map', 'Browse Get Money Reset’s main pages, checklist, Starter Kit, product catalog, and policies.', 'Provide a human-readable website directory.', 'Find a destination page.',
+  intro('Site map', 'Find a product, the free checklist, customer support, or a policy.') +
+  section(`<div class="narrow prose">${sitemapSections.map(([heading, paths]) =>
+    `<h2>${e(heading)}</h2><ul>${paths.map(path => linkList(pages.find(page => page.path === path))).join('')}</ul>`
+  ).join('')}<details><summary>Upcoming product offer pages</summary><ul>${productPreviews.map(linkList).join('')}</ul></details></div>`, 'plain'))
+const notFound = {path:'/404.html', title:'Page not found', description:'Find your way back to Get Money Reset.', purpose:'Recover from an invalid address.', conversion:'Return home.', noindex:true, body:intro('Page not found', 'The page may have moved or the address may be incomplete.') + section(link('Go to the homepage', '/', 'button'), 'plain')}
+
+function linkList(page) { return `<li>${link(page.path === '/' ? 'Home' : page.title, page.path)}</li>` }
+
+function layout(page) {
+  const title = `${page.title} | Get Money Reset`
+  const canonical = `${origin}${page.path}`
+  const nav = [['About','/about/'], ['Products','/products/'], ['Support','/support/']]
+  const navLinks = nav.map(([label, path]) => `<a href="${path}"${page.path === path ? ' aria-current="page"' : ''}>${label}</a>`).join('')
+  const isHome = page.path === '/'
+  const isAbout = page.path === '/about/'
+  const homeStructuredData = isHome ? JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebSite', '@id': `${origin}/#website`, url: `${origin}/`, name: 'Get Money Reset', inLanguage: 'en-US', publisher: { '@id': `${origin}/#organization` } },
+      { '@type': 'Organization', '@id': `${origin}/#organization`, name: 'Get Money Reset', legalName: 'Get Money Reset LLC', url: `${origin}/`, logo: `${origin}/assets/logos/compact.webp`, sameAs: socialLinks.map(({ href }) => href) }
+    ]
+  }) : ''
+  const footerGroups = [
+    ['Get started', [[leadLabel, leadPath], ['About', '/about/'], ['Our mission', '/mission/'], ['Site map', '/sitemap/']]],
+    ['Get help', [['Customer support', '/support/'], ['Contact us', '/contact/']]],
+    ['Policies', policies.map(policy => [policy.title, `/legal/${policy.slug}/`])]
+  ]
+  return `<!doctype html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${e(title)}</title><meta name="description" content="${e(page.description)}">
+${!indexable || page.noindex ? '<meta name="robots" content="noindex,follow">' : ''}
+<link rel="canonical" href="${e(canonical)}"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(page.description)}"><meta property="og:url" content="${e(canonical)}"><meta property="og:type" content="website"><meta property="og:image" content="${origin}/assets/social-preview.webp"><meta property="og:image:alt" content="Get Money Reset brand graphic"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(page.description)}"><meta name="twitter:image" content="${origin}/assets/social-preview.webp"><meta name="twitter:image:alt" content="Get Money Reset brand graphic">
+${isHome ? `<script type="application/ld+json">${homeStructuredData}</script>` : ''}
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/assets/logos/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/logos/favicon-180.png"><link rel="stylesheet" href="/assets/tokens.css"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script><script src="/assets/funnel-browser.js" type="module"></script></head>
+<body${isHome ? ' class="homepage"' : isAbout ? ' class="about-page"' : ''}><a class="skip" href="#main">Skip to content</a><header class="header header-home"><div class="wrap nav-wrap"><a class="brand" href="/" aria-label="Get Money Reset home"><img src="/assets/logos/compact.webp" alt="" width="520" height="134"></a>
+<nav class="nav-desktop" aria-label="Main navigation">${navLinks}</nav>
+<details class="nav-mobile"><summary aria-label="Main navigation menu">${icon('menu')}</summary><nav aria-label="Main navigation">${navLinks}</nav></details>
+</div></header><main id="main" tabindex="-1">${page.body}</main>
+<footer class="footer footer-home"><div class="wrap"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="/" aria-label="Get Money Reset home"><img src="/assets/logos/compact.webp" alt="" width="520" height="134"></a><p>General financial education for everyday life.</p>
+<nav class="footer-socials" aria-label="Social media">${socialLinks.map(({ label, icon: name, href }) => `<a href="${e(href)}" aria-label="${e(label)}"><img src="/assets/icons/${e(name)}.svg" alt="" width="20" height="20"></a>`).join('')}</nav></div>
+${footerGroups.map(([heading, links]) => `<div><h2>${e(heading)}</h2><ul>${links.map(([label,path])=>`<li>${link(label,path)}</li>`).join('')}</ul></div>`).join('')}</div>
+<div class="footer-base"><small>© ${new Date().getUTCFullYear()} Get Money Reset LLC</small>${link(email, contact())}</div></div></footer>${analyticsEnabled && page !== notFound && page.path !== starterKitDownloadPath
+  ? `<script type="module" src="/assets/analytics.js"${analyticsScript ? ` data-analytics-script="${e(analyticsScript)}"` : ''}></script>`
+  : ''}</body></html>`
+}
+
+await rm('dist', {recursive:true, force:true})
+await mkdir('dist')
+await cp('assets', 'dist/assets', {recursive:true})
+if (analyticsEnabled) {
+  await cp(new URL(import.meta.resolve('@vercel/analytics')), 'dist/assets/vercel-analytics.mjs')
+}
+await cp('assets/logos/favicon.ico', 'dist/favicon.ico')
+for (const page of [...pages, notFound]) {
+  const output = page === notFound ? 'dist/404.html' : join('dist', page.path, 'index.html')
+  if (page !== notFound) await mkdir(join('dist', page.path), {recursive:true})
+  await writeFile(output, layout(page))
+}
+await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\n${indexable ? `Sitemap: ${origin}/sitemap.xml\n` : ''}`)
+await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter(page => indexable && !page.noindex).map(page => `  <url><loc>${origin}${page.path}</loc></url>`).join('\n')}\n</urlset>\n`)
+const specs = [...pages, notFound].map(page => [
+  '`' + page.path + '`', page.title.replaceAll('|', '&#124;') + ' &#124; Get Money Reset', page.description,
+  page.purpose, page.conversion, page.noindex ? 'No' : 'Yes'
+].join(' | ')).map(row => '| ' + row + ' |')
+await writeFile('PAGE-SPECIFICATION.md', `# Get Money Reset page specification
+
+The canonical host is \`${origin}\`. This inventory includes every implemented page and its intended primary conversion. Index eligibility applies after the production indexing switch is enabled. Preview pages carry \`noindex\`.
+
+| URL | SEO title | Meta description | Page purpose | Primary conversion | Index eligible |
+| --- | --- | --- | --- | --- | --- |
+${specs.join('\n')}
+`)
+console.log(`Built ${pages.length} pages plus the 404 page.`)
