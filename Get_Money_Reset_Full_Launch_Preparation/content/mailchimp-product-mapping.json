@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "sourceCatalog": "content/catalog.json",
+  "notes": "Planning and routing map for catalog products 1–36. Ownership tags reflect existing Mailchimp draft conventions. Stripe SKUs are read from the website checkout code where currently supported. This file does not enable an offer, dispatch emails, or make unbuilt products purchasable. Catalog IDs 37–46 are outside this 36-flow phase.",
+  "products": [
+    {
+      "catalogId": 1,
+      "slug": "25-day-checklist",
+      "title": "25-Day Checklist",
+      "activeNurture": "1001",
+      "ownershipTag": "GMR | PRODUCT | FREE-CHECKLIST",
+      "stripeSku": null
+    },
+    {
+      "catalogId": 2,
+      "slug": "financial-reset-scorecard",
+      "title": "The Financial Reset Scorecard",
+      "activeNurture": "1002",
+      "ownershipTag": "GMR | PRODUCT | 1002",
+      "stripeSku": null
+    },
+    {
+      "catalogId": 3,
+      "slug": "where-is-my-money-going",
+      "title": "Where Is My Money Going?",
+      "activeNurture": "1003",
+      "ownershipTag": "GMR | PRODUCT | 1003",
+      "stripeSku": null
+    },
+    {
+      "catalogId": 4,
+      "slug": "grocery-savings-quickstart",
+      "title": "The Grocery Savings Quickstart",
+      "activeNurture": "1004",
+      "ownershipTag": "GMR | PRODUCT | 1004",
+      "stripeSku": null
+    },
+    {
+      "catalogId": 5,
+      "slug": "next-payday-survival-planner",
+      "title": "The Next-Payday Survival Planner",
+      "activeNurture": "1005",
+      "ownershipTag": "GMR | PRODUCT | 1005",
+      "stripeSku": null
+    },
+    {
+      "catalogId": 6,
+      "slug": "frugal-living-starter-kit",
+      "title": "Frugal Living Starter Kit",
+      "activeNurture": "1006",
+      "ownershipTag": "GMR | PRODUCT | FRUGAL-STARTER-KIT",
+      "stripeSku": "GMR-1006"
+    },
+    {
+      "catalogId": 7,
+      "slug": "advanced-budgeting-and-savings-spreadsheet",
+      "title": "Advanced Budgeting & Savings Spreadsheet",
+      "activeNurture": "1007",
+      "ownershipTag": "GMR | PRODUCT | 1007",
+      "stripeSku": "GMR-1007"
+    },
+    {
+      "catalogId": 8,
+      "slug": "complete-personal-budgeting-system",
+      "title": "Complete Personal Budgeting System",
+      "activeNurture": "1008",
+      "ownershipTag": "GMR | PRODUCT | 1008",
+      "stripeSku": "GMR-1008"
+    },
+    {
+      "catalogId": 9,
+      "slug": "bill-calendar-and-payment-organizer",
+      "title": "Bill Calendar & Payment Organizer",
+      "activeNurture": "2009",
+      "ownershipTag": "GMR | PRODUCT | 2009",
+      "stripeSku": "catalog-9"
+    },
+    {
+      "catalogId": 10,
+      "slug": "irregular-income-budgeting-toolkit",
+      "title": "Irregular Income Budgeting Toolkit",
+      "activeNurture": "2010",
+      "ownershipTag": "GMR | PRODUCT | 2010",
+      "stripeSku": "catalog-10"
+    },
+    {
+      "catalogId": 11,
+      "slug": "subscription-and-recurring-expense-audit-kit",
+      "title": "Subscription & Recurring Expense Audit Kit",
+      "activeNurture": "2011",
+      "ownershipTag": "GMR | PRODUCT | 2011",
+      "stripeSku": "catalog-11"
+    },
+    {
+      "catalogId": 12,
+      "slug": "meal-system",
+      "title": "The Money Reset Meal System",
+      "activeNurture": "2012",
+      "ownershipTag": "GMR | PRODUCT | 2012",
+      "stripeSku": "catalog-12"
+    },
+    {
+      "catalogId": 13,
+      "slug": "30-day-spending-reduction-challenge",
+      "title": "The 30-Day Spending Reduction Challenge",
+      "activeNurture": "2013",
+      "ownershipTag": "GMR | PRODUCT | 2013",
+      "stripeSku": "catalog-13"
+    },
+    {
+      "catalogId": 14,
+      "slug": "household-savings-toolkit",
+      "title": "The Household Savings Toolkit",
+      "activeNurture": "3014",
+      "ownershipTag": "GMR | PRODUCT | 3014",
+      "stripeSku": "catalog-14"
+    },
+    {
+      "catalogId": 15,
+      "slug": "emergency-fund-builder",
+      "title": "Emergency Fund Builder",
+      "activeNurture": "3015",
+      "ownershipTag": "GMR | PRODUCT | 3015",
+      "stripeSku": "catalog-15"
+    },
+    {
+      "catalogId": 16,
+      "slug": "sinking-funds-and-major-purchases-planner",
+      "title": "Sinking Funds & Major Purchases Planner",
+      "activeNurture": "3016",
+      "ownershipTag": "GMR | PRODUCT | 3016",
+      "stripeSku": "catalog-16"
+    },
+    {
+      "catalogId": 17,
+      "slug": "complete-expense-reduction-bundle",
+      "title": "Complete Expense Reduction Bundle",
+      "activeNurture": "3017",
+      "ownershipTag": "GMR | PRODUCT | EXPENSE-REDUCTION-BUNDLE",
+      "stripeSku": "catalog-17"
+    },
+    {
+      "catalogId": 18,
+      "slug": "debt-organization-starter-kit",
+      "title": "Debt Organization Starter Kit",
+      "activeNurture": "3018",
+      "ownershipTag": "GMR | PRODUCT | 3018",
+      "stripeSku": "catalog-18"
+    },
+    {
+      "catalogId": 19,
+      "slug": "debt-payoff-planning-system",
+      "title": "Debt Payoff Planning System",
+      "activeNurture": "4019",
+      "ownershipTag": "GMR | PRODUCT | 4019",
+      "stripeSku": "catalog-19"
+    },
+    {
+      "catalogId": 20,
+      "slug": "credit-understanding-and-improvement-course",
+      "title": "Credit Understanding & Improvement Course",
+      "activeNurture": "4020",
+      "ownershipTag": "GMR | PRODUCT | 4020",
+      "stripeSku": "catalog-20"
+    },
+    {
+      "catalogId": 21,
+      "slug": "debt-negotiation-and-financial-hardship-resource-guide",
+      "title": "Debt Negotiation & Financial Hardship Resource Guide",
+      "activeNurture": "4021",
+      "ownershipTag": "GMR | PRODUCT | 4021",
+      "stripeSku": null
+    },
+    {
+      "catalogId": 22,
+      "slug": "credit-and-debt-foundations-bundle",
+      "title": "Credit & Debt Foundations Bundle",
+      "activeNurture": "4022",
+      "ownershipTag": "GMR | PRODUCT | 4022",
+      "stripeSku": "catalog-22"
+    },
+    {
+      "catalogId": 23,
+      "slug": "roommate-inquiry-flyer-and-roommate-contract-pack",
+      "title": "Roommate Inquiry Flyer & Roommate Contract Pack",
+      "activeNurture": "5023",
+      "ownershipTag": "GMR | PRODUCT | ROOMMATE-PACK",
+      "stripeSku": "catalog-23"
+    },
+    {
+      "catalogId": 24,
+      "slug": "roommate-toolkit",
+      "title": "Complete Roommate Toolkit",
+      "activeNurture": "5024",
+      "ownershipTag": "GMR | PRODUCT | ROOMMATE-TOOLKIT",
+      "stripeSku": "GMR-1024"
+    },
+    {
+      "catalogId": 25,
+      "slug": "rent-and-housing-cost-optimizer",
+      "title": "Rent & Housing Cost Optimizer",
+      "activeNurture": "5025",
+      "ownershipTag": "GMR | PRODUCT | 5025",
+      "stripeSku": "catalog-25"
+    },
+    {
+      "catalogId": 26,
+      "slug": "shared-household-finance-system",
+      "title": "Shared Household Finance System",
+      "activeNurture": "5026",
+      "ownershipTag": "GMR | PRODUCT | 5026",
+      "stripeSku": "catalog-26"
+    },
+    {
+      "catalogId": 27,
+      "slug": "moving-and-renting-financial-planner",
+      "title": "Moving & Renting Financial Planner",
+      "activeNurture": "5027",
+      "ownershipTag": "GMR | PRODUCT | 5027",
+      "stripeSku": "catalog-27"
+    },
+    {
+      "catalogId": 28,
+      "slug": "30-day-money-reset",
+      "title": "30-Day Money Reset",
+      "activeNurture": "6028",
+      "ownershipTag": "GMR | PRODUCT | 6028",
+      "stripeSku": "catalog-28"
+    },
+    {
+      "catalogId": 29,
+      "slug": "7-day-financial-organization-intensive",
+      "title": "The 7-Day Financial Organization Intensive",
+      "activeNurture": "6029",
+      "ownershipTag": "GMR | PRODUCT | 6029",
+      "stripeSku": "catalog-29"
+    },
+    {
+      "catalogId": 30,
+      "slug": "financial-foundations-masterclass",
+      "title": "Financial Foundations Masterclass",
+      "activeNurture": "6030",
+      "ownershipTag": "GMR | PRODUCT | 6030",
+      "stripeSku": "catalog-30"
+    },
+    {
+      "catalogId": 31,
+      "slug": "household-financial-management-program",
+      "title": "Household Financial Management Program",
+      "activeNurture": "6031",
+      "ownershipTag": "GMR | PRODUCT | 6031",
+      "stripeSku": "catalog-31"
+    },
+    {
+      "catalogId": 32,
+      "slug": "complete-money-reset-learning-bundle",
+      "title": "The Complete Money Reset Learning Bundle",
+      "activeNurture": "6032",
+      "ownershipTag": "GMR | PRODUCT | 6032",
+      "stripeSku": "catalog-32"
+    },
+    {
+      "catalogId": 33,
+      "slug": "investing-fundamentals-for-beginners",
+      "title": "Investing Fundamentals for Beginners",
+      "activeNurture": "7033",
+      "ownershipTag": "GMR | PRODUCT | 7033",
+      "stripeSku": "catalog-33"
+    },
+    {
+      "catalogId": 34,
+      "slug": "retirement-planning-fundamentals",
+      "title": "Retirement Planning Fundamentals",
+      "activeNurture": "7034",
+      "ownershipTag": "GMR | PRODUCT | 7034",
+      "stripeSku": "catalog-34"
+    },
+    {
+      "catalogId": 35,
+      "slug": "financial-planning-for-major-life-changes",
+      "title": "Financial Planning for Major Life Changes",
+      "activeNurture": "7035",
+      "ownershipTag": "GMR | PRODUCT | 7035",
+      "stripeSku": "catalog-35"
+    },
+    {
+      "catalogId": 36,
+      "slug": "financial-protection-and-fraud-prevention-toolkit",
+      "title": "Financial Protection & Fraud Prevention Toolkit",
+      "activeNurture": "7036",
+      "ownershipTag": "GMR | PRODUCT | 7036",
+      "stripeSku": "catalog-36"
+    }
+  ]
+}
