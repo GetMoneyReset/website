@@ -68,7 +68,7 @@
     "family": 2,
     "title": "Bill Calendar & Payment Organizer",
     "slug": "bill-calendar-and-payment-organizer",
-    "format": "Interactive calendar and workbook",
+    "format": "PDF workbook and Excel spreadsheet",
     "summary": "Keep every bill, due date, and renewal in one place."
   },
   {
@@ -76,7 +76,7 @@
     "family": 2,
     "title": "Irregular Income Budgeting Toolkit",
     "slug": "irregular-income-budgeting-toolkit",
-    "format": "Workbook and calculator",
+    "format": "PDF workbook and Excel spreadsheet",
     "summary": "Cover your bills when your income changes from month to month."
   },
   {
@@ -84,7 +84,7 @@
     "family": 2,
     "title": "Subscription & Recurring Expense Audit Kit",
     "slug": "subscription-and-recurring-expense-audit-kit",
-    "format": "Workbook and spreadsheet",
+    "format": "PDF workbook and Excel spreadsheet",
     "summary": "Find every subscription you pay for and decide which ones to keep."
   },
   {
@@ -92,7 +92,7 @@
     "family": 3,
     "title": "The Money Reset Meal System",
     "slug": "meal-system",
-    "format": "Meal-planning workbook and templates",
+    "format": "PDF workbook and Excel spreadsheet",
     "summary": "Plan easy meals around the food you have and the week ahead."
   },
   {
@@ -100,7 +100,7 @@
     "family": 3,
     "title": "The 30-Day Spending Reduction Challenge",
     "slug": "30-day-spending-reduction-challenge",
-    "format": "Guided challenge and tracker",
+    "format": "PDF workbook and Excel spreadsheet",
     "summary": "Try one small spending change at a time and see what you save."
   },
   {
