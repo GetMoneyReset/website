@@ -8,7 +8,7 @@
 | Complete Personal Budgeting System | $24.95 | GMR-1008 V2 PDF and its own companion XLSX |
 | Complete Roommate Toolkit | Approved price in ROOMMATE_TOOLKIT_PRICE_CENTS | Approved Toolkit PDF |
 
-The $3.95 spreadsheet is unchecked by default and applies only to the Starter Kit checkout. The two optional post-purchase offers appear after the original download links. Each uses a separate checkout and requires a verified Starter Kit purchase in the same browser. Refund or dispute status is verified before serving paid files. The Roommate Toolkit uses GMR-1024 as its Stripe metadata identifier, based on catalog entry 24. Set its approved price and private PDF pathname before enabling it.
+The $3.95 spreadsheet is unchecked by default and applies only to the Starter Kit checkout. The two optional post-purchase offers appear after the original download links. Each uses a separate checkout. The Budgeting System is also sold on its own at /products/complete-personal-budgeting-system/, with no earlier purchase needed. The Roommate Toolkit requires a verified Budgeting System purchase in the same browser. Refund or dispute status is verified before serving paid files. The Roommate Toolkit uses GMR-1024 as its Stripe metadata identifier, based on catalog entry 24. Set its approved price and private PDF pathname before enabling it.
 
 ## Customer support
 

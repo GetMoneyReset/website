@@ -3,7 +3,7 @@ import { catalogCheckoutEnabled, catalogOffer } from '../server/catalog-checkout
 import { createHash } from 'node:crypto'
 import { campaignParams, checklistFunnel, starterKitFunnel, offerPlacements } from '../assets/funnel-tracking.js'
 import { orderStatusPath, budgetingSystemPath, roommateToolkitPath, starterKitPath, starterKitRetryPath } from '../content/funnel-routes.mjs'
-import { budgetingSystem, budgetingSystemPrice, cookieName, postSaleOffer, product, protectResponse, readOrderCookie, roommateToolkit, roommateToolkitPrice, spreadsheet, stripe, verifyPurchase } from '../server/starter-kit.mjs'
+import { budgetingSystem, budgetingSystemPrice, postSaleOffer, product, protectResponse, readOrderCookie, roommateToolkit, roommateToolkitPrice, spreadsheet, stripe, verifyPurchase } from '../server/starter-kit.mjs'
 
 export default async function checkout(req, res) {
   protectResponse(res)
@@ -27,8 +27,11 @@ export default async function checkout(req, res) {
   const item = selectedOffer ?? product
   const isPostSale = Boolean(selectedOffer)
   const isRoommate = item === roommateToolkit
+  // The Budgeting System is sold on its own product page as well as after a Starter Kit order.
+  const isDirect = item === budgetingSystem && get('offer_source') === 'direct'
   const cents = catalogItem ? catalogItem.cents : isRoommate ? roommateToolkitPrice() : isPostSale ? budgetingSystemPrice() : product.cents
-  const offerPath = catalogItem ? `/go/${catalogItem.slug}/` : isRoommate ? roommateToolkitPath : budgetingSystemPath
+  const offerPath = catalogItem ? `/go/${catalogItem.slug}/` : isRoommate ? roommateToolkitPath :
+    isDirect ? '/products/complete-personal-budgeting-system/' : budgetingSystemPath
   const addSpreadsheet = !isPostSale && get('order_bump') === spreadsheet.sku
   if (addSpreadsheet && !process.env.STARTER_KIT_SPREADSHEET_BLOB_PATH) {
     return res.redirect(303, starterKitRetryPath)
@@ -37,7 +40,7 @@ export default async function checkout(req, res) {
   const fromChecklist = get('funnel_id') === checklistFunnel && offerPlacements.includes(placement)
   const campaign = campaignParams(body)
   const attribution = new URLSearchParams(campaign)
-  attribution.set('funnel_id', catalogItem?.slug ?? (fromChecklist ? checklistFunnel : starterKitFunnel))
+  attribution.set('funnel_id', catalogItem?.slug ?? (isDirect ? 'complete-personal-budgeting-system' : fromChecklist ? checklistFunnel : starterKitFunnel))
   if (fromChecklist) attribution.set('offer_placement', placement)
 
   const form = new URLSearchParams({
@@ -86,11 +89,10 @@ export default async function checkout(req, res) {
         Boolean(process.env.BUDGETING_SYSTEM_WORKBOOK_BLOB_PATH?.trim() && process.env.BUDGETING_SYSTEM_SPREADSHEET_BLOB_PATH?.trim())
       if (!cents || !filesConfigured) return res.redirect(303, starterKitRetryPath)
       if (await verifyPurchase(readOrderCookie(req, item.cookie), item)) return res.redirect(303, orderStatusPath)
-      const prerequisite = isRoommate ? budgetingSystem : product
-      if (!await verifyPurchase(readOrderCookie(req, prerequisite.cookie ?? cookieName), prerequisite)) {
-        return res.redirect(303, isRoommate ? orderStatusPath : starterKitRetryPath)
+      if (isRoommate && !await verifyPurchase(readOrderCookie(req, budgetingSystem.cookie), budgetingSystem)) {
+        return res.redirect(303, orderStatusPath)
       }
-      const offerPlacement = isRoommate ? 'budgeting_system_post_purchase' : 'starter_kit_post_purchase'
+      const offerPlacement = isRoommate ? 'budgeting_system_post_purchase' : isDirect ? 'direct' : 'starter_kit_post_purchase'
       form.set('metadata[offer_price_cents]', String(cents))
       form.set('metadata[offer_placement]', offerPlacement)
       form.set('payment_intent_data[metadata][offer_placement]', offerPlacement)
