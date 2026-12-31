@@ -1,3 +1,4 @@
+import { checkoutDetails, refundNote } from '../content/checkout-details.mjs'
 import { catalogCheckoutEnabled, catalogOffer } from '../server/catalog-checkout.mjs'
 import { createHash } from 'node:crypto'
 import { campaignParams, checklistFunnel, starterKitFunnel, offerPlacements } from '../assets/funnel-tracking.js'
@@ -52,11 +53,21 @@ export default async function checkout(req, res) {
       (isPostSale ? '&offer=' + item.sku : ''),
     cancel_url: origin + (isPostSale ? offerPath : starterKitPath + '?' + attribution)
   })
+  // Shown on the Stripe page, so buyers can see what they're paying for.
+  const describe = (index, sku) => {
+    const details = checkoutDetails[sku]
+    if (!details) return
+    form.set(`line_items[${index}][price_data][product_data][description]`, details.description)
+    form.set(`line_items[${index}][price_data][product_data][images][0]`, origin + details.image)
+  }
+  describe(0, item.sku)
+  if (!catalogItem) form.set('custom_text[submit][message]', refundNote)
   if (addSpreadsheet) {
     form.set('line_items[1][price_data][currency]', product.currency)
     form.set('line_items[1][price_data][product_data][name]', spreadsheet.name)
     form.set('line_items[1][price_data][unit_amount]', String(spreadsheet.cents))
     form.set('line_items[1][quantity]', '1')
+    describe(1, spreadsheet.sku)
     form.set('metadata[order_bump]', spreadsheet.sku)
     form.set('payment_intent_data[metadata][order_bump]', spreadsheet.sku)
   }

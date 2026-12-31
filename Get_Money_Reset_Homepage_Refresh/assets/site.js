@@ -59,10 +59,23 @@ for (const form of document.querySelectorAll('form[action="/api/starter-kit-chec
 const kitTotal = document.getElementById('kit-total')
 const orderBump = document.querySelector('#starter-kit-order [name="order_bump"]')
 if (kitTotal && orderBump) {
+  // The spreadsheet page links here with ?add=spreadsheet and shows the combined price on its button.
+  if (new URLSearchParams(location.search).get('add') === 'spreadsheet') orderBump.checked = true
   function updateKitTotal() {
-    kitTotal.value = (orderBump.checked ? kitTotal.dataset.withBump : kitTotal.dataset.base) + ' USD'
+    const total = orderBump.checked ? kitTotal.dataset.withBump : kitTotal.dataset.base
+    kitTotal.value = total + ' USD'
+    for (const price of document.querySelectorAll('[data-order-total]')) price.textContent = total
   }
   orderBump.addEventListener('change', updateKitTotal)
   window.addEventListener('pageshow', updateKitTotal)
   updateKitTotal()
+}
+
+// On small screens, keep the price and a link to the order in view once the order form has scrolled away.
+const buyBar = document.querySelector('[data-buy-bar]')
+const buyTarget = buyBar && document.getElementById(buyBar.dataset.buyBar)
+if (buyTarget && 'IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    buyBar.hidden = entry.isIntersecting || entry.boundingClientRect.top > 0
+  }).observe(buyTarget)
 }
