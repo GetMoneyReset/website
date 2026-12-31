@@ -2,7 +2,7 @@
   "preamble": [
     "GET MONEY RESET LLC",
     "COMPREHENSIVE PRIVACY POLICY\nAND PERSONAL INFORMATION NOTICE",
-    "Policy Version: 1.0\nCompany: Get Money Reset LLC\nOperating Brand: Get Money Reset / Money Reset\nWebsite: https://getmoneyreset.com\nPrivacy Contact: operations@getmoneyreset.com\nJurisdiction: United States, including applicable California privacy law"
+    "Policy Version: 1.1\nLast Updated: December 31, 2026\nCompany: Get Money Reset LLC\nOperating Brand: Get Money Reset / Money Reset\nWebsite: https://getmoneyreset.com\nPrivacy Contact: operations@getmoneyreset.com\nJurisdiction: United States, including applicable California privacy law"
   ],
   "sections": [
     {
@@ -297,8 +297,8 @@
       "title": "15. Payment Processing",
       "blocks": [
         "15.1. We use third-party payment infrastructure to process customer transactions.",
-        "15.2. Payment providers used or contemplated in our operating systems include Stripe and\nPayPal.",
-        "15.3. Customers may be redirected to a hosted payment interface or interact with an\nembedded payment component.",
+        "15.2. We use Stripe to process payments for purchases made on our website.",
+        "15.3. When you buy something, you are sent to a payment page hosted by Stripe. You enter your card details there, not on our website.",
         "15.4. Payment providers may collect and process payment-card details, billing information,\ntransaction identifiers, and fraud-prevention information.",
         "15.5. Their processing may be governed by separate privacy notices and contractual terms.",
         "15.6. The Company may receive information about transaction status, product purchases,\nrefunds, billing information, and payment disputes.",
@@ -309,15 +309,16 @@
     },
     {
       "level": 3,
-      "title": "16. Website, Funnel, and Learning Platform Providers",
+      "title": "16. Website, Email, and Delivery Providers",
       "blocks": [
-        "16.1. We use external technology to operate portions of our website, sales funnels, digital\nproduct delivery, email communications, and customer access systems.",
-        "16.2. Our currently identified principal marketing and funnel platform is Systeme.io.",
-        "16.3. Depending on the platform's configuration, it may process customer identifiers, email\naddresses, contact records, purchase-related events, tags, email automation records, and\naccess entitlements.",
-        "16.4. The platform may support operations such as providing lead magnets, administering\nemail sequences, delivering purchased resources, and managing educational enrollment.",
-        "16.5. The Company's disclosures must reflect the actual enabled integrations and features.",
-        "16.6. Service providers are not authorized by this Policy to use personal information for any\npurpose prohibited by their applicable contractual obligations or law.",
-        "16.7. We may replace service providers, subject to applicable notice, security, and privacy\nobligations."
+        "16.1. We use the following service providers to run our website, take payments, deliver purchases, and send email:",
+        "●   Vercel hosts our website, stores the files we sell, and provides our website visitor statistics;\n   ●   Stripe processes payments and refunds;\n   ●   Resend sends order emails, which include your download link; and\n   ●   Mailchimp stores our marketing email list and sends the free checklist, money tips, and offers.",
+        "16.2. Stripe receives your payment details, your email address, what you bought, and, where available, the campaign or page that brought you to us.",
+        "16.3. Resend receives your email address and the contents of your order email, including the products you bought, the amount you paid, and your order number.",
+        "16.4. Mailchimp receives your email address when you ask for the free checklist or choose to receive our emails at checkout. We also use tags in Mailchimp to record where you signed up from and which products you have bought. If you buy something without choosing to receive marketing emails, we do not add you to the list. If you are already on it, we may update your tags.",
+        "16.5. Mailchimp may record whether a marketing email was delivered, opened, or clicked.",
+        "16.6. Service providers are not authorized by this Policy to use personal information for any purpose prohibited by their applicable contractual obligations or law.",
+        "16.7. We may replace service providers, subject to applicable notice, security, and privacy obligations. We will update this Section when we do."
       ]
     },
     {
@@ -345,8 +346,8 @@
       "title": "18. Advertising and Analytics Providers",
       "blocks": [
         "18.1. We may use advertising and analytics platforms to understand website activity,\nmeasure campaigns, and assess conversion events.",
-        "18.2. Our advertising systems have included Meta advertising and conversion measurement\ntechnology.",
-        "18.3. Depending on the configuration, events may include page visits, lead submissions,\npurchase completions, or other interactions.",
+        "18.2. We do not currently use advertising pixels or advertising conversion tracking on our website.",
+        "18.3. If we begin using advertising measurement, events may include page visits, lead submissions, purchase completions, or other interactions.",
         "18.4. These events may involve technical identifiers and information about the relevant\ninteraction.",
         "18.5. Advertising providers may use information under their own applicable terms and\nprivacy policies.",
         "18.6. Some advertising-related disclosures may constitute a sale or sharing of personal\ninformation under applicable laws, even where the Company does not receive direct\nmonetary payment for the information.",
@@ -365,12 +366,11 @@
       "level": 3,
       "title": "19. Cookies and Similar Technologies",
       "blocks": [
-        "19.1. Our websites may use cookies, pixels, local browser storage, tags, and other technical\nmechanisms.",
-        "19.2. These technologies may support:",
-        "●   Essential website functions;\n   ●   Login and session management;\n   ●   Security;\n   ●   Checkout functionality;\n   ●   Service preferences;\n   ●   Performance measurement;\n   ●   Advertising attribution;\n   ●   Conversion reporting; and",
-        "● Relevant marketing activities.",
-        "19.3. Some technologies may be set by our platform providers or other third parties.",
-        "19.4. We will disclose applicable tracking purposes and provide required choices."
+        "19.1. Our website uses a small number of cookies and similar technologies. We do not currently use advertising cookies.",
+        "19.2. They are:",
+        "●   Order cookies. After you buy something, we save a cookie in your browser that lets you open your order page and download your files. It lasts 7 days; and\n   ●   Campaign information. If you visit our free checklist pages from a link that includes campaign details, we may keep those details in your browser until you close the tab, so we know which link brought you to us.",
+        "19.3. Stripe may set its own cookies on its payment page, including for security and fraud prevention. Those are covered by Stripe's privacy policy.",
+        "19.4. If we add technologies that require your choice or consent, we will tell you and provide that choice."
       ]
     },
     {
@@ -386,8 +386,8 @@
       "level": 3,
       "title": "21. Analytics Technologies",
       "blocks": [
-        "21.1. Analytics technologies may help us understand traffic sources, page performance,\nnavigation patterns, technical problems, and campaign results.",
-        "21.2. Such processing may involve online identifiers and other personal information.",
+        "21.1. We use Vercel Web Analytics to understand which pages people visit, how they found us, and how the website is performing.",
+        "21.2. It does not use cookies. It may process information such as the page visited, the website that referred you, your approximate location, and your browser and device type. Vercel states that it recognizes a visit using a code created from the request your browser sends, and that this code is reset every day.",
         "21.3. We may use aggregated reports to evaluate marketing and site performance.",
         "21.4. Aggregation does not automatically make the underlying raw event information\nanonymous.",
         "21.5. Users may have relevant choices under applicable privacy laws."
@@ -395,17 +395,12 @@
     },
     {
       "level": 3,
-      "title": "22. Meta Pixel and Advertising Conversion Events",
+      "title": "22. Advertising Pixels and Conversion Events",
       "blocks": [
-        "22.1. The Company uses or intends to use Meta Pixel technology to measure certain\nwebsite and advertising interactions.",
-        "22.2. Actual enabled events may include page views and, when correctly configured,\nconversion events such as lead submissions or completed purchases.",
-        "22.3. A purchase event may include transaction value and currency where appropriate for\nadvertising measurement.",
-        "22.4. The Company does not intend to include detailed personal budgeting entries or\nbanking credentials within advertising event payloads.",
-        "22.5. Meta may process information collected through its technologies in accordance with its\nown applicable privacy practices.",
-        "22.6. We will assess whether this activity constitutes sharing for cross-context behavioral\nadvertising under California law.",
-        "22.7. We will not represent that all Meta-related data processing occurs exclusively as a\nrestricted service-provider function unless legally and contractually verified.",
-        "22.8. Applicable opt-out preference signals and privacy choices will be honored where\nrequired.",
-        "22.9. This Section must be updated if additional advertising technologies, such as\nserver-side conversion APIs, are implemented."
+        "22.1. We do not currently use Meta Pixel, the Pinterest tag, or a similar advertising pixel on our website, and we do not send purchase or signup events to advertising platforms.",
+        "22.2. Our website links to our social media pages. If you follow one of those links, that platform's own privacy policy applies.",
+        "22.3. Before we begin using an advertising pixel or a server-side conversion tool, we will update this Policy and provide any opt-out choices required by law, including recognizing legally required opt-out preference signals.",
+        "22.4. We do not intend to include personal budgeting entries or banking credentials in any advertising event."
       ]
     },
     {
@@ -467,7 +462,7 @@
         "26.5. Security information: Retained for periods appropriate to protecting systems and\ninvestigating credible threats, consistent with applicable law.",
         "26.6. Advertising and analytics information: Retained according to the applicable\npurpose, provider configuration, data-minimization practices, and legal requirements.",
         "26.7. Device-local financial entries: Where entries are genuinely stored only on the user's\ndevice, retention is generally controlled by that device's storage behavior rather than our\nserver retention settings.",
-        "26.8. The Company will establish a verified retention schedule and publish additional\nrequired details before finalizing this Policy."
+        "26.8. We use the criteria above to decide how long to keep each type of information. You may contact us to ask how long we keep a particular type of information."
       ]
     },
     {
