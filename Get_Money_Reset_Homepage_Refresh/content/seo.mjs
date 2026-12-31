@@ -1,0 +1,111 @@
+// Search titles and descriptions, keyed by page path. A page without an entry uses its own title and description.
+// Titles get " | Get Money Reset" appended. Aim for about 60 characters in total, and 120–155 for descriptions.
+export const searchListing = {
+  '/tools/': {
+    title: 'Free Budgeting Tools & Calculators',
+    description: 'Free budgeting tools for payday planning, weekly spending, groceries, and creditor calls. Use them in your browser with no account or bank login.'
+  },
+  '/go/next-payday-survival-planner/': {
+    title: 'Free Payday Budget Calculator',
+    description: 'See what’s left until payday. Enter your cash, upcoming bills, and essentials in this free payday budget calculator. No account or bank login.'
+  },
+  '/go/where-is-my-money-going/': {
+    title: 'Free Weekly Spending Calculator',
+    description: 'Where is your money going? Add up one week of groceries, meals out, and transportation to see which spending category took the most. Free to use.'
+  },
+  '/go/grocery-savings-quickstart/': {
+    title: 'Free Grocery Planning Checklist',
+    description: 'Plan groceries on a budget with a free four-step checklist. Check your kitchen, choose meals that share ingredients, and buy only what’s missing.'
+  },
+  '/go/financial-reset-scorecard/': {
+    title: 'Free Financial Check-In Quiz',
+    description: 'Not sure where to start with money? Answer three quick questions about bills, spending, and savings to get one practical step for this week.'
+  },
+  '/go/debt-negotiation-and-financial-hardship-resource-guide/': {
+    title: 'What to Ask a Creditor When Money Is Tight',
+    description: 'Can’t make a payment? Use this free guide to prepare for a call with your creditor, with an opening line, questions to ask, and notes to keep.'
+  },
+  '/go/25-day-checklist/': {
+    description: 'Get a free 25-day spending checklist by email. The 15-page printable PDF gives you one small task a day for reviewing bills and everyday spending.'
+  },
+  '/go/frugal-living-starter-kit/': {
+    title: 'Frugal Living Workbook & Starter Kit PDF'
+  },
+  '/mission/': { title: 'Our Mission: Practical Money Education' },
+  '/contact/': { title: 'Contact Us' },
+  '/support/': { title: 'Customer Support & Order Help' },
+  '/legal/': { title: 'Policies & Disclosures' },
+  '/legal/privacy/': { description: 'Read how Get Money Reset LLC collects, uses, and shares information, and how to contact us about your data.' },
+  '/legal/terms/': { description: 'Read the terms for using the Get Money Reset website and purchasing our digital workbooks, spreadsheets, and guides.' },
+  '/legal/refunds/': { description: 'Read the Get Money Reset refund policy for digital products and find out how to ask about a refund for your order.' },
+  '/legal/digital-delivery/': { description: 'Find out how Get Money Reset delivers digital orders, how to open your downloads, and where to get help with access.' },
+  '/legal/educational-disclaimer/': { description: 'Get Money Reset provides general financial education. Read how to use our guides, tools, and examples, and what they don’t cover.' }
+}
+
+// Supporting content for the free tools, keyed by catalog ID.
+export const toolGuides = {
+  2: {
+    card: 'Answer three questions to find one money task you can work on this week.',
+    cardTitle: 'I don’t know where to start.',
+    glyph: 'check-circle',
+    title: 'How to use the scorecard',
+    steps: [
+      ['Answer for today', 'Go with what you know right now. “I’m unsure” is a useful answer because it shows you what to look up.'],
+      ['Take the first step that comes up', 'The scorecard checks bills first, then everyday spending, then your cushion. You’ll get one step for the first area that isn’t clear yet.'],
+      ['Come back next week', 'Answer the same three questions again after you’ve finished the step and see what changed.']
+    ],
+    faqs: [
+      ['Does this affect my credit score?', 'No. The scorecard is a short self-check. It doesn’t look up your credit or connect to any account.'],
+      ['Why does it start with bills?', 'Bills come with due dates. Knowing what’s due before payday gives you a clearer idea of what’s available for everything else.'],
+      ['Does it save my answers?', 'No. Your answers stay on the page. Write down your next step if you want to keep it.']
+    ]
+  },
+  3: {
+    card: 'Add up a week of spending and see which category took the most.',
+    cardTitle: 'Where did the week’s money go?',
+    glyph: 'wallet',
+    title: 'How to track a week of spending',
+    steps: [
+      ['Pick seven days', 'Choose a recent week and use the same start and end date for every account.'],
+      ['Gather your purchases', 'Check your bank and card activity, then add cash purchases from receipts or memory.'],
+      ['Count each purchase once', 'Leave out transfers and credit card payments. The purchases you made on the card are already in your list.']
+    ],
+    faqs: [
+      ['Where do rent and bills go?', 'Leave them out here. This tool looks at everyday spending. To plan around bills, use the payday planner.'],
+      ['What if one store trip covers two categories?', 'Split the receipt if you can. If not, put the whole amount where most of it belongs and do it the same way next time.'],
+      ['Is one week enough to go on?', 'One week gives you a starting point. Repeat it over a few weeks to see whether the same category keeps coming out on top.']
+    ]
+  },
+  4: {
+    card: 'Check what’s in the kitchen, pick meals with shared ingredients, and list what’s missing.',
+    cardTitle: 'What can I make before buying more groceries?',
+    glyph: 'utensils',
+    title: 'How to plan groceries around what you have',
+    steps: [
+      ['Start with what won’t keep', 'Look for produce, dairy, and leftovers that need to be used soon. Plan those into the first meals of the week.'],
+      ['Let ingredients do double duty', 'A bag of spinach can go into eggs one day and pasta the next. Sharing ingredients makes it easier to use up what you buy.'],
+      ['Count the meals you’ll eat at home', 'Check your schedule before you set quantities. If you’ll be home for four dinners, shop for four.']
+    ],
+    faqs: [
+      ['How many meals should I plan?', 'Start with two that share an ingredient. Add more once you know how many days you’ll eat at home.'],
+      ['What if plans change midweek?', 'Choose at least one meal made from frozen or pantry ingredients. It can wait until you need it.'],
+      ['Does it save my checklist?', 'No. The checkmarks stay on the page while it’s open. Keep your shopping list on paper or in your phone.']
+    ]
+  },
+  5: {
+    card: 'Compare the money you have with the bills and essentials still to come.',
+    cardTitle: 'What’s due before payday?',
+    glyph: 'calendar',
+    title: 'How to budget until your next payday',
+    steps: [
+      ['Check what’s available today', 'Start with your current balance. Subtract payments you’ve made that haven’t cleared yet.'],
+      ['Add up bills due before payday', 'Include automatic payments. If a bill varies, use your best estimate and check it when the bill arrives.'],
+      ['Estimate essentials', 'Think through groceries, transportation, and medicine for the days you have left.']
+    ],
+    faqs: [
+      ['What if I don’t have enough to cover everything?', 'Double-check the dates and amounts first. If a payment still won’t fit, contact the company before the due date and ask what options it can explain. Our free creditor call guide can help you prepare.'],
+      ['Should I count my next paycheck?', 'Leave it out until it arrives. This plan covers the days before you get paid.'],
+      ['Do I need to connect my bank account?', 'No. You enter three amounts yourself, and they stay on this page.']
+    ]
+  }
+}

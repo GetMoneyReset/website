@@ -2,6 +2,7 @@ import { catalogCheckoutEnabled, catalogProducts, missingCatalogProducts } from 
 import { finalOffers } from './content/final-offers.mjs'
 import { nextOffers } from './content/next-offers.mjs'
 import { billCalendar, offers, resources } from './content/resource-pages.mjs'
+import { searchListing, toolGuides } from './content/seo.mjs'
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { email, policies, socialLinks } from './content/site.mjs'
@@ -36,11 +37,15 @@ const link = (label, href, style = '') => `<a ${style ? `class="${style}" ` : ''
 const icon = name => `<img class="icon" src="/assets/icons/${name}.svg" alt="" width="24" height="24">`
 const section = (body, style = '') => `<section class="section ${style}"><div class="wrap">${body}</div></section>`
 const intro = (title, description, eyebrow = '') => section(`<div class="narrow">${eyebrow ? `<p class="eyebrow">${e(eyebrow)}</p>` : ''}<h1>${e(title)}</h1><p class="lede">${e(description)}</p></div>`, 'intro')
-const card = ({ title, summary, href, label = 'Read more', glyph, topic, cover, level = 3 }) => `<article class="card">${cover ? `<div class="cover"><img src="/assets/covers/${cover}.png" width="960" height="1200" alt="" loading="lazy"></div>` : ''}<div class="card-body">${glyph ? icon(glyph) : ''}${topic ? `<p class="eyebrow">${e(topic)}</p>` : ''}<h${level}>${e(title)}</h${level}><p>${e(summary)}</p>${href ? link(label, href, 'text-link') : ''}</div></article>`
+const card = ({ title, summary, href, label = 'Read more', glyph, topic, cover, level = 3 }) => `<article class="card">${cover ? `<div class="cover">${coverImage(cover, { sizes: '160px', attributes: 'loading="lazy"' })}</div>` : ''}<div class="card-body">${glyph ? icon(glyph) : ''}${topic ? `<p class="eyebrow">${e(topic)}</p>` : ''}<h${level}>${e(title)}</h${level}><p>${e(summary)}</p>${href ? link(label, href, 'text-link') : ''}</div></article>`
 const grid = (items, cols = 3) => `<div class="grid cols-${cols}">${items.map(card).join('')}</div>`
 const contact = (subject = '') => `mailto:${email}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`
 const add = (path, title, description, purpose, conversion, body, options = {}) => pages.push({path, title, description, purpose, conversion, body, ...options})
-const cover = (name, alt = '') => `<img class="product-art" src="/assets/covers/${name}.png" width="960" height="1200" alt="${e(alt)}">`
+// Covers are served as WebP in two widths. The PNG originals stay available for link previews.
+const coverImage = (name, { alt = '', style = '', sizes = '320px', attributes = '' } = {}) =>
+  `<img ${style ? `class="${style}" ` : ''}src="/assets/covers/${name}-640.webp" srcset="/assets/covers/${name}-320.webp 320w, /assets/covers/${name}-640.webp 640w" sizes="${sizes}" width="640" height="800" alt="${e(alt)}"${attributes ? ` ${attributes}` : ''}>`
+const cover = (name, alt = '') => coverImage(name, { alt, style: 'product-art' })
+const toolsPath = '/tools/'
 
 function signup() {
   return `<form class="signup" action="/api/subscribe" method="post" id="signup">
@@ -63,6 +68,7 @@ const homeQuestions = [
 const accordion = questions => `<div class="faq">${questions.map(([question, answer, action = '']) => `<details><summary>${e(question)}${icon('chevron-down')}</summary><p>${answer}</p>${action}</details>`).join('')}</div>`
 const homeHero = section(`<div class="editorial-hero">
   <div class="editorial-hero-copy">
+  <p class="eyebrow">Free budgeting tools and practical money guides</p>
   <h1>The math that never stops.</h1>
   <p class="lede">I check my bank account even though I already know what’s in it.</p>
   <p class="home-hero-purpose">See what’s due before payday, where your money went, and what you might have room to change.</p>
@@ -70,19 +76,18 @@ const homeHero = section(`<div class="editorial-hero">
   <p class="hero-offer">Free PDF. Sent by email after you sign up.</p></div>
   <figure class="product-spread" aria-label="Get Money Reset digital products and sample spreadsheet views">
     <img class="spread-checklist" src="/assets/covers/25-day-checklist.webp" width="480" height="600" alt="25-Day Checklist cover">
-    <img class="spread-course" src="/assets/covers/04-30-day-money-reset.png" width="960" height="1200" alt="30-Day Money Reset cover">
-    <img class="spread-meal" src="/assets/covers/03-meal-system.png" width="960" height="1200" alt="Meal System cover">
-    <img class="spread-roommate" src="/assets/covers/02-roommate-toolkit.png" width="960" height="1200" alt="Roommate Toolkit cover">
+    ${coverImage('04-30-day-money-reset', { alt: '30-Day Money Reset cover', style: 'spread-course', sizes: '(max-width: 900px) 23vw, 165px' })}
+    ${coverImage('03-meal-system', { alt: 'Meal System cover', style: 'spread-meal', sizes: '(max-width: 900px) 23vw, 165px' })}
+    ${coverImage('02-roommate-toolkit', { alt: 'Roommate Toolkit cover', style: 'spread-roommate', sizes: '(max-width: 900px) 23vw, 165px' })}
     <img class="spread-expense" src="/assets/covers/expense-tracker-preview.webp" width="600" height="340" alt="Sample Expense Tracker sheet with dates, spending categories, and amounts.">
     <img class="spread-savings" src="/assets/covers/savings-goals-preview.webp" width="600" height="340" alt="Sample Savings Goals sheet showing target amounts and amounts saved.">
-    <img class="spread-starter" fetchpriority="high" src="/assets/covers/01-frugal-living-starter-kit.png" width="960" height="1200" alt="Frugal Living Starter Kit cover">
+    ${coverImage(covers[6], { alt: 'Frugal Living Starter Kit cover', style: 'spread-starter', sizes: '(max-width: 900px) 29vw, 200px', attributes: 'fetchpriority="high"' })}
   </figure>
 </div>`, 'home-section home-masthead')
-const startingPoints = [
-  { title: 'Where did the week’s money go?', summary: 'Add up a week of spending and see which category took the most.', slug: 'where-is-my-money-going' },
-  { title: 'What can I make before buying more groceries?', summary: 'Check what’s in the kitchen, pick meals with shared ingredients, and list what’s missing.', slug: 'grocery-savings-quickstart' },
-  { title: 'I don’t know where to start.', summary: 'Answer three questions to find one money task you can work on this week.', slug: 'financial-reset-scorecard' }
-]
+const toolCards = ids => `<ul class="starting-points-grid">${ids.map(id => {
+  const { cardTitle, card: summary } = toolGuides[id]
+  return `<li><a href="${funnelPath(catalog.find(item => item.id === id).slug)}"><div><h3>${e(cardTitle)}</h3><p>${e(summary)}</p></div>${icon('arrow-right')}</a></li>`
+}).join('')}</ul>`
 const homeStartingPoints = section(`<div class="starting-points-intro">
   <h2 id="free-tools" tabindex="-1">What are you trying to figure out today?</h2>
   <p class="lede">Use these free tools in your browser. No account needed.</p>
@@ -97,12 +102,11 @@ const homeStartingPoints = section(`<div class="starting-points-intro">
       <div><dt>Groceries <span>(estimate)</span></dt><dd>−$45</dd></div>
       <div class="hero-ledger-total"><dt>Estimated amount left</dt><dd>$70</dd></div>
     </dl>
-    <p class="ledger-follow-through">${link('Open the free payday planner', funnelPath('next-payday-survival-planner'), 'text-link')}</p>
+    <p class="ledger-follow-through">${link('Open the free payday planner', funnelPath('next-payday-survival-planner'), 'button')}</p>
   </figure>
-<ul class="starting-points-grid">${startingPoints.map(({ title, summary, slug }) =>
-  `<li><a href="${funnelPath(slug)}"><div><h3>${e(title)}</h3><p>${e(summary)}</p></div>${icon('arrow-right')}</a></li>`
-).join('')}</ul>
-</div>`, 'home-section home-tools')
+${toolCards([3, 4, 2])}
+</div>
+<p class="home-tools-all">${link('See all free tools', toolsPath, 'text-link')}</p>`, 'home-section home-tools')
 const homeResources = section(`<div class="home-section-heading">
   <h2>Take a closer look at your spending.</h2>
   <p class="lede">Start with one expense in the free checklist, or use the Starter Kit to review several categories and track what changes.</p>
@@ -117,7 +121,7 @@ const homeResources = section(`<div class="home-section-heading">
     </div>
   </article>
   <article class="home-resource-card">
-    <figure class="home-resource-art"><img src="/assets/covers/01-frugal-living-starter-kit.png" width="960" height="1200" loading="lazy" alt="Frugal Living Starter Kit cover"></figure>
+    <figure class="home-resource-art">${coverImage(covers[6], { alt: 'Frugal Living Starter Kit cover', sizes: '140px', attributes: 'loading="lazy"' })}</figure>
     <div class="home-resource-copy">
       <h3>Frugal Living Starter Kit</h3><p class="offer-format">${checkoutEnabled ? '$7.95 USD · ' : ''}25-page fillable or printable workbook</p>
       <p>Review several spending categories, try one change, and use the tracker to see if it’s worth keeping.</p>
@@ -188,10 +192,11 @@ const productPath = product => product.id <= 5 ? funnelPath(product.slug) : `/pr
 for (const product of catalog.filter(product => product.id > 5)) {
   const {id, title, format, summary, family} = product
   if (funnelPath(product.slug) === budgetingSystemPath) continue
+  // The /go/ page carries the full details. This short entry stays out of search, or points there once that page is indexable.
   const visual = covers[id] ? cover(covers[id], `${title} cover`) : ''
   const details = `<h2>Product details</h2><dl class="facts"><div><dt>Format</dt><dd>${e(format)}</dd></div><div><dt>Topic</dt><dd>${e(families[family-1])}</dd></div></dl>`
   add(productPath(product), title, summary, 'Explain the product’s purpose and format.', 'Continue to the product funnel.', intro(title, summary, families[family-1]) +
-    section(`<div class="${visual ? 'two' : 'narrow'}"><div>${details}${link('Explore this product', funnelPath(product.slug), 'button')}</div>${visual}</div>`, 'plain'))
+    section(`<div class="${visual ? 'two' : 'narrow'}"><div>${details}${link('Explore this product', funnelPath(product.slug), 'button')}</div>${visual}</div>`, 'plain'), {fullPage: funnelPath(product.slug)})
   if ([starterKitPath, roommateToolkitPath, mealSystemPath].includes(funnelPath(product.slug)) || id === billCalendar.id || productOffers.some(offer => offer.id === id)) continue
   const plannedAction = id === 21 ? 'Open the free hardship guidance.' : family === 9 && id >= 44 ? 'Request program information or enroll, depending on the approved offer.' : 'Complete Stripe Checkout for the matching offer.'
   add(funnelPath(product.slug), `${title} | Product information`, summary, 'Dedicated funnel entry for campaign traffic and catalog referrals.', plannedAction, intro(title, summary, families[family-1]) +
@@ -201,13 +206,14 @@ for (const product of catalog.filter(product => product.id > 5)) {
 const freeResourcePaths = new Set(resources.map(resource => funnelPath(catalog.find(product => product.id === resource.id).slug)))
 for (const resource of resources) {
   const product = catalog.find(item => item.id === resource.id)
+  const guide = toolGuides[resource.id]
   const isChecklist = resource.tool === 'grocery'
   const isScorecard = resource.tool === 'scorecard'
   const fields = resource.fields.map(field => {
     if (isChecklist) return `<label class="resource-check"><input type="checkbox"> ${e(field)}</label>`
     const input = isScorecard
       ? '<select><option value="">Choose an answer</option><option value="yes">Yes</option><option value="not-yet">Not yet</option><option value="unsure">I’m unsure</option></select>'
-      : '<input type="text" inputmode="decimal" placeholder="0.00" maxlength="12" autocomplete="off">'
+      : '<input type="text" inputmode="decimal" placeholder="0.00" maxlength="14" autocomplete="off">'
     return `<label class="resource-field">${e(field)}${input}</label>`
   }).join('')
   add(funnelPath(product.slug), product.title, resource.description, 'Provide a free self-guided activity.', 'Complete the activity.',
@@ -223,9 +229,29 @@ for (const resource of resources) {
         </section>
         <aside class="purchase-aside resource-example"><h2>Try it with an example</h2><p>${e(resource.example)}</p></aside>
       </div>`, 'purchase-section purchase-intro') +
+    section(`<div class="editorial-split tool-guide"><div><h2>${e(guide.title)}</h2><ol class="tool-steps">${guide.steps.map(([title, text]) => `<li><h3>${e(title)}</h3><p>${e(text)}</p></li>`).join('')}</ol></div>
+      <div><h2>Common questions</h2>${accordion(guide.faqs)}</div></div>`, 'purchase-section') +
+    section(`<h2>Try another free tool</h2>${toolCards(resources.map(item => item.id).filter(id => id !== resource.id))}`, 'purchase-section purchase-soft tool-related') +
     section(`<div class="band"><div><h2>Keep reviewing your spending</h2><p>Get the free 25-Day Checklist by email for one practical task at a time.</p></div>${link('Get the free checklist', leadPath, 'button secondary')}</div>`, 'editorial-values') +
-    '<script src="/assets/resource-tools.js" defer></script>')
+    '<script src="/assets/resource-tools.js" defer></script>', {crumbs: [['Free tools', toolsPath]], freeTool: product.title})
 }
+
+const hardshipGuide = catalog.find(item => item.id === 21)
+add(toolsPath, 'Free budgeting tools', 'Free tools for payday planning, weekly spending, groceries, and creditor calls.', 'Help visitors choose a free tool.', 'Open a free tool.',
+  intro('Free budgeting tools', 'Pick the question that’s on your mind. Each tool takes a few numbers or a quick check, and you can use it in your browser without an account or bank login.') +
+  section(`<h2>Choose a tool</h2>${grid([
+    ...[5, 3, 4, 2].map(id => {
+      const { title, slug } = catalog.find(item => item.id === id)
+      return { title: toolGuides[id].cardTitle, summary: toolGuides[id].card, topic: title, glyph: toolGuides[id].glyph, href: funnelPath(slug), label: `Open ${title.replace(/^The /, 'the ').replace(/\?$/, '')}` }
+    }),
+    { title: 'What do I say to a creditor?', summary: 'Prepare for a call about a payment, with an opening line and questions to ask.', topic: 'Free guide', glyph: 'clipboard', href: funnelPath(hardshipGuide.slug), label: 'Open the creditor call guide' },
+    { title: 'Can I work on this a day at a time?', summary: 'Get 25 small spending tasks in a 15-page PDF, sent by email.', topic: '25-Day Checklist', glyph: 'mail', href: leadPath, label: leadLabel }
+  ])}`, 'plain') +
+  section(`<div class="editorial-split"><div><h2>Which one should I start with?</h2><p class="lede">Start with whatever has a date attached. If a bill is due before you get paid, open the payday planner first. If your bills are covered, look at a week of spending or plan your next grocery trip.</p></div>${accordion([
+    ['Are these tools really free?', 'Yes. The browser tools and the creditor call guide are free to use. The 25-Day Checklist is a free PDF sent by email after you sign up.'],
+    ['Do I need to connect a bank account?', 'No. You type in the amounts yourself.'],
+    ['Do you save what I enter?', 'No. Your entries stay on the page while it’s open. Write down any result you want to keep.']
+  ])}</div>`, 'editorial-values'))
 
 if (process.env.ENABLE_CATALOG_CHECKOUT === 'true' && !catalogCheckoutEnabled) {
   throw new Error('Catalog launch needs valid prices and deliverables for these IDs: ' + missingCatalogProducts.map(item => item.id).join(', '))
@@ -283,7 +309,7 @@ for (const offer of productOffers) {
     </div>`, 'purchase-section') +
     (purchase ? section(purchase, 'purchase-section') : '') +
     section(`<div class="band"><div><h2>Take a first step today</h2><p>${e(resourceDescription)}</p></div>${link(offer.toolLabel, funnelPath(offer.toolSlug), 'button secondary')}</div>`, 'editorial-values'),
-    {noindex:!offer.freeGuide && !purchase})
+    {noindex:!offer.freeGuide && !purchase, ...(offer.freeGuide ? {crumbs: [['Free tools', toolsPath]]} : {})})
 }
 
 add(mealSystemPath, 'The Money Reset Meal System', 'Preview the Money Reset Meal System, a workbook for planning groceries and meals around what you already have.', 'Show how the Meal System works and what is included.', 'Preview the workbook and get the free spending checklist.',
@@ -434,7 +460,7 @@ for (const policy of policies) {
     const contents = `<nav class="privacy-contents" aria-label="${e(policy.title)} contents"><h2>On this page</h2><ul>${document.sections.flatMap(({level, title}, index) => level === 2 ? [`<li>${link(title, `#policy-${index}`)}</li>`] : []).join('')}</ul></nav>`
     add(`/legal/${policy.slug}/`, policy.title, policy.summary, `Present the full ${policy.title.toLowerCase()}.`, 'Read the policy or contact the team.',
       section(`<div class="narrow"><p class="eyebrow">${e(company)}</p><h1>${policyText(title)}</h1>${details.map(policyBlock).join('')}</div>`, 'intro') +
-      section(`<article class="narrow prose privacy-policy">${contents}${document.sections.map(({level, title, blocks}, index) => `<h${level} id="policy-${index}">${e(title)}</h${level}>${blocks.map(policyBlock).join('')}`).join('')}</article>`, 'plain'))
+      section(`<article class="narrow prose privacy-policy">${contents}${document.sections.map(({level, title, blocks}, index) => `<h${level} id="policy-${index}">${e(title)}</h${level}>${blocks.map(policyBlock).join('')}`).join('')}</article>`, 'plain'), {crumbs: [['Policies', '/legal/']]})
     continue
   }
   add(`/legal/${policy.slug}/`, policy.title, policy.summary, `Provide a dedicated location for ${policy.title.toLowerCase()} information.`, 'Read the policy or contact the team.', intro(policy.title, policy.summary, 'Get Money Reset LLC') +
@@ -470,7 +496,7 @@ add(starterKitPath, 'Frugal Living Starter Kit', 'A 25-page fillable or printabl
     <p class="lede">You can see every transaction and still wonder what you can cut. Use the workbook to sort essentials from expenses you can adjust, try one change, and see whether it was worth keeping.</p>
     <p class="purchase-preview-link">${link('See what’s included', '#what-you-get', 'text-link')}</p>${kitCheckout}
     ${checkoutEnabled ? '' : '<p class="hero-offer">Checkout is disabled in this preview.</p>'}</div>
-    <figure class="checklist-offer-cover"><div class="starter-kit-cover-stack"><img src="/assets/covers/01-frugal-living-starter-kit.png" width="960" height="1200" fetchpriority="high" alt="Get Money Reset Frugal Living Starter Kit cover"></div></figure>
+    <figure class="checklist-offer-cover"><div class="starter-kit-cover-stack">${coverImage(covers[6], { alt: 'Get Money Reset Frugal Living Starter Kit cover', sizes: '250px', attributes: 'fetchpriority="high"' })}</div></figure>
   </div>`, 'intro checklist-offer-section') +
   section(`<div class="section-head"><h2 id="what-you-get">What you get in the 25-page workbook</h2></div>
   <div class="home-format-grid">
@@ -492,7 +518,11 @@ add(starterKitPath, 'Frugal Living Starter Kit', 'A 25-page fillable or printabl
     ['How do I get the workbook?', 'After Stripe verifies payment, download the PDF in the same browser and save a copy to your device.'],
     ['Is there a specific savings target?', 'The workbook helps you understand your spending and review what changes. Your results depend on your circumstances.']
   ])}</div>`, 'editorial-section checklist-offer-section') +
-  section(`<div class="band"><div><h2>Make your next spending decision with a plan.</h2><p>${kitPrice} USD · One-time purchase · ${link('Read the refund policy', '/legal/refunds/')}</p></div>${link('Review price and checkout', '#starter-kit-order', 'button secondary')}</div>`, 'editorial-values checklist-offer-section'), {noindex:!checkoutEnabled})
+  section(`<div class="band"><div><h2>Make your next spending decision with a plan.</h2><p>${kitPrice} USD · One-time purchase · ${link('Read the refund policy', '/legal/refunds/')}</p></div>${link('Review price and checkout', '#starter-kit-order', 'button secondary')}</div>`, 'editorial-values checklist-offer-section'), {
+    noindex:!checkoutEnabled,
+    socialImage: '/assets/covers/01-frugal-living-starter-kit.png', socialImageAlt: 'Frugal Living Starter Kit cover', socialImageSize: [960, 1200],
+    productData: { name: starterKit.name, sku: starterKit.sku, cents: starterKit.cents }
+  })
 
 const budgetingPrice = budgetingSystemPrice()
 const budgetingOfferEnabled = Boolean(checkoutEnabled && budgetingPrice &&
@@ -530,7 +560,7 @@ add('/products/complete-personal-budgeting-system/', budgetingSystem.name, budge
     ${budgetingCover}
   </div>`, 'intro checklist-offer-section') + budgetingContents, {
     socialImage: '/assets/covers/complete-personal-budgeting-system.webp',
-    socialImageAlt: 'Complete Personal Budgeting System workbook cover'
+    socialImageAlt: 'Complete Personal Budgeting System workbook cover', socialImageSize: [594, 840]
   })
 
 add(budgetingSystemPath, budgetingSystem.name, budgetingDescription, 'Offer the six-month budgeting system after a Starter Kit purchase.', 'Buy the optional budgeting system.',
@@ -679,7 +709,7 @@ const checklistFollowUp = ({ status, instructions, helpTopic, placement }) =>
       <div class="hero-actions"><a class="button secondary" data-carry-campaign href="${e(starterKitPath + '?' + new URLSearchParams({ funnel_id: checklistFunnel, offer_placement: placement }))}">See the Starter Kit${checkoutEnabled ? ` · ${kitPrice}` : ''}</a></div>
       <p class="hero-offer">${checkoutEnabled ? 'One-time purchase in USD. ' : ''}Your free checklist arrives separately by email.</p>
     </div>
-    <figure class="checklist-offer-cover"><div class="starter-kit-cover-stack"><img src="/assets/covers/01-frugal-living-starter-kit.png" width="960" height="1200" loading="lazy" alt="Get Money Reset Frugal Living Starter Kit cover"></div></figure>
+    <figure class="checklist-offer-cover"><div class="starter-kit-cover-stack">${coverImage(covers[6], { alt: 'Get Money Reset Frugal Living Starter Kit cover', sizes: '250px', attributes: 'loading="lazy"' })}</div></figure>
   </div>`, 'editorial-section checklist-follow-up-section')
 
 add(checklistInboxPath, 'Check your inbox for the 25-Day Checklist', 'Confirm your email to get your free checklist and explore the Frugal Living Starter Kit.', 'Explain email confirmation and introduce the Starter Kit.', 'Confirm via email or view the Starter Kit sales page.',
@@ -700,7 +730,7 @@ add(checklistThanksPath, 'Thanks for confirming your email', 'Find your free che
 
 add(checklistRetryPath, 'Try your signup again', 'Get help completing your Get Money Reset email signup.', 'Recover from an unsuccessful signup.', 'Retry signup.', intro('We couldn’t complete your signup', 'Check the email address and try again. If the problem continues, contact our team.') + section(`<div class="narrow">${`<a class="button" href="${leadPath}" data-carry-campaign>Try again</a>`}${link('Contact support', '/support/', 'text-link back')}</div>`, 'plain'), {noindex:true})
 const sitemapSections = [
-  ['Main pages', ['/', '/about/', '/mission/', '/contact/', '/support/']],
+  ['Main pages', ['/', toolsPath, '/about/', '/mission/', '/contact/', '/support/']],
   ['Free tools', [...freeResourcePaths, ...nextOffers.filter(offer => offer.freeGuide).map(offer => funnelPath(catalog.find(item => item.id === offer.id).slug))]],
   ['Checklist and Starter Kit', [leadPath, starterKitPath]],
   ...families.slice(1).map((family, index) => [
@@ -719,41 +749,71 @@ add('/sitemap/', 'Site map', 'Browse Get Money Reset’s main pages, checklist, 
   section(`<div class="narrow prose">${sitemapSections.map(([heading, paths]) =>
     `<h2>${e(heading)}</h2><ul>${paths.map(path => linkList(pages.find(page => page.path === path))).join('')}</ul>`
   ).join('')}<details><summary>Upcoming product offer pages</summary><ul>${productPreviews.map(linkList).join('')}</ul></details></div>`, 'plain'))
-const notFound = {path:'/404.html', title:'Page not found', description:'Find your way back to Get Money Reset.', purpose:'Recover from an invalid address.', conversion:'Return home.', noindex:true, body:intro('Page not found', 'The page may have moved or the address may be incomplete.') + section(link('Go to the homepage', '/', 'button'), 'plain')}
+const notFound = {path:'/404.html', title:'Page not found', description:'Find your way back to Get Money Reset.', purpose:'Recover from an invalid address.', conversion:'Return home.', noindex:true, body:intro('Page not found', 'The page may have moved or the address may be incomplete.') + section(`<div class="hero-actions">${link('Go to the homepage', '/', 'button')}${link('Browse free tools', toolsPath, 'text-link')}${link('Get customer support', '/support/', 'text-link')}</div>`, 'plain')}
 
 function linkList(page) { return `<li>${link(page.path === '/' ? 'Home' : page.title, page.path)}</li>` }
 
+for (const page of pages) {
+  if (!page.fullPage) continue
+  if (pages.some(({ path, noindex }) => path === page.fullPage && !noindex)) page.canonicalPath = page.fullPage
+  else page.noindex = true
+}
+const inSearch = page => !page.noindex && !page.canonicalPath
+const searchTitle = page => `${searchListing[page.path]?.title ?? page.title} | Get Money Reset`
+const searchDescription = page => searchListing[page.path]?.description ?? page.description
+
+function structuredData(page) {
+  const url = `${origin}${page.path}`
+  const organization = { '@id': `${origin}/#organization` }
+  const graph = []
+  if (page.path === '/') graph.push(
+    { '@type': 'WebSite', '@id': `${origin}/#website`, url: `${origin}/`, name: 'Get Money Reset', inLanguage: 'en-US', publisher: organization },
+    { '@type': 'Organization', ...organization, name: 'Get Money Reset', legalName: 'Get Money Reset LLC', url: `${origin}/`, logo: `${origin}/assets/logos/compact.webp`, email, sameAs: socialLinks.map(({ href }) => href.split('?')[0]) }
+  )
+  if (page.crumbs) graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [['Home', '/'], ...page.crumbs, [page.title, page.path]].map(([name, path], index) => ({ '@type': 'ListItem', position: index + 1, name, item: `${origin}${path}` }))
+  })
+  if (page.freeTool) graph.push({
+    '@type': 'WebApplication', name: page.freeTool, url, description: searchDescription(page), applicationCategory: 'FinanceApplication', operatingSystem: 'Any',
+    isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@type': 'Organization', ...organization, name: 'Get Money Reset' }
+  })
+  if (page.productData && !page.noindex) graph.push({
+    '@type': 'Product', name: page.productData.name, sku: page.productData.sku, description: searchDescription(page), image: `${origin}${page.socialImage}`,
+    brand: { '@type': 'Brand', name: 'Get Money Reset' },
+    offers: { '@type': 'Offer', url, price: (page.productData.cents / 100).toFixed(2), priceCurrency: 'USD', availability: 'https://schema.org/InStock' }
+  })
+  if (!graph.length) return ''
+  return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c')}</script>`
+}
+
 function layout(page) {
-  const title = `${page.title} | Get Money Reset`
-  const canonical = `${origin}${page.path}`
-  const socialImage = page.socialImage ?? '/assets/social-preview.webp'
+  const title = searchTitle(page)
+  const description = searchDescription(page)
+  const canonical = `${origin}${page.canonicalPath ?? page.path}`
+  const [socialWidth, socialHeight] = page.socialImageSize ?? [1200, 630]
+  const breadcrumbs = page.crumbs ? `<nav class="breadcrumbs wrap" aria-label="Breadcrumb"><ol>${[['Home', '/'], ...page.crumbs].map(([label, path]) => `<li>${link(label, path)}</li>`).join('')}<li aria-current="page">${e(page.title)}</li></ol></nav>` : ''
+  const socialImage = page.socialImage ?? '/assets/social-preview.png'
   const socialImageAlt = page.socialImageAlt ?? 'Get Money Reset brand graphic'
-  const nav = [['About','/about/'], ['Free Checklist',leadPath], ['Support','/support/']]
+  const nav = [['Free Tools', toolsPath], ['About','/about/'], ['Free Checklist',leadPath], ['Support','/support/']]
   const navLinks = nav.map(([label, path]) => `<a href="${path}"${page.path === path ? ' aria-current="page"' : ''}>${label}</a>`).join('')
   const isHome = page.path === '/'
   const isAbout = page.path === '/about/'
-  const homeStructuredData = isHome ? JSON.stringify({
-    '@context': 'https://schema.org',
-    '@graph': [
-      { '@type': 'WebSite', '@id': `${origin}/#website`, url: `${origin}/`, name: 'Get Money Reset', inLanguage: 'en-US', publisher: { '@id': `${origin}/#organization` } },
-      { '@type': 'Organization', '@id': `${origin}/#organization`, name: 'Get Money Reset', legalName: 'Get Money Reset LLC', url: `${origin}/`, logo: `${origin}/assets/logos/compact.webp`, sameAs: socialLinks.map(({ href }) => href) }
-    ]
-  }) : ''
   const footerGroups = [
-    ['Get started', [[leadLabel, leadPath], ['Free tools', '/#free-tools'], ['About', '/about/'], ['Our mission', '/mission/'], ['Site map', '/sitemap/']]],
+    ['Get started', [[leadLabel, leadPath], ['Free tools', toolsPath], ['About', '/about/'], ['Our mission', '/mission/'], ['Site map', '/sitemap/']]],
     ['Get help', [['Customer support', '/support/'], ['Order status', orderStatusPath], ['Download help', downloadRecoveryPath], ['Contact us', '/contact/']]],
     ['Policies', policies.map(policy => [policy.title, `/legal/${policy.slug}/`])]
   ]
   return `<!doctype html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${e(title)}</title><meta name="description" content="${e(page.description)}">
+<title>${e(title)}</title><meta name="description" content="${e(description)}">
 ${!indexable || page.noindex ? '<meta name="robots" content="noindex,follow">' : ''}
-<link rel="canonical" href="${e(canonical)}"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(page.description)}"><meta property="og:url" content="${e(canonical)}"><meta property="og:type" content="website"><meta property="og:image" content="${origin}${e(socialImage)}"><meta property="og:image:alt" content="${e(socialImageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(page.description)}"><meta name="twitter:image" content="${origin}${e(socialImage)}"><meta name="twitter:image:alt" content="${e(socialImageAlt)}">
-${isHome ? `<script type="application/ld+json">${homeStructuredData}</script>` : ''}
-<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/assets/logos/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/logos/favicon-180.png"><link rel="stylesheet" href="/assets/tokens.css"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script><script src="/assets/funnel-browser.js" type="module"></script></head>
+${page === notFound ? '' : `<link rel="canonical" href="${e(canonical)}">`}<meta property="og:site_name" content="Get Money Reset"><meta property="og:locale" content="en_US"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:url" content="${e(canonical)}"><meta property="og:type" content="website"><meta property="og:image" content="${origin}${e(socialImage)}"><meta property="og:image:width" content="${socialWidth}"><meta property="og:image:height" content="${socialHeight}"><meta property="og:image:alt" content="${e(socialImageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(description)}"><meta name="twitter:image" content="${origin}${e(socialImage)}"><meta name="twitter:image:alt" content="${e(socialImageAlt)}">
+${structuredData(page)}
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/assets/logos/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/logos/favicon-180.png"><link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/tokens.css"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script><script src="/assets/funnel-browser.js" type="module"></script></head>
 <body${isHome ? ' class="homepage"' : isAbout ? ' class="about-page"' : ''}><a class="skip" href="#main">Skip to content</a><header class="header header-home"><div class="wrap nav-wrap"><a class="brand" href="/" aria-label="Get Money Reset home"><img src="/assets/logos/compact.webp" alt="" width="520" height="134"></a>
 <nav class="nav-desktop" aria-label="Main navigation">${navLinks}</nav>
 <details class="nav-mobile"><summary aria-label="Main navigation menu">${icon('menu')}</summary><nav aria-label="Main navigation">${navLinks}</nav></details>
-</div></header><main id="main" tabindex="-1">${page.body}</main>
+</div></header><main id="main" tabindex="-1">${breadcrumbs}${page.body}</main>
 <footer class="footer footer-home"><div class="wrap"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="/" aria-label="Get Money Reset home"><img src="/assets/logos/compact.webp" alt="" width="520" height="134"></a><p>General financial education for everyday life.</p>
 <nav class="footer-socials" aria-label="Social media">${socialLinks.map(({ label, icon: name, href }) => `<a href="${e(href)}" aria-label="${e(label)}"><img src="/assets/icons/${e(name)}.svg" alt="" width="20" height="20"></a>`).join('')}</nav></div>
 ${footerGroups.map(([heading, links]) => `<div><h2>${e(heading)}</h2><ul>${links.map(([label,path])=>`<li>${link(label,path)}</li>`).join('')}</ul></div>`).join('')}</div>
@@ -774,11 +834,11 @@ for (const page of [...pages, notFound]) {
   if (page !== notFound) await mkdir(join('dist', page.path), {recursive:true})
   await writeFile(output, layout(page))
 }
-await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\n${indexable ? `Sitemap: ${origin}/sitemap.xml\n` : ''}`)
-await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter(page => indexable && !page.noindex).map(page => `  <url><loc>${origin}${page.path}</loc></url>`).join('\n')}\n</urlset>\n`)
+await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nDisallow: /api/\n${indexable ? `Sitemap: ${origin}/sitemap.xml\n` : ''}`)
+await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter(page => indexable && inSearch(page)).map(page => `  <url><loc>${origin}${page.path}</loc></url>`).join('\n')}\n</urlset>\n`)
 const specs = [...pages, notFound].map(page => [
-  '`' + page.path + '`', page.title.replaceAll('|', '&#124;') + ' &#124; Get Money Reset', page.description,
-  page.purpose, page.conversion, page.noindex ? 'No' : 'Yes'
+  '`' + page.path + '`', searchTitle(page).replaceAll('|', '&#124;'), searchDescription(page),
+  page.purpose, page.conversion, page.noindex ? 'No' : page.canonicalPath ? `Canonical: ${page.canonicalPath}` : 'Yes'
 ].join(' | ')).map(row => '| ' + row + ' |')
 await writeFile('PAGE-SPECIFICATION.md', `# Get Money Reset page specification
 

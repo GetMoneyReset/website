@@ -24,6 +24,10 @@ The success metric for the homepage is a confirmed Mailchimp subscription. The e
 
 See [PAGE-SPECIFICATION.md](PAGE-SPECIFICATION.md) for all routes, SEO titles, meta descriptions, purposes, intended conversions and index eligibility. The build also produces /sitemap/ for people, /sitemap.xml for search engines and robots.txt. Preview pages use noindex by default. The production XML sitemap lists pages eligible for indexing. The internal page specification includes campaign and confirmation routes as well.
 
+- Edit search titles and descriptions in content/seo.mjs. The same file holds the how-to steps and questions shown on the free tool pages.
+- /tools/ is the hub for the free tools. Its page and each tool page link to one another.
+- A short /products/{slug}/ entry carries noindex until its /go/{slug}/ page is indexable. It then points its canonical link to the /go/ page. The XML sitemap lists only the canonical page.
+- Product covers are served as -320.webp and -640.webp files. After replacing a cover PNG, regenerate both sizes. Covers, icons, and logos are cached for a week, so use a new filename when one changes.
 - Use lowercase, hyphen-separated words and a trailing slash. Keep slugs stable after publication.
 - Use /products/{slug}/ for a product's catalog entry, /go/{slug}/ for campaign traffic and /resources/{slug}/ for an open guide.
 - Use /legal/{policy}/ for policies. Link to the same canonical policy from the footer, product funnels and checkout wherever applicable.
