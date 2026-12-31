@@ -39,6 +39,10 @@ export const searchListing = {
     title: 'Free Savings Goal Calculator',
     description: 'How much should you save each paycheck? Enter your goal, what you’ve saved, and the paychecks or months left to see how much to set aside.'
   },
+  '/tools/debt-payoff-calculator/': {
+    title: 'Free Debt Payoff Calculator',
+    description: 'How long will it take to pay off your credit card or loan? Enter the balance, APR, and monthly payment to estimate the time and total interest.'
+  },
   '/tools/bill-split-calculator/': {
     title: 'Free Bill Split Calculator by Income',
     description: 'Split rent and bills with a roommate or partner. Compare an even split with one based on income, and see each person’s share. Free, no account.'
@@ -57,6 +61,24 @@ export const searchListing = {
 // Supporting content for the free tools, keyed by catalog ID or by calculator key.
 // related lists the other tools to suggest, and guide is the slug of a matching guide.
 export const toolGuides = {
+  debt: {
+    card: 'Estimate the months and interest left on a credit card or loan.',
+    cardTitle: 'How long until this debt is paid off?',
+    glyph: 'clipboard',
+    related: [5, 'savings', 3],
+    guide: 'debt-snowball-vs-avalanche',
+    title: 'How to use your payoff estimate',
+    steps: [
+      ['Copy the numbers from one statement', 'Use the balance and APR from the same statement. If your card has more than one rate, start with the one on most of your balance.'],
+      ['Try your current payment', 'Enter what you pay now to see where you stand.'],
+      ['Test a higher amount', 'Add $10 or $25 and compare the results. Check that the new payment still leaves room for bills and essentials.']
+    ],
+    faqs: [
+      ['How accurate is the estimate?', 'It assumes the same rate and payment every month, with no new purchases or fees. Lenders often calculate interest daily, so your real numbers will be a little different.'],
+      ['What if my payment doesn’t cover the interest?', 'The balance would grow instead of shrinking. The calculator will tell you when that happens so you can try a higher amount or ask the lender about other options.'],
+      ['Which debt should I pay off first?', 'That depends on whether you’d rather save the most interest or clear a bill sooner. The guide below compares both with an example.']
+    ]
+  },
   savings: {
     card: 'Find out how much to set aside each payday or month to reach a goal.',
     cardTitle: 'How much should I save each payday?',

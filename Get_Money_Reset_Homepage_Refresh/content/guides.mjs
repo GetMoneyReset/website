@@ -94,6 +94,96 @@ export const guides = [
       { title: 'Put it in writing and revisit it', p: ['Send everyone the same list, even if it’s only a group message. Look at it again when rent goes up, someone’s income changes, or a season brings higher bills. Check your lease as well, since it may already cover some of this.'] }
     ],
     tools: ['split', 5, 'savings']
+  },
+  {
+    slug: 'set-a-grocery-budget',
+    topic: 'Everyday spending',
+    title: 'How to set a grocery budget you can stick to',
+    searchTitle: 'How to Set a Realistic Grocery Budget',
+    description: 'Set a grocery budget from what you really spend. Find your weekly average, choose a small change to test, and plan meals that use up what you buy.',
+    summary: 'Use what you already spend to set a number, then test one change.',
+    intro: 'A grocery budget copied from someone else’s household rarely lasts past the second trip. Start with what yours spends now, and change it a little at a time.',
+    sections: [
+      { title: 'Find your real weekly number', p: ['Look through four weeks of bank and card activity and add up what you spent at grocery stores. Decide whether household items such as detergent and paper towels count, and keep it the same from then on.'], table: { caption: 'Example of four weeks of groceries', rows: [['Week 1', '$142'], ['Week 2', '$118'], ['Week 3', '$167'], ['Week 4', '$133']], total: ['Average per week', '$140'] } },
+      { title: 'Choose a first target', p: ['Go a little under your average. In this example, $130 a week is a change you can test. Dropping straight to $80 would likely end with an extra trip or takeout.', 'If your average already feels tight, keep it as the budget. Knowing the number still helps you plan the rest of your money.'] },
+      { title: 'Plan from the kitchen out', p: ['Check the fridge, freezer, and pantry before you write a list. Build the first meals around whatever won’t keep, then choose meals that share ingredients.', 'The [grocery planning checklist](/go/grocery-savings-quickstart/) takes you through it in four steps.'] },
+      { title: 'Compare prices the same way', p: ['A bigger package isn’t always cheaper. Look at the unit price on the shelf tag, which shows the cost per ounce or per item. A bulk buy only helps if you’ll use it before it goes bad.'] },
+      { title: 'Keep a running total while you shop', p: ['Round each item to the nearest dollar and add it up on your phone. If you’re over before checkout, you can decide what goes back while you still have a choice.'] },
+      { title: 'Review it after a month', p: ['Compare the new average with the old one. Then ask what got in the way:'], ul: ['Did food go to waste? Plan one fewer meal next week.', 'Did you make extra trips? Add the items you keep forgetting to a standing list.', 'Did takeout go up? Your grocery number may be too low, or you may need a few quicker meals.'], after: ['Look at both together in the [weekly spending calculator](/go/where-is-my-money-going/). A lower grocery bill doesn’t help if the money moved to delivery.'] }
+    ],
+    tools: [4, 3, 5]
+  },
+  {
+    slug: 'start-an-emergency-fund',
+    topic: 'Saving',
+    title: 'How to start an emergency fund when money is tight',
+    searchTitle: 'How to Start an Emergency Fund on a Tight Budget',
+    description: 'Start an emergency fund with small amounts. Pick a first goal based on a real expense, work out what to save each payday, and decide when to use it.',
+    summary: 'Pick a small first goal and build toward it a payday at a time.',
+    intro: 'You’ll often hear that you need three to six months of expenses in savings. That can be a useful goal later. If you’re starting from zero, a few hundred dollars can already change how a bad week goes.',
+    sections: [
+      { title: 'Choose a first goal with a reason', p: ['Think of the last surprise expense that threw you off. It might have been a car repair, a dental visit, or a week of missed shifts. Use something close to that amount as your first goal.'] },
+      { title: 'Turn it into a payday amount', p: ['Divide the goal by the amount you can set aside each payday to see how long it takes.'], table: { caption: 'Example of saving $500, paid every two weeks', rows: [['$20 each payday', '25 paydays'], ['$25 each payday', '20 paydays'], ['$50 each payday', '10 paydays']] }, after: ['Pick the amount that still leaves room for bills and essentials. You can test a few in the [savings goal calculator](/tools/savings-goal-calculator/).'] },
+      { title: 'Find the first few dollars', p: ['Look for money that’s already leaving your account without doing much for you:'], ul: ['A [subscription you don’t use](/guides/find-subscriptions-to-cancel/)', 'A bank fee you could avoid by changing accounts or settings', 'Part of a refund, a gift, or an extra shift, before it blends into everyday spending'] },
+      { title: 'Keep it close, but not too close', p: ['A savings account at an insured bank or credit union lets you get the money quickly while keeping it apart from what you spend. Check for a minimum balance or monthly fee before you open one.'] },
+      { title: 'Decide what counts as an emergency', p: ['Settle this before you need it. Three questions help: Is it necessary? Is it urgent? Was it unexpected? Annual bills and holidays are expected, so give them their own [sinking fund](/guides/sinking-funds/).'] },
+      { title: 'Use it when you need to', p: ['Spending the fund on a real emergency means it did its job. Afterward, go back to the same small payday amount and build it up again.', 'If you’re behind on a bill or paying high interest on a card, you may want to split extra money between that and savings. A small cushion can keep the next surprise off the card.'] }
+    ],
+    tools: ['savings', 5, 2]
+  },
+  {
+    slug: 'debt-snowball-vs-avalanche',
+    topic: 'Debt',
+    title: 'Debt snowball or avalanche: which payoff method fits you?',
+    searchTitle: 'Debt Snowball vs. Avalanche: How to Choose',
+    description: 'Compare the debt snowball and debt avalanche with a worked example. See how each one works, what it costs in interest, and how to choose.',
+    summary: 'See how the two methods work and what each one costs in the same example.',
+    intro: 'Both methods work the same way. You pay the minimum on every debt and put anything extra toward one of them. The only difference is which debt gets the extra first.',
+    sections: [
+      { title: 'How each method works', ul: ['Snowball: put the extra toward the smallest balance. When it’s gone, move that whole payment to the next smallest.', 'Avalanche: put the extra toward the highest interest rate. When it’s gone, move that payment to the next highest.'], after: ['Either way, the amount you pay each month stays the same as debts drop off.'] },
+      { title: 'The same debts, both ways', p: ['Say you owe $600 at 8% interest, $1,800 at 26%, and $2,500 at 12%. The minimum payments are $30, $55, and $75, and you can pay $260 a month in total.'], table: { caption: 'Estimated results at $260 a month', rows: [['Snowball: first debt paid off', 'Month 5'], ['Avalanche: first debt paid off', 'Month 14'], ['Snowball: total interest', 'About $803'], ['Avalanche: total interest', 'About $718'], ['Time to finish, either way', '22 months']] }, after: ['In this example, the avalanche saves about $85. The snowball clears a bill nine months sooner. The estimate assumes fixed rates, no new charges, and no fees, so real results will differ.'] },
+      { title: 'When the snowball fits', p: ['It can help if you want an early win, or if having one less bill to track would make your month easier. Paying off a small debt also frees up its minimum payment, which gives you room if your income drops.'] },
+      { title: 'When the avalanche fits', p: ['It costs the least in interest when your rates are far apart, such as a credit card next to a low-rate loan. It works best if you can keep going for a while before the first balance reaches zero.'] },
+      { title: 'Before you put extra toward debt', p: ['Check these first:'], ul: ['You can cover the minimum on every account and your essentials.', 'You have a little set aside, so a surprise doesn’t go back on a card.', 'You know whether any lender charges a fee for paying early.', 'You’ve told the lender to put extra payments toward the balance if it asks how to apply them.'] },
+      { title: 'Try it with one of your debts', p: ['Enter a balance, rate, and payment in the [debt payoff calculator](/tools/debt-payoff-calculator/) to see how much time and interest a higher payment would save. If you can’t cover the minimums, read [what to do when you can’t pay a bill](/guides/what-to-do-when-you-cant-pay-a-bill/) first.'] }
+    ],
+    tools: ['debt', 5, 'savings']
+  },
+  {
+    slug: 'what-to-do-when-you-cant-pay-a-bill',
+    topic: 'Payday planning',
+    title: 'What to do when you can’t pay a bill',
+    searchTitle: 'What to Do When You Can’t Pay a Bill',
+    description: 'Can’t cover a bill this month? Work out which ones come first, what to ask the company before the due date, and where in the U.S. to look for help.',
+    summary: 'Sort out what comes first, who to call, and what to ask.',
+    intro: 'When there isn’t enough for everything, start by separating the bills that affect your home, health, and work from the ones that can wait. Then contact the companies before the due date, while you still have more options.',
+    sections: [
+      { title: 'Write down what’s due and what happens if it’s late', p: ['For each bill, note the amount, the due date, and what the company says about late payments. You’ll find that on the bill, in your account, or in your contract. Look for a late fee, a grace period, or a shutoff date.'] },
+      { title: 'Put the essentials first', p: ['Every household is different, but many people start in this order:'], ol: ['Housing, food, and medicine', 'Utilities that keep your home safe to live in', 'What you need to get to work, such as a car payment, insurance, or transit', 'Child support and other court-ordered payments, which can carry serious consequences', 'Credit cards, medical bills, and other unsecured debt'], after: ['Being lower on the list doesn’t make a bill go away. Missed payments can add fees, hurt your credit, and lead to collections, so call those companies too.'] },
+      { title: 'Call before the due date', p: ['Have your account number and the amount you can pay ready. You could say: “I can’t pay the full amount by the due date. What options do I have?” Then ask:'], ul: ['Can you move the due date or set up a payment plan?', 'Do you have a hardship or assistance program?', 'Will you waive the late fee?', 'Will this add interest or show up on my credit report?', 'Can you send me the terms in writing?'], after: ['Our [creditor call guide](/go/debt-negotiation-and-financial-hardship-resource-guide/) can help you prepare and take notes.'] },
+      { title: 'Agree only to what you can keep up', p: ['A payment plan that leaves you short on rent will put you back in the same place next month. Check the new amount against your other bills in the [payday planner](/go/next-payday-survival-planner/) before you say yes.'] },
+      { title: 'Look for help with the basics', p: ['In the United States, you can call 211 to ask about local help with rent, utilities, and food. Your utility company or state may also have an energy assistance program.', 'For debt, a nonprofit credit counseling agency can go over your options with you. Ask about any fees before you sign up.'] },
+      { title: 'Watch out for quick fixes', p: ['Be careful with anyone who asks for money up front, guarantees to erase your debt, or tells you to stop talking to your creditors. Payday loans can also cost far more than the bill you’re trying to cover, so check the full cost first.', 'If you’ve received an eviction notice, a foreclosure notice, or court papers, don’t wait. Contact a local legal aid office and ask what deadlines apply.'] }
+    ],
+    tools: [5, 3, 'debt']
+  },
+  {
+    slug: 'cost-of-moving-into-an-apartment',
+    topic: 'Shared costs',
+    title: 'How much money do you need to move into an apartment?',
+    searchTitle: 'How Much Money Do You Need to Move Out?',
+    description: 'Add up what it costs to move into an apartment, from the deposit and first month’s rent to the truck and utilities, with an example and a checklist.',
+    summary: 'Add up the deposit, first month, moving costs, and everything in between.',
+    intro: 'The monthly rent tells you what it costs to stay. Moving in costs more, and most of it is due within a few weeks. List it all before you sign so the first month doesn’t start with an empty account.',
+    sections: [
+      { title: 'Costs before you get the keys', ul: ['Application or screening fees', 'Security deposit', 'First month’s rent, and sometimes the last month’s', 'Pet or parking fees, if they apply'], after: ['Rules about deposits and fees depend on your state or city. Ask for a written list of every charge and which ones you’d get back.'] },
+      { title: 'Costs of the move itself', ul: ['A truck or movers, plus gas', 'Boxes and supplies', 'Time off work', 'Rent on your old place if the two leases overlap'] },
+      { title: 'Costs in the first few weeks', ul: ['Utility deposits and setup fees', 'Internet installation', 'Renters insurance, which some landlords require', 'Basics such as a shower curtain, cleaning supplies, and a first grocery run'] },
+      { title: 'Add it up', p: ['Here’s an example for an apartment that rents for $1,200 a month.'], table: { caption: 'Example of move-in costs', rows: [['Security deposit', '$1,200'], ['First month’s rent', '$1,200'], ['Household basics and groceries', '$200'], ['Truck and supplies', '$150'], ['Utility setup', '$100'], ['Application fee', '$50']], total: ['Total to move in', '$2,900'] }, after: ['That’s more than twice the rent, and it doesn’t include furniture. Your numbers will depend on where you live and what you already own.'] },
+      { title: 'Check the monthly cost too', p: ['Add utilities, internet, insurance, parking, and commuting to the rent. A cheaper apartment that’s farther from work can end up costing the same.', 'If you’re moving in with someone, agree on how you’ll [split the bills](/guides/split-bills-with-roommates/) before you sign. You may each be responsible for the full rent, so ask the landlord how the lease handles it.'] },
+      { title: 'Work back from your move date', p: ['Subtract what you’ve already saved, then divide the rest by the paydays you have left. The [savings goal calculator](/tools/savings-goal-calculator/) does this for you. If the amount is out of reach, a later move or a roommate can bring it down.'] }
+    ],
+    tools: ['savings', 'split', 5]
   }
 ]
 
@@ -119,5 +209,16 @@ export const calculators = [
     hint: 'Enter amounts in USD. Use the same period, such as a month, for both incomes.',
     fields: [['Shared cost', 'money'], ['Your take-home pay', 'money'], ['The other person’s take-home pay', 'money']],
     example: 'The shared cost is $1,800. You take home $3,000 and your roommate takes home $2,000. An even split is $900 each. By income, you’d pay $1,080 and they’d pay $720.'
+  },
+  {
+    key: 'debt',
+    path: '/tools/debt-payoff-calculator/',
+    title: 'Debt Payoff Calculator',
+    headline: 'See how long it could take to pay off a debt.',
+    description: 'Enter a balance, its interest rate, and what you can pay each month. Get an estimate of the time and interest until it’s paid off.',
+    prompt: 'Estimate your payoff',
+    hint: 'Enter amounts in USD. You’ll find the interest rate, or APR, on your statement.',
+    fields: [['Balance you owe', 'money'], ['Interest rate (APR %)', 'percent'], ['Monthly payment', 'money']],
+    example: 'You owe $1,500 at 24% APR. Paying $75 a month takes about 26 months and costs around $435 in interest. At $100 a month, it’s about 19 months and $301.'
   }
 ]

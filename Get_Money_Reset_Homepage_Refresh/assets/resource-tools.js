@@ -13,10 +13,11 @@ if (button) {
 
   const scorecard = tool.dataset.resource === 'scorecard'
   // Accept amounts the way people type them, such as $1,200.50.
-  const readEntry = field => scorecard ? field.value : field.value.replace(/[$\s]/g, '').replace(/,(?=\d{3}(?:\D|$))/g, '')
+  const readEntry = field => scorecard ? field.value : field.value.replace(/[$%\s]/g, '').replace(/,(?=\d{3}(?:\D|$))/g, '')
   const isValid = (value, field) => scorecard ? Boolean(value)
     : field.dataset.kind === 'count' ? /^[1-9]\d{0,3}$/.test(value)
-      : /^\d{1,9}(?:\.\d{1,2})?$/.test(value)
+      : field.dataset.kind === 'percent' ? /^\d{1,3}(?:\.\d{1,3})?$/.test(value) && Number(value) <= 100
+        : /^\d{1,9}(?:\.\d{1,2})?$/.test(value)
 
   function getResult() {
     const entries = fields.map(readEntry)
@@ -29,6 +30,7 @@ if (button) {
 
     if (!allValid) {
       if (tool.dataset.resource === 'savings') return 'Enter a dollar amount in the first two fields, and a whole number of 1 or more in the last one.'
+      if (tool.dataset.resource === 'debt') return 'Enter dollar amounts for the balance and payment, and a rate from 0 to 100, such as 24.99.'
       return 'Enter a dollar amount in each field, such as 25.00. Use 0 for a confirmed zero.'
     }
     const cents = entries.map(value => Math.round(Number(value) * 100))
@@ -44,6 +46,26 @@ if (button) {
       if (cents[0] === 0) return 'Enter the amount you need to see how much to set aside.'
       if (remaining <= 0) return `You’ve reached this goal. You have ${usd.format(cents[1] / 100)} saved toward ${usd.format(cents[0] / 100)}.`
       return `Set aside ${usd.format(Math.ceil(remaining / times) / 100)} each time. You have ${usd.format(remaining / 100)} left to save${times === 1 ? '.' : ` over ${times} times.`}`
+    }
+
+    if (tool.dataset.resource === 'debt') {
+      const [start, , payment] = cents
+      const monthlyRate = Number(entries[1]) / 1200
+      if (start === 0) return 'Enter the balance you owe to see an estimate.'
+      if (payment <= Math.round(start * monthlyRate)) return `This payment wouldn’t bring the balance down. The first month’s interest is about ${usd.format(Math.round(start * monthlyRate) / 100)}. Try a higher amount, or ask your lender what options it offers.`
+      let balance = start
+      let interest = 0
+      let months = 0
+      while (balance > 0 && months < 600) {
+        const charge = Math.round(balance * monthlyRate)
+        interest += charge
+        balance = Math.max(0, balance + charge - payment)
+        months++
+      }
+      if (balance > 0) return 'At this payment, it would take more than 50 years to pay off. Try a higher amount to see the difference.'
+      const years = Math.floor(months / 12)
+      const span = months >= 24 ? ` (${years} years${months % 12 ? ` and ${months % 12} ${months % 12 === 1 ? 'month' : 'months'}` : ''})` : ''
+      return `Paid off in about ${months} ${months === 1 ? 'month' : 'months'}${span}. Estimated interest: ${usd.format(interest / 100)}.`
     }
 
     if (tool.dataset.resource === 'split') {

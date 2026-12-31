@@ -27,7 +27,8 @@ See [PAGE-SPECIFICATION.md](PAGE-SPECIFICATION.md) for all routes, SEO titles, m
 - Edit search titles and descriptions in content/seo.mjs. The same file holds the how-to steps and questions shown on the free tool pages.
 - Edit guides and calculators in content/guides.mjs. Guides live at /guides/{slug}/. Update guidesPublished only when you publish or revise them.
 - /tools/ is the hub for the free tools. Its page and each tool page link to one another.
-- A short /products/{slug}/ entry carries noindex until its /go/{slug}/ page is indexable. It then points its canonical link to the /go/ page. The XML sitemap lists only the canonical page.
+- Until the catalog is on sale, /products/{slug}/ holds the full product preview and is the indexable page. The matching /go/{slug}/ page points its canonical link there. Once catalog checkout is on, /go/{slug}/ becomes the indexable page and the canonical link reverses. Entries without a full preview carry noindex. The XML sitemap lists only canonical pages.
+- In vercel.json, list each redirect source with and without a trailing slash. Vercel adds the slash before it checks redirects, so the version without it never matches on its own.
 - Product covers are served as -320.webp and -640.webp files. After replacing a cover PNG, regenerate both sizes. Covers, icons, and logos are cached for a week, so use a new filename when one changes.
 - Use lowercase, hyphen-separated words and a trailing slash. Keep slugs stable after publication.
 - Use /products/{slug}/ for a product's catalog entry, /go/{slug}/ for campaign traffic and /resources/{slug}/ for an open guide.

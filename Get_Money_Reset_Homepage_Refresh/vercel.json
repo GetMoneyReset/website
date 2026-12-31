@@ -11,27 +11,57 @@
       "permanent": true
     },
     {
+      "source": "/products/",
+      "destination": "/sitemap/",
+      "permanent": true
+    },
+    {
       "source": "/resources/map-your-paycheck",
-      "destination": "/go/25-day-checklist/",
+      "destination": "/guides/budget-until-payday/",
+      "permanent": true
+    },
+    {
+      "source": "/resources/map-your-paycheck/",
+      "destination": "/guides/budget-until-payday/",
       "permanent": true
     },
     {
       "source": "/resources/review-recurring-charges",
-      "destination": "/go/25-day-checklist/",
+      "destination": "/guides/find-subscriptions-to-cancel/",
+      "permanent": true
+    },
+    {
+      "source": "/resources/review-recurring-charges/",
+      "destination": "/guides/find-subscriptions-to-cancel/",
       "permanent": true
     },
     {
       "source": "/resources/start-a-savings-plan",
-      "destination": "/go/25-day-checklist/",
+      "destination": "/guides/sinking-funds/",
+      "permanent": true
+    },
+    {
+      "source": "/resources/start-a-savings-plan/",
+      "destination": "/guides/sinking-funds/",
       "permanent": true
     },
     {
       "source": "/resources/list-shared-housing-costs",
-      "destination": "/go/25-day-checklist/",
+      "destination": "/guides/split-bills-with-roommates/",
+      "permanent": true
+    },
+    {
+      "source": "/resources/list-shared-housing-costs/",
+      "destination": "/guides/split-bills-with-roommates/",
       "permanent": true
     },
     {
       "source": "/products/25-day-checklist",
+      "destination": "/go/25-day-checklist/",
+      "permanent": true
+    },
+    {
+      "source": "/products/25-day-checklist/",
       "destination": "/go/25-day-checklist/",
       "permanent": true
     },
@@ -41,7 +71,17 @@
       "permanent": true
     },
     {
+      "source": "/products/financial-reset-scorecard/",
+      "destination": "/go/financial-reset-scorecard/",
+      "permanent": true
+    },
+    {
       "source": "/products/where-is-my-money-going",
+      "destination": "/go/where-is-my-money-going/",
+      "permanent": true
+    },
+    {
+      "source": "/products/where-is-my-money-going/",
       "destination": "/go/where-is-my-money-going/",
       "permanent": true
     },
@@ -51,13 +91,28 @@
       "permanent": true
     },
     {
+      "source": "/products/grocery-savings-quickstart/",
+      "destination": "/go/grocery-savings-quickstart/",
+      "permanent": true
+    },
+    {
       "source": "/products/next-payday-survival-planner",
       "destination": "/go/next-payday-survival-planner/",
       "permanent": true
     },
     {
+      "source": "/products/next-payday-survival-planner/",
+      "destination": "/go/next-payday-survival-planner/",
+      "permanent": true
+    },
+    {
       "source": "/resources",
-      "destination": "/go/25-day-checklist/",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/resources/",
+      "destination": "/guides/",
       "permanent": true
     },
     {
@@ -66,8 +121,128 @@
       "permanent": true
     },
     {
+      "source": "/email/check-your-inbox/",
+      "destination": "/go/25-day-checklist/check-your-inbox/",
+      "permanent": true
+    },
+    {
       "source": "/email/try-again",
       "destination": "/go/25-day-checklist/try-again/",
+      "permanent": true
+    },
+    {
+      "source": "/email/try-again/",
+      "destination": "/go/25-day-checklist/try-again/",
+      "permanent": true
+    },
+    {
+      "source": "/go",
+      "destination": "/tools/",
+      "permanent": true
+    },
+    {
+      "source": "/go/",
+      "destination": "/tools/",
+      "permanent": true
+    },
+    {
+      "source": "/order",
+      "destination": "/order/status/",
+      "permanent": true
+    },
+    {
+      "source": "/order/",
+      "destination": "/order/status/",
+      "permanent": true
+    },
+    {
+      "source": "/email",
+      "destination": "/go/25-day-checklist/",
+      "permanent": true
+    },
+    {
+      "source": "/email/",
+      "destination": "/go/25-day-checklist/",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/faq",
+      "destination": "/support/",
+      "permanent": true
+    },
+    {
+      "source": "/faq/",
+      "destination": "/support/",
+      "permanent": true
+    },
+    {
+      "source": "/shop",
+      "destination": "/sitemap/",
+      "permanent": true
+    },
+    {
+      "source": "/shop/",
+      "destination": "/sitemap/",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "destination": "/legal/privacy/",
+      "permanent": true
+    },
+    {
+      "source": "/privacy/",
+      "destination": "/legal/privacy/",
+      "permanent": true
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/legal/privacy/",
+      "permanent": true
+    },
+    {
+      "source": "/privacy-policy/",
+      "destination": "/legal/privacy/",
+      "permanent": true
+    },
+    {
+      "source": "/terms",
+      "destination": "/legal/terms/",
+      "permanent": true
+    },
+    {
+      "source": "/terms/",
+      "destination": "/legal/terms/",
+      "permanent": true
+    },
+    {
+      "source": "/terms-and-conditions",
+      "destination": "/legal/terms/",
+      "permanent": true
+    },
+    {
+      "source": "/terms-and-conditions/",
+      "destination": "/legal/terms/",
+      "permanent": true
+    },
+    {
+      "source": "/refund-policy",
+      "destination": "/legal/refunds/",
+      "permanent": true
+    },
+    {
+      "source": "/refund-policy/",
+      "destination": "/legal/refunds/",
       "permanent": true
     }
   ],

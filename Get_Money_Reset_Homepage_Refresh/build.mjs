@@ -218,6 +218,7 @@ for (const product of catalog.filter(product => product.id > 5)) {
 const freeResourcePaths = new Set(resources.map(resource => funnelPath(catalog.find(product => product.id === resource.id).slug)))
 const moneyInput = '<input type="text" inputmode="decimal" placeholder="0.00" maxlength="14" autocomplete="off">'
 const countInput = '<input type="text" inputmode="numeric" placeholder="0" maxlength="4" autocomplete="off" data-kind="count">'
+const percentInput = '<input type="text" inputmode="decimal" placeholder="0.00" maxlength="8" autocomplete="off" data-kind="percent">'
 const answerSelect = '<select><option value="">Choose an answer</option><option value="yes">Yes</option><option value="not-yet">Not yet</option><option value="unsure">I’m unsure</option></select>'
 function addTool({ key, tool, hint, fields, headline, description, prompt, example }) {
   const title = toolTitle(key)
@@ -226,7 +227,7 @@ function addTool({ key, tool, hint, fields, headline, description, prompt, examp
   const article = guides.find(item => item.slug === guide.guide)
   const controls = fields.map(([label, kind]) => isChecklist
     ? `<label class="resource-check"><input type="checkbox"> ${e(label)}</label>`
-    : `<label class="resource-field">${e(label)}${{ answer: answerSelect, count: countInput }[kind] ?? moneyInput}</label>`).join('')
+    : `<label class="resource-field">${e(label)}${{ answer: answerSelect, count: countInput, percent: percentInput }[kind] ?? moneyInput}</label>`).join('')
   add(toolPath(key), title, description, 'Provide a free self-guided activity.', 'Complete the activity.',
     section(`<div class="purchase-heading"><p class="eyebrow">${e(title)} · Free tool</p><h1>${e(headline)}</h1><p class="lede">${e(description)}</p></div>
       <div class="purchase-support resource-layout">
@@ -256,10 +257,10 @@ for (const resource of resources) addTool({
 for (const item of calculators) addTool({ ...item, tool: item.key })
 
 const hardshipGuide = catalog.find(item => item.id === 21)
-add(toolsPath, 'Free budgeting tools', 'Free tools for payday planning, spending, savings goals, groceries, and shared bills.', 'Help visitors choose a free tool.', 'Open a free tool.',
+add(toolsPath, 'Free budgeting tools', 'Free tools for payday planning, spending, savings goals, debt, groceries, and shared bills.', 'Help visitors choose a free tool.', 'Open a free tool.',
   intro('Free budgeting tools', 'Pick the question that’s on your mind. Each tool takes a few numbers or a quick check, and you can use it in your browser without an account or bank login.') +
   section(`<h2>Choose a tool</h2>${grid([
-    ...[5, 3, 'savings', 'split', 4, 2].map(key => ({
+    ...[5, 3, 'savings', 'debt', 'split', 4, 2].map(key => ({
       title: toolGuides[key].cardTitle, summary: toolGuides[key].card, topic: toolTitle(key), glyph: toolGuides[key].glyph,
       href: toolPath(key), label: `Open ${toolTitle(key).replace(/^(?:The )?(?!Where)/, 'the ').replace(/\?$/, '')}`
     })),
@@ -772,6 +773,52 @@ add(checklistThanksPath, 'Thanks for confirming your email', 'Find your free che
   }), {noindex:true})
 
 add(checklistRetryPath, 'Try your signup again', 'Get help completing your Get Money Reset email signup.', 'Recover from an unsuccessful signup.', 'Retry signup.', intro('We couldn’t complete your signup', 'Check the email address and try again. If the problem continues, contact our team.') + section(`<div class="narrow">${`<a class="button" href="${leadPath}" data-carry-campaign>Try again</a>`}${link('Contact support', '/support/', 'text-link back')}</div>`, 'plain'), {noindex:true})
+// Until the catalog is on sale, the /products/ page holds the full preview and is the one search engines should list.
+// The matching /go/ page keeps working for campaigns and points its canonical link to it.
+const familyGuides = { 2: ['budget-until-payday', 'budget-with-irregular-income'], 3: ['sinking-funds', 'start-an-emergency-fund'], 4: ['debt-snowball-vs-avalanche', 'what-to-do-when-you-cant-pay-a-bill'], 5: ['split-bills-with-roommates', 'cost-of-moving-into-an-apartment'], 6: ['budget-until-payday', 'set-a-grocery-budget'], 7: ['start-an-emergency-fund', 'sinking-funds'] }
+const pageAt = path => pages.find(page => page.path === path)
+const fullProduct = (product, { description, body, status }) => {
+  const page = pageAt(productPath(product))
+  const alsoSee = catalog.filter(item => item.id > 5 && item.family === product.family && item.id !== product.id).slice(0, 3)
+  delete page.fullPage
+  Object.assign(page, { description, purpose: 'Describe the product and its status.', conversion: 'Use a related guide or tool.', body: body +
+    section(`<div class="editorial-split"><div><h2>Can I buy it?</h2><p class="lede">${status}</p></div>
+      <div class="prose"><h2>Read a free guide</h2><ul>${familyGuides[product.family].map(slug => `<li>${link(guides.find(guide => guide.slug === slug).title, guidePath(slug))}</li>`).join('')}</ul>
+      <h2>Related products</h2><ul>${alsoSee.map(item => `<li>${link(item.title, productPath(item))}</li>`).join('')}</ul></div></div>`, 'purchase-section') })
+}
+for (const id of [billCalendar.id, 12, ...productOffers.filter(offer => !offer.freeGuide).map(offer => offer.id)]) {
+  const product = catalog.find(item => item.id === id)
+  const campaign = pageAt(funnelPath(product.slug))
+  if (!campaign.noindex) continue
+  fullProduct(product, { description: campaign.description, body: campaign.body, status: 'This product isn’t for sale yet. You can use the example on this page now, along with our free guides and tools.' })
+  delete campaign.noindex
+  campaign.canonicalPath = productPath(product)
+}
+if (checkoutEnabled && spreadsheetConfigured) fullProduct(catalog.find(item => item.id === 7), {
+  description: 'An Excel budget spreadsheet for comparing planned and actual spending, tracking upcoming bills, and following savings and debt payoff goals.',
+  status: `Yes. It’s an optional ${usd(spreadsheet.cents)} add-on when you buy the ${link('Frugal Living Starter Kit', starterKitPath)}. Check the box on the order form to include it.`,
+  body: section(`<div class="purchase-hero"><div class="purchase-copy"><p class="eyebrow">Excel workbook (.xlsx)</p><h1>${e(spreadsheet.name)}</h1>
+      <p class="lede">Compare planned spending with actuals, track upcoming bills, and see your progress toward savings and debt payoff goals.</p>
+      <div class="hero-actions">${link('See it with the Starter Kit', `${starterKitPath}#starter-kit-order`, 'button')}</div></div>
+      <figure class="roommate-sample"><img src="/assets/covers/expense-tracker-preview.webp" width="600" height="340" fetchpriority="high" alt="Sample Expense Tracker sheet with dates, spending categories, and amounts."><figcaption>Expense Tracker with sample data</figcaption></figure></div>`, 'purchase-section purchase-intro') +
+    section(`<div class="purchase-preview"><div><h2>What you can keep track of</h2>
+      <div class="purchase-detail"><h3>Planned and actual spending</h3><p>Enter what you expect to spend and what you spent, then look at the difference.</p></div>
+      <div class="purchase-detail"><h3>Upcoming bills</h3><p>Keep the bills you know about in one list so you can plan around them.</p></div>
+      <div class="purchase-detail"><h3>Savings and debt goals</h3><p>Record a target and what you’ve put toward it so far.</p></div></div>
+      <figure class="roommate-sample"><img src="/assets/covers/savings-goals-preview.webp" width="600" height="340" loading="lazy" alt="Sample Savings Goals sheet showing target amounts and amounts saved."><figcaption>Savings Goals with sample data</figcaption></figure></div>`, 'purchase-section')
+})
+fullProduct(catalog.find(item => item.id === 24), {
+  description: 'A PDF toolkit for finding a roommate and planning a shared home, with a Room for Rent flyer and a roommate agreement template for rent and bills.',
+  status: roommateOfferEnabled ? 'It’s offered as an optional extra after you buy the Complete Personal Budgeting System.' : 'This product isn’t for sale right now. You can use our free guides and tools in the meantime.',
+  body: section(`<div class="purchase-hero"><div class="purchase-copy"><p class="eyebrow">Digital PDF</p><h1>${e(roommateToolkit.name)}</h1>
+      <p class="lede">List the room clearly. Then sit down together and put the rent, bills, and house rules in writing before move-in.</p></div>
+      <figure class="purchase-cover">${cover(covers[24], 'Get Money Reset Roommate Toolkit cover')}</figure></div>`, 'purchase-section purchase-intro') +
+    section(`<div class="purchase-preview"><div><h2>What’s inside</h2>
+      <div class="purchase-detail"><h3>Room for Rent</h3><p>List rent, move-in date, deposit, utilities, and room features. The inquiry section lets interested people send their basic details in the same format.</p></div>
+      <div class="purchase-detail"><h3>Roommate Agreement</h3><p>Record when rent is due, how you’ll split utilities, and what each person agrees to about guests and shared spaces. It’s a general educational template, so review your lease before you use it.</p></div></div>
+      <figure class="roommate-sample"><img src="/assets/covers/roommate-toolkit-sample.webp" width="860" height="260" alt="Header of the Room for Rent flyer." loading="lazy"><figcaption>Excerpt from the Room for Rent page</figcaption></figure></div>`, 'purchase-section')
+})
+
 const sitemapSections = [
   ['Main pages', ['/', toolsPath, '/about/', '/mission/', '/contact/', '/support/']],
   ['Free tools', [...freeResourcePaths, ...nextOffers.filter(offer => offer.freeGuide).map(offer => funnelPath(catalog.find(item => item.id === offer.id).slug))]],
