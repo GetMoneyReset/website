@@ -40,6 +40,6 @@ Optional: `ORDER_EMAIL_FROM` changes the sender. The default is `The Money Reset
 - Buyers who check the box join the audience as subscribed.
 - Buyers who don't check it are never added. If they're already in the audience, they only get tags.
 - People who unsubscribed stay unsubscribed.
-- Tags: `GMR | STATUS | CUSTOMER`, `GMR | PRODUCT | 1006` (the product's number), and `GMR | FAMILY | BUDGETING` (or SAVINGS, DEBT AND CREDIT, HOUSING, FINANCIAL EDUCATION, FINANCIAL GROWTH).
+- Tags: `GMR | STATUS | CUSTOMER`, `GMR | PRODUCT | FRUGAL-STARTER-KIT` (the product's name in your Mailchimp automations; see server/mailchimp.mjs), and `GMR | FAMILY | BUDGETING` (or SAVINGS, DEBT AND CREDIT, HOUSING, FINANCIAL EDUCATION, FINANCIAL GROWTH).
 
 An active Mailchimp automation that starts on one of these tags will run for subscribed contacts. Review those automations before finishing step 3.

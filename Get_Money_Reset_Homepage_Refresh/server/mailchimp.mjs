@@ -3,9 +3,21 @@ import { createHash } from 'node:crypto'
 // Tag names from the November 2026 funnel plan. Catalog families 2 to 7 are the ones the plan covers.
 const families = { 2: 'BUDGETING', 3: 'SAVINGS', 4: 'DEBT AND CREDIT', 5: 'HOUSING', 6: 'FINANCIAL EDUCATION', 7: 'FINANCIAL GROWTH' }
 
+// Mailchimp automations use these product names: "GMR | NURTURE | NAME" for the flow and "GMR | PRODUCT | NAME" for the tag.
+// Names for 26 to 29 still need to be copied from Mailchimp. Until then those products use their number.
+const productNames = {
+  1: 'FREE-CHECKLIST', 2: 'FINANCIAL-SCORECARD', 3: 'SPENDING-AWARENESS', 4: 'GROCERY-SAVINGS', 5: 'NEXT-PAYDAY',
+  6: 'FRUGAL-STARTER-KIT', 7: 'BUDGET-SPREADSHEET', 8: 'COMPLETE-BUDGETING-SYSTEM', 9: 'BILL-CALENDAR', 10: 'IRREGULAR-INCOME',
+  11: 'SUBSCRIPTION-AUDIT', 12: 'MEAL-SYSTEM', 13: 'SPENDING-CHALLENGE', 14: 'HOUSEHOLD-SAVINGS', 15: 'EMERGENCY-FUND',
+  16: 'SINKING-FUNDS', 17: 'EXPENSE-REDUCTION-BUNDLE', 18: 'DEBT-STARTER-KIT', 19: 'DEBT-PAYOFF-SYSTEM', 20: 'CREDIT-EDUCATION',
+  21: 'FINANCIAL-HARDSHIP', 22: 'CREDIT-DEBT-BUNDLE', 23: 'ROOMMATE-PACK', 24: 'ROOMMATE-TOOLKIT', 25: 'HOUSING-COST-OPTIMIZER',
+  30: 'FINANCIAL-FOUNDATIONS', 31: 'HOUSEHOLD-MANAGEMENT', 32: 'LEARNING-BUNDLE', 33: 'INVESTING-FOUNDATIONS',
+  34: 'RETIREMENT-PLANNING', 35: 'MAJOR-LIFE-CHANGE', 36: 'FRAUD-PREVENTION'
+}
+
 export function buyerTags(products) {
   return [...new Set(['GMR | STATUS | CUSTOMER', ...products.flatMap(({ id, family }) => [
-    `GMR | PRODUCT | ${1000 + id}`, ...(families[family] ? [`GMR | FAMILY | ${families[family]}`] : [])
+    `GMR | PRODUCT | ${productNames[id] ?? 1000 + id}`, ...(families[family] ? [`GMR | FAMILY | ${families[family]}`] : [])
   ])])]
 }
 

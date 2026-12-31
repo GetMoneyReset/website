@@ -77,7 +77,7 @@ test('only adds buyers to the marketing list when they checked the box', async (
   await send()
   assert.deepEqual(to('us1.api.mailchimp.com').map(call => call.method), ['POST'])
   assert.deepEqual(JSON.parse(to('us1.api.mailchimp.com')[0].body).tags.map(tag => tag.name),
-    ['GMR | STATUS | CUSTOMER', 'GMR | PRODUCT | 1006', 'GMR | FAMILY | BUDGETING', 'GMR | PRODUCT | 1007'])
+    ['GMR | STATUS | CUSTOMER', 'GMR | PRODUCT | FRUGAL-STARTER-KIT', 'GMR | FAMILY | BUDGETING', 'GMR | PRODUCT | BUDGET-SPREADSHEET'])
   calls = []; session.metadata.marketing_opt_in = 'yes'
   await send()
   const [added] = to('us1.api.mailchimp.com')
