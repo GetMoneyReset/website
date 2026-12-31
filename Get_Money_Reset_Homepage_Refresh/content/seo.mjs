@@ -9,6 +9,7 @@ export const searchListing = {
     title: 'About Us: Simple Tools for Everyday Money',
     description: 'Get Money Reset makes simple budgeting guides, workbooks, and spreadsheets for people who want to get to payday with less stress. See how we work.'
   },
+  '/products/': { title: 'Budgeting Workbooks & Money Courses' },
   '/tools/': {
     title: 'Free Budgeting Tools & Calculators',
     description: 'Free budgeting tools and calculators for payday, spending, savings, debt, groceries, and shared bills. No account or bank login needed.'

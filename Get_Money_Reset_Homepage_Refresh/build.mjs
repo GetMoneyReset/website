@@ -1,4 +1,5 @@
 import { catalogCheckoutEnabled, catalogProducts, missingCatalogProducts } from './server/catalog-checkout.mjs'
+import { productDetails } from './content/product-details.mjs'
 import { productOffers } from './content/product-offers.mjs'
 import { billCalendar, resources } from './content/resource-pages.mjs'
 import { searchListing, toolGuides } from './content/seo.mjs'
@@ -195,19 +196,28 @@ add('/mission/', 'Our mission', 'Get Money Reset helps more people build practic
   {title:'We start with one step', summary:'You don’t need a full budget on day one. We’ll show you how to list a bill or check an expense first.', glyph:'clipboard'},
   {title:'We plan for real life', summary:'Hours change, bills go up, and some weeks are harder than others. Our tools let you stop and pick up again.', glyph:'calendar'},
   {title:'We’re clear about the numbers', summary:'We tell you when a number is an example or an estimate, so you always know what you’re looking at.', glyph:'info'}
-])}<div class="action-row">${link(leadLabel, leadPath, 'button')}</div>`, 'plain'))
+])}<div class="action-row">${link(leadLabel, leadPath, 'button')}</div>`, 'plain') +
+  section(`<div class="editorial-split"><div><h2>What we believe</h2><p class="lede">Money is stressful enough. Learning about it shouldn’t be.</p></div><div class="principles">
+    <div><h3>No shame</h3><p>Being short before payday doesn’t mean you’re bad with money. We start with what you have today and what you can do next.</p></div>
+    <div><h3>No jargon</h3><p>If we need to use a money term, we explain it. You shouldn’t need a dictionary to plan your week.</p></div>
+    <div><h3>No big promises</h3><p>We can’t tell you how much you’ll save. We can show you how to find out where your money goes and decide what to change.</p></div>
+  </div></div>`, 'editorial-section about-story') +
+  section(`<div class="editorial-split"><div><h2>Try it for yourself</h2></div><div class="prose"><p>You can use a lot of what we make for free:</p><ul><li>${link('Free budgeting tools', toolsPath)} for payday, spending, savings, debt, and shared bills.</li><li>${link('Money guides', guidesPath)} with steps and examples you can follow.</li><li>${link('Our products', '/products/')}, if you’d like a workbook or spreadsheet to keep.</li></ul></div></div>`, 'editorial-values'))
 
 const mealSystemPath = funnelPath('meal-system')
 const usd = cents => new Intl.NumberFormat('en-US', { style: 'currency', currency: starterKit.currency }).format(cents / 100)
 const spreadsheetConfigured = Boolean(process.env.STARTER_KIT_SPREADSHEET_BLOB_PATH?.trim())
-const productPath = product => product.id <= 5 ? funnelPath(product.slug) : `/products/${product.slug}/`
+const downloadTips = section(`<div class="editorial-split"><div><h2>How to save your files</h2><ol><li>Click the download button above.</li><li>Choose a folder you’ll remember, such as Documents.</li><li>Open the file once to check that it works, then make a backup copy.</li></ol></div>
+  <div><h2>If something goes wrong</h2><ul><li>Use the same browser you paid with. Your order won’t show up in a different one.</li><li>On a phone, look in your Files or Downloads app.</li><li>To type in a PDF, open it in an app that can fill in forms. Some browser previews don’t save what you type.</li></ul><p>Still stuck? ${link('Get download help', downloadRecoveryPath)}.</p></div></div>`, 'purchase-section')
+const productsPath = '/products/'
+const productPath = product => product.id <= 6 || product.id === 21 ? funnelPath(product.slug) : `/products/${product.slug}/`
 for (const product of catalog.filter(product => product.id > 5)) {
   const {id, title, format, summary, family} = product
   if (funnelPath(product.slug) === budgetingSystemPath) continue
   // The /go/ page carries the full details. This short entry stays out of search, or points there once that page is indexable.
   const visual = covers[id] ? cover(covers[id], `${title} cover`) : ''
   const details = `<h2>Product details</h2><dl class="facts"><div><dt>Format</dt><dd>${e(format)}</dd></div><div><dt>Topic</dt><dd>${e(families[family-1])}</dd></div></dl>`
-  add(productPath(product), title, summary, 'Explain the product’s purpose and format.', 'Continue to the product funnel.', intro(title, summary, families[family-1]) +
+  if (productPath(product) !== funnelPath(product.slug)) add(productPath(product), title, summary, 'Explain the product’s purpose and format.', 'Continue to the product funnel.', intro(title, summary, families[family-1]) +
     section(`<div class="${visual ? 'two' : 'narrow'}"><div>${details}${link('Explore this product', funnelPath(product.slug), 'button')}</div>${visual}</div>`, 'plain'), {fullPage: funnelPath(product.slug)})
   if ([starterKitPath, roommateToolkitPath, mealSystemPath].includes(funnelPath(product.slug)) || id === billCalendar.id || productOffers.some(offer => offer.id === id)) continue
   const plannedAction = id === 21 ? 'Open the free hardship guidance.' : family === 9 && id >= 44 ? 'Request program information or enroll, depending on the approved offer.' : 'Complete Stripe Checkout for the matching offer.'
@@ -451,7 +461,13 @@ add('/contact/', 'Contact Get Money Reset', 'Contact Get Money Reset LLC about o
     <article class="service-card">${icon('book')}<h2>Business inquiries</h2><p>Tell us who you are, what you have in mind, and the best way to reach you.</p>${link('Email us about business', contact('Business inquiry'), 'button secondary')}</article>
     <article class="service-card">${icon('download')}<h2>Help with an order</h2><p>Get help with a missing email, a download that won’t open, or a refund.</p>${link('Open customer support', '/support/', 'button secondary')}</article>
   </div>`, 'editorial-section') +
-  section(`<div class="band"><div><h2>Our email address</h2><p>You can reach us at ${link(email, contact())}.</p></div></div>`, 'editorial-values'))
+  section(`<div class="band"><div><h2>Our email address</h2><p>You can reach us at ${link(email, contact())}.</p></div></div>`, 'editorial-values') +
+  section(`<div class="editorial-split"><div><h2>Before you write</h2><p class="lede">You may find your answer faster here.</p></div>${accordion([
+    ['I bought something and can’t find it.', `Open ${link('Order status', orderStatusPath)} in the same browser you used to pay. If your files aren’t there, use ${link('Download help', downloadRecoveryPath)}.`],
+    ['Can you tell me what to do with my money?', 'We can explain how our tools and guides work, but we can’t give advice about your own finances. For that, talk to a qualified professional.'],
+    ['When will a product go on sale?', `We don’t have dates to share yet. Our ${link('products page', '/products/')} shows what you can buy now.`],
+    ['What should I leave out of my email?', 'Please don’t send passwords, full card numbers, bank details, or your Social Security number. We don’t need them to help you.']
+  ])}</div>`, 'purchase-section'))
 
 const faqs = [
   ['Where do I find my digital order?', `Open ${link('Order status', orderStatusPath)} in the same browser you used to pay. If your files aren’t there, email us from the address you used at checkout and include your receipt or order number.`],
@@ -637,7 +653,7 @@ add(budgetingSystemDownloadPath, 'Download your budgeting system', 'Save your pu
     ${link('Download the Excel spreadsheet', '/api/starter-kit-download?file=budgeting-spreadsheet', 'button secondary')}
     ${link('Return to my Starter Kit', starterKitDownloadPath, 'text-link')}
     ${link('Check my order', orderStatusPath, 'text-link')}
-  </div>`, 'plain') +
+  </div>`, 'plain') + downloadTips +
   (roommateOfferEnabled ? section(`<div class="band"><div><h2>Planning to share a place?</h2>
     <p>Get help finding a roommate and agreeing on how you’ll split the bills.</p></div>
     ${link('See the optional Roommate Toolkit', roommateToolkitPath, 'button secondary')}</div>`, 'editorial-values') : ''), {noindex:true})
@@ -688,12 +704,12 @@ add(roommateToolkitDownloadPath, 'Download your Roommate Toolkit', 'Access your 
     ${link('Download the Roommate Toolkit PDF', '/api/starter-kit-download?file=roommate-toolkit', 'button')}
     ${link('Return to my Budgeting System', budgetingSystemDownloadPath, 'button secondary')}
     ${link('Check my order', orderStatusPath, 'text-link')}
-  </div>`, 'plain'), {noindex:true})
+  </div>`, 'plain') + downloadTips, {noindex:true})
 
 add(starterKitDownloadPath, 'Download your Frugal Living Starter Kit', 'Save your purchased Starter Kit PDF.', 'Offer a verified customer download.', 'Download the PDF.',
   intro('Download your Starter Kit', 'Save a copy of the PDF to your device. If it won’t open, email us with the details from your receipt.') +
   section(`<div class="hero-actions">${checkoutEnabled ? link('Download the PDF', '/api/starter-kit-download', 'button') : '<button type="button" class="button" disabled>Download the PDF</button>'}${link('Check my order', orderStatusPath, 'button secondary')}</div>
-  <p id="spreadsheet-download" hidden>${link('Download the budgeting spreadsheet (.xlsx)', '/api/starter-kit-download?file=spreadsheet', 'button secondary')}</p>`, 'plain') +
+  <p id="spreadsheet-download" hidden>${link('Download the budgeting spreadsheet (.xlsx)', '/api/starter-kit-download?file=spreadsheet', 'button secondary')}</p>`, 'plain') + downloadTips +
   (budgetingOfferEnabled ? section(`<div class="band"><div><h2>Want to plan further ahead?</h2>
     <p>The Complete Personal Budgeting System has a workbook and a spreadsheet for your next six months.</p></div>
     ${link('See the optional budgeting system', budgetingSystemPath, 'button secondary')}</div>`, 'editorial-values') : ''), {noindex:true})
@@ -711,7 +727,12 @@ add(orderStatusPath, 'Order status', 'Check for verified purchases and open your
     <aside class="purchase-aside"><h2>Missing a purchase?</h2><p>If you’ve changed devices, cleared your browser, or been charged without getting your files, we can help.</p>
       ${link('Get download help', downloadRecoveryPath, 'button secondary')}</aside>
   </div>${orderPolicies}
-  <script type="module" src="/assets/order-status.js"></script>`, 'purchase-section purchase-intro'), {noindex:true})
+  <script type="module" src="/assets/order-status.js"></script>`, 'purchase-section purchase-intro') +
+  section(`<div class="editorial-split"><div><h2>Common questions</h2></div>${accordion([
+    ['Why can’t I see my order?', `Your order is linked to the browser you paid in. If you used your phone to pay, open this page on your phone. If it’s still missing, use ${link('Download help', downloadRecoveryPath)}.`],
+    ['Where is my free checklist?', `The free checklist comes by email, so it won’t show up here. Check your spam folder, or ${link('ask for it again', leadPath)}.`],
+    ['Can I use my files on another device?', 'Yes. Download them here first, then email them to yourself or move them with a cloud drive or USB stick.']
+  ])}</div>`, 'purchase-section'), {noindex:true})
 
 add(downloadRecoveryPath, 'Download help', 'Get help recovering purchased files and resolving interrupted checkout.', 'Guide customers through download recovery.', 'Check the order or contact support.',
   section(`<div class="purchase-heading"><p class="eyebrow">Customer support</p><h1>Get help with a download</h1><p class="lede">Already paid? Check your order or email us before you try to pay again.</p></div>
@@ -733,7 +754,12 @@ add(downloadRecoveryPath, 'Download help', 'Get help recovering purchased files 
 
 add(starterKitRetryPath, 'Starter Kit checkout help', 'Get help with Starter Kit payment or access.', 'Help customers recover from a checkout or download issue.', 'Contact support or return to the offer.',
   intro('Let’s get your order sorted out.', 'If you’ve already paid, email us from the address you used at checkout and include your receipt. If you haven’t, you can go back and try again.') +
-  section(`<div class="hero-actions">${link('Get download help', downloadRecoveryPath, 'button')}${link('Return to the Starter Kit', starterKitPath, 'button secondary')}</div>`, 'plain'), {noindex:true})
+  section(`<div class="hero-actions">${link('Get download help', downloadRecoveryPath, 'button')}${link('Return to the Starter Kit', starterKitPath, 'button secondary')}</div>`, 'plain') +
+  section(`<div class="editorial-split"><div><h2>What happened at checkout?</h2></div>${accordion([
+    ['I was charged but didn’t get my download.', `Open ${link('Order status', orderStatusPath)} in the browser you used to pay. If the file isn’t there, email us before you pay again.`],
+    ['My payment didn’t go through.', 'Check the card details and try again, or use a different card. If you see a message from your bank, contact them to approve the payment.'],
+    ['I closed the page before it finished.', 'Look for a receipt in your email. If you have one, your payment went through and we can help you get your file.']
+  ])}</div>`, 'purchase-section'), {noindex:true})
 
 const checklistFollowUp = ({ status, instructions, helpTopic, placement }) =>
   section(`<div class="narrow checklist-delivery">
@@ -770,16 +796,22 @@ add(checklistThanksPath, 'Thanks for confirming your email', 'Find your free che
     placement: 'checklist_thank_you'
   }), {noindex:true})
 
-add(checklistRetryPath, 'Try your signup again', 'Get help completing your Get Money Reset email signup.', 'Recover from an unsuccessful signup.', 'Retry signup.', intro('We couldn’t complete your signup', 'Check that your email address is right and try again. If it still doesn’t work, email us.') + section(`<div class="narrow">${`<a class="button" href="${leadPath}" data-carry-campaign>Try again</a>`}${link('Contact support', '/support/', 'text-link back')}</div>`, 'plain'), {noindex:true})
+add(checklistRetryPath, 'Try your signup again', 'Get help completing your Get Money Reset email signup.', 'Recover from an unsuccessful signup.', 'Retry signup.', intro('We couldn’t complete your signup', 'Check that your email address is right and try again. If it still doesn’t work, email us.') + section(`<div class="narrow">${`<a class="button" href="${leadPath}" data-carry-campaign>Try again</a>`}${link('Contact support', '/support/', 'text-link back')}</div>`, 'plain') +
+  section(`<div class="editorial-split"><div><h2>Things to check</h2><ul><li>Look for typos, such as “gmial” instead of “gmail”.</li><li>Make sure there are no spaces before or after your address.</li><li>If you’ve signed up before, search your inbox for “Get Money Reset”.</li></ul></div>
+    <div><h2>While you’re here</h2><p>You don’t need to sign up to use our ${link('free budgeting tools', toolsPath)} or read our ${link('money guides', guidesPath)}.</p></div></div>`, 'purchase-section'), {noindex:true})
 // Until the catalog is on sale, the /products/ page holds the full preview and is the one search engines should list.
 // The matching /go/ page keeps working for campaigns and points its canonical link to it.
 const familyGuides = { 2: ['budget-until-payday', 'budget-with-irregular-income'], 3: ['sinking-funds', 'start-an-emergency-fund'], 4: ['debt-snowball-vs-avalanche', 'what-to-do-when-you-cant-pay-a-bill'], 5: ['split-bills-with-roommates', 'cost-of-moving-into-an-apartment'], 6: ['budget-until-payday', 'set-a-grocery-budget'], 7: ['start-an-emergency-fund', 'sinking-funds'], 8: ['budget-until-payday', 'start-an-emergency-fund'], 9: ['budget-with-irregular-income', 'debt-snowball-vs-avalanche'] }
 const pageAt = path => pages.find(page => page.path === path)
+const detailSection = ({ id }) => {
+  const details = productDetails[id]
+  return section(`<div class="editorial-split"><div><h2>Who it’s for</h2><p class="lede">${e(details.who)}</p></div><div><h2>Common questions</h2>${accordion(details.faqs.map(([question, answer]) => [question, e(answer)]))}</div></div>`, 'purchase-section')
+}
 const fullProduct = (product, { description, body, status }) => {
   const page = pageAt(productPath(product))
   const alsoSee = catalog.filter(item => item.id > 5 && item.family === product.family && item.id !== product.id).slice(0, 3)
   delete page.fullPage
-  Object.assign(page, { description, purpose: 'Describe the product and its status.', conversion: 'Use a related guide or tool.', body: body +
+  Object.assign(page, { description, purpose: 'Describe the product and its status.', conversion: 'Use a related guide or tool.', crumbs: [['Products', productsPath]], body: body + detailSection(product) +
     section(`<div class="editorial-split"><div><h2>Can I buy it?</h2><p class="lede">${status}</p></div>
       <div class="prose"><h2>Read a free guide</h2><ul>${familyGuides[product.family].map(slug => `<li>${link(guides.find(guide => guide.slug === slug).title, guidePath(slug))}</li>`).join('')}</ul>
       <h2>Related products</h2><ul>${alsoSee.map(item => `<li>${link(item.title, productPath(item))}</li>`).join('')}</ul></div></div>`, 'purchase-section') })
@@ -817,14 +849,49 @@ fullProduct(catalog.find(item => item.id === 24), {
       <figure class="roommate-sample"><img src="/assets/covers/roommate-toolkit-sample.webp" width="860" height="260" alt="Header of the Room for Rent flyer." loading="lazy"><figcaption>Excerpt from the Room for Rent page</figcaption></figure></div>`, 'purchase-section')
 })
 
+const budgetingProduct = catalog.find(item => item.id === 8)
+pageAt(productPath(budgetingProduct)).body += detailSection(budgetingProduct)
+pageAt(productPath(hardshipGuide)).body += detailSection(hardshipGuide) +
+  section(`<div class="narrow prose"><h2>Read next</h2><ul>${['what-to-do-when-you-cant-pay-a-bill', 'budget-until-payday', 'debt-snowball-vs-avalanche'].map(slug => `<li>${link(guides.find(guide => guide.slug === slug).title, guidePath(slug))}</li>`).join('')}</ul></div>`, 'plain')
+// These two /go/ pages are offers inside an order. Search engines should list the matching /products/ page.
+for (const id of [7, 24]) {
+  const product = catalog.find(item => item.id === id)
+  const page = pageAt(productPath(product))
+  const campaign = pageAt(funnelPath(product.slug))
+  if (page.fullPage) continue
+  delete campaign.noindex
+  campaign.canonicalPath = page.path
+  if (id === 7) campaign.body = page.body
+}
+
+const onSale = new Set([6, ...(checkoutEnabled && spreadsheetConfigured ? [7] : []), ...(budgetingOfferEnabled ? [8] : []), ...(roommateOfferEnabled ? [24] : []), ...(catalogCheckoutEnabled ? catalogProducts.map(item => item.id) : [])])
+const productCard = product => ({ title: product.title, summary: product.summary, href: productPath(product), label: 'See details', topic: product.id === 21 ? 'Free guide' : onSale.has(product.id) ? 'Available now' : 'Not for sale yet' })
+add(productsPath, 'Budgeting workbooks, spreadsheets, and courses', 'Browse Get Money Reset budgeting workbooks, spreadsheets, planners, and money courses. See what’s available now and what’s planned next.', 'Help visitors find a product.', 'Open a product or a free tool.',
+  intro('Budgeting workbooks, spreadsheets, and courses', 'Find something to help with the part of your money you’re working on. Each page has an example, so you can see how it works first.') +
+  section(`<h2>Start here</h2>${grid([
+    { title: 'Frugal Living Starter Kit', summary: `A 25-page workbook to help you find spending you can cut and track what you save. ${usd(starterKit.cents)}.`, href: starterKitPath, label: 'See the Starter Kit', topic: 'Available now' },
+    { title: '25-Day Checklist', summary: 'One small spending task a day, in a free PDF we’ll send to your email.', href: leadPath, label: 'Get the free checklist', topic: 'Free' },
+    { title: 'Free budgeting tools', summary: 'Calculators and planners you can use right now, with no account.', href: toolsPath, label: 'See all free tools', topic: 'Free' }
+  ])}`, 'plain') +
+  families.slice(1).map((family, index) => {
+    const items = catalog.filter(product => product.id > 6 && product.family === index + 2)
+    return items.length ? section(`<h2>${e(family)}</h2>${grid(items.map(productCard))}`, 'plain') : ''
+  }).join('') +
+  section(`<div class="editorial-split"><div><h2>Questions about our products</h2></div>${accordion([
+    ['Which products can I buy today?', `You can buy the ${link('Frugal Living Starter Kit', starterKitPath)} now. Anything else marked “Available now” is an optional extra you can add during or after that order.`],
+    ['What does “Not for sale yet” mean?', 'We’re still working on it. You can read what it’s for and use the example on its page, but you can’t order it.'],
+    ['How will I get my order?', 'Our products are digital. After you pay, your download opens in the same browser. Nothing is mailed to you.'],
+    ['Where should I start?', `If money is tight right now, try the ${link('free payday planner', funnelPath('next-payday-survival-planner'))} first. If you want to work on your spending over the month, start with the checklist or the Starter Kit.`]
+  ])}</div>`, 'purchase-section'))
+
 const sitemapSections = [
-  ['Main pages', ['/', toolsPath, '/about/', '/mission/', '/contact/', '/support/']],
+  ['Main pages', ['/', toolsPath, productsPath, '/about/', '/mission/', '/contact/', '/support/']],
   ['Free tools', [...freeResourcePaths, ...productOffers.filter(offer => offer.freeGuide).map(offer => funnelPath(catalog.find(item => item.id === offer.id).slug))]],
   ['Guides', [guidesPath, ...guides.map(({ slug }) => guidePath(slug))]],
   ['Checklist and Starter Kit', [leadPath, starterKitPath]],
   ...families.slice(1).map((family, index) => [
     family,
-    catalog.filter(product => product.id > 5 && product.family === index + 2).map(productPath)
+    catalog.filter(product => product.id > 6 && product.id !== 21 && product.family === index + 2).map(productPath)
   ]),
   ['Policies and disclosures', ['/legal/', ...policies.map(({slug}) => `/legal/${slug}/`)]]
 ]
@@ -837,8 +904,9 @@ add('/sitemap/', 'Site map', 'Browse Get Money Reset’s main pages, checklist, 
   intro('Site map', 'Every page on our site, in one place.') +
   section(`<div class="narrow prose">${sitemapSections.map(([heading, paths]) =>
     `<h2>${e(heading)}</h2><ul>${paths.map(path => linkList(pages.find(page => page.path === path))).join('')}</ul>`
-  ).join('')}<details><summary>More product pages</summary><ul>${productPreviews.map(linkList).join('')}</ul></details></div>`, 'plain'))
-const notFound = {path:'/404.html', title:'Page not found', description:'Find your way back to Get Money Reset.', purpose:'Recover from an invalid address.', conversion:'Return home.', noindex:true, body:intro('Page not found', 'We couldn’t find that page. It may have moved, or there may be a typo in the address.') + section(`<div class="hero-actions">${link('Go to the homepage', '/', 'button')}${link('Browse free tools', toolsPath, 'text-link')}${link('Get customer support', '/support/', 'text-link')}</div>`, 'plain')}
+  ).join('')}${productPreviews.length ? `<details><summary>More product pages</summary><ul>${productPreviews.map(linkList).join('')}</ul></details>` : ''}</div>`, 'plain'))
+const notFound = {path:'/404.html', title:'Page not found', description:'Find your way back to Get Money Reset.', purpose:'Recover from an invalid address.', conversion:'Return home.', noindex:true, body:intro('Page not found', 'We couldn’t find that page. It may have moved, or there may be a typo in the address.') + section(`<div class="hero-actions">${link('Go to the homepage', '/', 'button')}${link('Browse free tools', toolsPath, 'text-link')}${link('Get customer support', '/support/', 'text-link')}</div>`, 'plain') +
+  section(`<div class="narrow prose"><h2>Were you looking for one of these?</h2><ul><li>${link('Free 25-Day Checklist', leadPath)}</li><li>${link('Money guides', guidesPath)}</li><li>${link('Workbooks, spreadsheets, and courses', productsPath)}</li><li>${link('Your order and downloads', orderStatusPath)}</li></ul></div>`, 'plain')}
 
 function linkList(page) { return `<li>${link(page.path === '/' ? 'Home' : page.title, page.path)}</li>` }
 
@@ -894,7 +962,7 @@ function layout(page) {
   const isHome = page.path === '/'
   const isAbout = page.path === '/about/'
   const footerGroups = [
-    ['Get started', [[leadLabel, leadPath], ['Free tools', toolsPath], ['Guides', guidesPath], ['About', '/about/'], ['Our mission', '/mission/'], ['Site map', '/sitemap/']]],
+    ['Get started', [[leadLabel, leadPath], ['Free tools', toolsPath], ['Guides', guidesPath], ['Products', productsPath], ['About', '/about/'], ['Our mission', '/mission/'], ['Site map', '/sitemap/']]],
     ['Get help', [['Customer support', '/support/'], ['Order status', orderStatusPath], ['Download help', downloadRecoveryPath], ['Contact us', '/contact/']]],
     ['Policies', policies.map(policy => [policy.title, `/legal/${policy.slug}/`])]
   ]

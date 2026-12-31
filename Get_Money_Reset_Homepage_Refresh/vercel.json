@@ -6,16 +6,6 @@
   "trailingSlash": true,
   "redirects": [
     {
-      "source": "/products",
-      "destination": "/sitemap/",
-      "permanent": true
-    },
-    {
-      "source": "/products/",
-      "destination": "/sitemap/",
-      "permanent": true
-    },
-    {
       "source": "/resources/map-your-paycheck",
       "destination": "/guides/budget-until-payday/",
       "permanent": true
@@ -187,12 +177,12 @@
     },
     {
       "source": "/shop",
-      "destination": "/sitemap/",
+      "destination": "/products/",
       "permanent": true
     },
     {
       "source": "/shop/",
-      "destination": "/sitemap/",
+      "destination": "/products/",
       "permanent": true
     },
     {
@@ -243,6 +233,26 @@
     {
       "source": "/refund-policy/",
       "destination": "/legal/refunds/",
+      "permanent": true
+    },
+    {
+      "source": "/products/frugal-living-starter-kit",
+      "destination": "/go/frugal-living-starter-kit/",
+      "permanent": true
+    },
+    {
+      "source": "/products/frugal-living-starter-kit/",
+      "destination": "/go/frugal-living-starter-kit/",
+      "permanent": true
+    },
+    {
+      "source": "/products/debt-negotiation-and-financial-hardship-resource-guide",
+      "destination": "/go/debt-negotiation-and-financial-hardship-resource-guide/",
+      "permanent": true
+    },
+    {
+      "source": "/products/debt-negotiation-and-financial-hardship-resource-guide/",
+      "destination": "/go/debt-negotiation-and-financial-hardship-resource-guide/",
       "permanent": true
     }
   ],
