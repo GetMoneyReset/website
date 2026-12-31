@@ -3,6 +3,7 @@ import { catalogOnSale, incompleteCatalogProducts } from './server/catalog-check
 import { productDetails } from './content/product-details.mjs'
 import { freeToolOffers, offerMap } from './content/offer-map.mjs'
 import { productOffers } from './content/product-offers.mjs'
+import { productClosing, productDesign } from './content/product-designs.mjs'
 import { salesPages } from './content/sales-pages.mjs'
 import { billCalendar, resources } from './content/resource-pages.mjs'
 import { searchListing, toolGuides } from './content/seo.mjs'
@@ -311,6 +312,9 @@ const salesHero = (product, { headline, lede, actions, format = product.format }
     ${salesPages[product.id]?.pages ? `<figure class="page-stack">${productCover(product.id, { alt: `${product.title} cover`, sizes: '260px', attributes: 'fetchpriority="high"' })}<img src="/assets/covers/${salesPages[product.id].pages[1][0]}.webp" width="760" height="${pageHeight(salesPages[product.id].pages[1][0])}" alt="A page from the workbook, filled in with sample details."></figure>` : heroCover(product.id)}
   </div>`, 'purchase-section purchase-intro sales-intro')
 const exampleActions = (tool, target = '#product-example', label = 'See how it works') => `<div class="hero-actions">${link(label, target, 'button')}${link(tool.toolLabel, funnelPath(tool.toolSlug), 'button secondary')}</div>`
+// The five workbook pages have their own designs. They end with the same fit advice, questions, guarantee, and suggestions as other sales pages.
+const designUi = { e, link, section, statusPill, productCover, checkList, pageHeight, price: id => prices[id] ? usd(prices[id]) : '' }
+const designedPage = (id, copy, tool) => productDesign(designUi, productById(id), copy) + fitSection(id, 'purchase-soft') + detailSection(productById(id)) + (prices[id] ? guarantee : '') + productClosing(designUi, id) + suggestions(id) + freeStart(productById(id), tool)
 for (const product of catalog.filter(product => product.id > 5)) {
   const {id, title, format, summary, family} = product
   if (funnelPath(product.slug) === budgetingSystemPath) continue
@@ -437,13 +441,7 @@ const catalogPurchase = id => {
 const billProduct = catalog.find(item => item.id === billCalendar.id)
 const paydayTool = { toolLabel: 'Try the free payday planner', toolSlug: 'next-payday-survival-planner' }
 add(funnelPath(billProduct.slug), billProduct.title, billCalendar.description, 'Preview the bill organization method.', 'Try the free payday planner.',
-  salesHero(billProduct, { headline: billCalendar.headline, lede: billCalendar.description, actions: catalogPurchase(billCalendar.id) || exampleActions(paydayTool) }) + problemSection(billProduct.id) +
-  section(`<div class="purchase-preview"><div><p class="eyebrow">Example</p><h2 id="product-example" tabindex="-1">See a week of bills in one place</h2><p class="lede">You can tell what’s paid, what’s coming out by itself, and what still needs you.</p></div>
-    <div class="purchase-panel offer-example"><h3>A sample week</h3>
-    <p class="offer-format">Sample dates and amounts</p><div class="bill-example">${billCalendar.example.map(([date, name, amount, status]) =>
-      `<div><p><strong>${e(name)}</strong><br>${e(date)}</p><p>${e(amount)}<br>${e(status)}</p></div>`).join('')}</div></div></div>`, 'purchase-section') +
-  section(`<div class="section-head"><h2>What to write down for each bill</h2></div>${stepCards([['The amount and the due date', 'Copy both from your latest bill.'], ['How it gets paid', 'Note whether it’s on autopay or you pay it yourself.'], ['What’s still a guess', 'Mark any amount you need to check before payday.']])}`, 'purchase-section purchase-soft') +
-  insideSection(billProduct.id) + fitSection(billProduct.id, 'purchase-soft') + detailSection(billProduct) + orderBand(billProduct.id) + suggestions(billProduct.id) + freeStart(billProduct, paydayTool), {noindex:true})
+  designedPage(billProduct.id, { headline: billCalendar.headline, lede: billCalendar.description, actions: catalogPurchase(billCalendar.id) || exampleActions(paydayTool) }, paydayTool), {noindex:true})
 
 for (const offer of productOffers) {
   const product = productById(offer.id)
@@ -466,6 +464,7 @@ for (const offer of productOffers) {
     </div>`, 'purchase-section purchase-intro') +
     section(`<div class="section-head"><h2>Three steps for the call</h2><p>Have your statement and something to write with nearby.</p></div>${stepCards(offer.activities.map(activity => [e(activity)]))}`, 'purchase-section') +
     section(`<div class="band"><div><h2>Start with a free tool</h2><p>See what you have left for bills and essentials before payday.</p></div>${link(offer.toolLabel, funnelPath(offer.toolSlug), 'button secondary')}</div>`, 'editorial-values')
+    : [10, 11, 13].includes(product.id) ? designedPage(product.id, { headline: offer.headline, lede: offer.description, actions: purchase || exampleActions(offer) }, offer)
     : salesHero(product, { headline: offer.headline, lede: offer.description, actions: purchase || exampleActions(offer) }) + problemSection(product.id) +
     section(`<div class="purchase-preview"><div><p class="eyebrow">Example</p><h2 id="product-example" tabindex="-1">See how it works</h2><p class="lede">${e(offer.takeaway)}</p></div>${example}</div>`, 'purchase-section') +
     section(`<div class="section-head"><h2>What it helps you do</h2></div>${stepCards(offer.activities.map(activity => [e(activity)]))}`, 'purchase-section purchase-soft') +
@@ -476,9 +475,7 @@ for (const offer of productOffers) {
 
 const mealTool = { toolLabel: 'Try the free grocery planner', toolSlug: 'grocery-savings-quickstart' }
 add(mealSystemPath, 'The Money Reset Meal System', 'A meal planning workbook for eating well on a budget. Use what’s already in your kitchen, plan a few easy meals, and buy only what you need.', 'Show how the Meal System works and what is included.', 'Preview the workbook and get the free spending checklist.',
-  salesHero(productById(12), { headline: 'Plan meals that fit your week and your budget.', lede: 'Start with the food you already have, choose a few meals that share ingredients, and buy only what’s missing. It’s a planning system for the way you eat, so there are no set recipes to follow.', actions: catalogPurchase(12) || exampleActions(mealTool, '#meal-system-preview', 'See how it works') }) + problemSection(12) +
-  section(`<div class="section-head"><h2 id="meal-system-preview" tabindex="-1">Start with a flexible grocery list</h2></div>${stepCards([['Check the kitchen first', 'Look in the fridge, freezer, and pantry, and use up what won’t last first.'], ['Use ingredients twice', 'Choose meals that share ingredients. A pot of beans can go in rice bowls one night and wraps the next.'], ['Shop for what’s missing', 'Write down only what you still need for the meals you’ve planned.']])}`, 'purchase-section purchase-soft') +
-  insideSection(12) + fitSection(12, 'purchase-soft') + detailSection(productById(12)) + orderBand(12) + suggestions(12) + freeStart(productById(12), mealTool), {noindex:true})
+  designedPage(12, { headline: 'Plan meals that fit your week and your budget.', lede: 'Start with the food you already have, choose a few meals that share ingredients, and buy only what’s missing. It’s a planning system for the way you eat, so there are no set recipes to follow.', actions: catalogPurchase(12) || exampleActions(mealTool, '#meal-system-preview', 'See how it works') }, mealTool), {noindex:true})
 
 add(leadPath, 'Free 25-Day Spending Checklist', 'Review bills and everyday spending one task at a time with the free Get Money Reset 25-Day Checklist. Get the PDF by email.', 'Collect email requests for the free 25-Day Checklist.', 'Confirm the email address and receive the checklist.',
   section(`<div class="editorial-split checklist-hero-grid">
