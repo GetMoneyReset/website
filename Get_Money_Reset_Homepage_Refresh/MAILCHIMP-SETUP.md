@@ -17,6 +17,8 @@ In Mailchimp, open **Forms → Other forms → Form builder → Manage forms**. 
 
 `https://www.getmoneyreset.com/go/25-day-checklist/thank-you/`
 
+Mailchimp’s default confirmation page has a “Continue to website” button that opened `/1eac6830/`. `vercel.json` sends that address to the thank-you page. Keep the redirect until the audience’s website URL is corrected.
+
 Use the reachable preview host during testing if production is not ready. This setting can affect other opt-ins to the same audience. If the audience also serves unrelated signup flows, keep its generic Mailchimp confirmation page until you choose a shared destination or can isolate this funnel. The Vercel form already redirects to `/go/25-day-checklist/check-your-inbox/` after submission. Opening the thank-you URL by itself does not confirm an address or trigger delivery.
 
 ### Checklist delivery email

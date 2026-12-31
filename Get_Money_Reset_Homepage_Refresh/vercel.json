@@ -6,6 +6,16 @@
   "trailingSlash": true,
   "redirects": [
     {
+      "source": "/1eac6830",
+      "destination": "/go/25-day-checklist/thank-you/",
+      "permanent": false
+    },
+    {
+      "source": "/1eac6830/",
+      "destination": "/go/25-day-checklist/thank-you/",
+      "permanent": false
+    },
+    {
       "source": "/resources/map-your-paycheck",
       "destination": "/guides/budget-until-payday/",
       "permanent": true
