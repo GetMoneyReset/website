@@ -1,4 +1,4 @@
-import { isCourse } from './content/checkout-details.mjs'
+import { isCourse, workbookPages, workbookV3 } from './content/checkout-details.mjs'
 import { catalogOnSale, incompleteCatalogProducts } from './server/catalog-checkout.mjs'
 import { productDetails } from './content/product-details.mjs'
 import { freeToolOffers, offerMap } from './content/offer-map.mjs'
@@ -629,7 +629,7 @@ const choiceCard = ({ id, title, price, best, points, href, label, featured }) =
 const productChoices = onKitPage => `<div class="choices">${[
   { id: 1, title: '25-Day Checklist', price: 'Free', best: 'Best if you want one small task a day.', points: ['15-page PDF', '25 short tasks', 'Sent to you by email'], href: leadPath, label: 'Get the free checklist' },
   { id: 6, title: 'Frugal Living Starter Kit', price: checkoutEnabled ? kitPrice : 'Digital PDF', best: 'Best if you want to spend less and see what each change saves.', points: ['25-page workbook', 'Spending plan and savings tracker', 'Type in it or print it'], href: onKitPage ? '#starter-kit-order' : starterKitPath, label: onKitPage ? 'Get the Starter Kit' : 'See the Starter Kit', featured: true },
-  { id: 8, title: 'Complete Personal Budgeting System', price: budgetingOfferEnabled ? usd(budgetingPrice) : statusOf(8), best: 'Best if you want a full monthly budget for the next six months.', points: ['16-page workbook', 'Six-month Excel spreadsheet to do the math', 'Works on its own'], href: productPath(productById(8)), label: 'See the budgeting system' }
+  { id: 8, title: 'Complete Personal Budgeting System', price: budgetingOfferEnabled ? usd(budgetingPrice) : statusOf(8), best: 'Best if you want a full monthly budget for the next six months.', points: [`${workbookPages}-page workbook`, 'Six-month Excel spreadsheet to do the math', 'Works on its own'], href: productPath(productById(8)), label: 'See the budgeting system' }
 ].map(choiceCard).join('')}</div>`
 const howBuyingWorks = steps => section(`<div class="section-head"><h2>How it works</h2></div>${stepCards(steps)}`, 'purchase-section purchase-soft')
 
@@ -696,9 +696,9 @@ const budgetingDescription = 'A budget workbook and Excel spreadsheet that cover
 const budgetingFirstPage = `<figure class="page-sample"><img src="/assets/covers/budgeting-system-first-page.webp" width="594" height="840" loading="lazy" alt="First page of the Complete Personal Budgeting System workbook."><figcaption>First page of the workbook</figcaption></figure>`
 const budgetingContents = section(`<div class="purchase-preview"><div>
     <h2 id="what-you-get" tabindex="-1">What’s included</h2>
-    <div class="purchase-detail"><h3>16-page fillable PDF workbook</h3><p>Learn how to set up a monthly budget, plan when your pay changes, and save for occasional bills. Then use the six monthly reviews to see how it’s going.</p></div>
+    <div class="purchase-detail"><h3>${workbookPages}-page fillable PDF workbook</h3><p>Learn how to set up a monthly budget, plan when your pay changes, and save for occasional bills. Then use the six monthly reviews to see how it’s going.</p></div>
     <div class="purchase-detail"><h3>Six-month Excel spreadsheet</h3><p>Enter your plan and your spending to see how they compare. It also has a sheet for checking your bank balance and a yearly calendar for bills.</p></div>
-    <div class="purchase-detail"><h3>A planning page and six monthly reviews</h3><p>The workbook has a page for planning your first month and a review page for each of the six months. The spreadsheet holds your plan for every month.</p></div>
+    <div class="purchase-detail">${workbookV3 ? '<h3>Six planning pages and six monthly reviews</h3><p>Each month gets its own page to plan before it starts and a page to look back when it ends.</p>' : '<h3>A planning page and six monthly reviews</h3><p>The workbook has a page for planning your first month and a review page for each of the six months. The spreadsheet holds your plan for every month.</p>'}</div>
   </div>${budgetingFirstPage}</div>`, 'purchase-section')
 const budgetingExample = section(`<div class="editorial-split checklist-status">
     <div><h2>What if something changes mid-month?</h2><p class="lede">A small paycheck or a surprise bill can throw off any budget. Cover the bills you’re sure about first, make your best guess at the rest, and update it when you know more.</p></div>
@@ -708,7 +708,7 @@ const budgetingExample = section(`<div class="editorial-split checklist-status">
       <div><dt>Extra to find this month</dt><dd>$22</dd></div>
     </dl><p>Write down the real amount, find the extra $22 somewhere else this month, and plan for a higher bill next time.</p></div>
   </div>`, 'editorial-lesson purchase-section')
-const budgetingIncludes = ['16-page fillable workbook', 'Six-month Excel spreadsheet', 'A planning page and six monthly reviews']
+const budgetingIncludes = [`${workbookPages}-page fillable workbook`, 'Six-month Excel spreadsheet', workbookV3 ? 'Six planning pages and six monthly reviews' : 'A planning page and six monthly reviews']
 const budgetingFaqs = [
     ['Do I need to connect a bank account?', 'No. You type in the numbers yourself.'],
     ['What software do I need?', 'You’ll need Excel for the spreadsheet and a PDF app that can fill in forms for the workbook. You can also print the workbook.'],
@@ -766,7 +766,7 @@ const nextOffer = ({ id, price, title, text, href, label }) => section(`<div cla
 
 add(budgetingSystemDownloadPath, 'Download your budgeting system', 'Save your purchased workbook and companion spreadsheet.', 'Offer verified downloads.', 'Download both files.',
   downloadHero('Your budgeting system is ready.', 'Save both files to your device. Start with the workbook, then open the spreadsheet when you’re ready to add your numbers.', [
-    { title: 'Budgeting workbook', text: '16-page fillable PDF', href: '/api/starter-kit-download?file=budgeting-workbook', label: 'Download the PDF' },
+    { title: 'Budgeting workbook', text: `${workbookPages}-page fillable PDF`, href: '/api/starter-kit-download?file=budgeting-workbook', label: 'Download the PDF' },
     { title: 'Budgeting spreadsheet', text: 'Six-month Excel file (.xlsx)', href: '/api/starter-kit-download?file=budgeting-spreadsheet', label: 'Download the Excel file' }
   ], [['See all my downloads', orderStatusPath], ['Get download help', downloadRecoveryPath]]) +
   section(`<div class="section-head"><h2>Your first three steps</h2></div>${stepCards([['Read the setup pages', 'The workbook shows you how to set up your first month.'], ['Fill in what you know', 'Add your pay and your fixed bills. Your best guess is fine for the rest.'], ['Check it once a week', 'Enter what you spent, and compare it with your plan.']])}`, 'purchase-section') +

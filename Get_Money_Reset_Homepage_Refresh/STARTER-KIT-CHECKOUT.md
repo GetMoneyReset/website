@@ -44,7 +44,7 @@ Upload the approved GMR-1007 Excel workbook to the same private Blob store. Set 
 
 ## Complete Personal Budgeting System post-purchase offer
 
-Upload the approved GMR-1008 V2 PDF and its Complete_Personal_Budgeting_System.xlsx companion to the same private Blob store. Set BUDGETING_SYSTEM_WORKBOOK_BLOB_PATH and BUDGETING_SYSTEM_SPREADSHEET_BLOB_PATH to their exact pathnames, and BUDGETING_SYSTEM_PRICE_CENTS to the approved one-time USD price in cents. Set all three for the deployment environment, then redeploy. The offer stays unavailable until configured.
+Upload GMR-1008_Budgeting_System_Workbook_V3.pdf and GMR-1008_Budgeting_System_Spreadsheet_V3.xlsx to the same private Blob store. Keep `Workbook_V3` in the PDF's name: the site shows the 21-page wording only when that file is connected. Set BUDGETING_SYSTEM_WORKBOOK_BLOB_PATH and BUDGETING_SYSTEM_SPREADSHEET_BLOB_PATH to their exact pathnames, and BUDGETING_SYSTEM_PRICE_CENTS to the approved one-time USD price in cents. Set all three for the deployment environment, then redeploy. The offer stays unavailable until configured.
 
 After buying the Starter Kit, the buyer sees their original download options followed by the optional offer. The offer opens a separate Stripe Checkout. The system is also sold on its own at /products/complete-personal-budgeting-system/, so no Starter Kit purchase is required. Stripe metadata `offer_placement` is `direct` for those orders and `starter_kit_post_purchase` for orders from the offer page. Skipping or canceling leaves the original order available. Completing the second checkout unlocks both GMR-1008 files without replacing the Starter Kit's access cookie.
 
