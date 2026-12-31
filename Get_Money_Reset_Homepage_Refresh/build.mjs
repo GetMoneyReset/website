@@ -288,7 +288,9 @@ const problemGrid = (heading, problems, turn) => section(`<div class="section-he
     ${problems.map(([symbol, title, text]) => `<article>${icon(symbol)}<h3>${e(title)}</h3><p>${e(text)}</p></article>`).join('')}
   </div><p class="sales-turn">${e(turn)}</p>`, 'purchase-section')
 const problemSection = id => problemGrid('Does this sound familiar?', salesPages[id].problems, salesPages[id].turn)
-const pageGallery = pages => `<ul class="page-gallery">${pages.map(([name, title, text]) => `<li><img src="/assets/covers/${name}.webp" width="760" height="${name.startsWith('challenge-') ? 806 : 1074}" loading="lazy" alt="Workbook page: ${e(title)}"><h3>${e(title)}</h3><p>${e(text)}</p></li>`).join('')}</ul>`
+const wideWorkbookPages = new Set(['income-page-scenarios', 'subs-page-renewals', 'subs-page-savings', 'challenge-page-tracker']);
+const pageHeight = name => wideWorkbookPages.has(name) ? 537 : name.startsWith('challenge-') ? 806 : 1074;
+const pageGallery = pages => `<ul class="page-gallery">${pages.map(([name, title, text]) => `<li><img src="/assets/covers/${name}.webp" width="760" height="${pageHeight(name)}" loading="lazy" alt="Workbook page: ${e(title)}"><h3>${e(title)}</h3><p>${e(text)}</p></li>`).join('')}</ul>`
 const insideSection = id => {
   const { pages, inside } = salesPages[id]
   return pages ? section(`<div class="section-head"><h2 id="inside" tabindex="-1">See inside the workbook</h2><p>These are real pages, filled in with sample details.</p></div>${pageGallery(pages)}
@@ -306,7 +308,7 @@ const salesHero = (product, { headline, lede, actions, format = product.format }
       <p class="offer-format">${e(format)}</p>
       ${actions}
     </div>
-    ${salesPages[product.id]?.pages ? `<figure class="page-stack">${productCover(product.id, { alt: `${product.title} cover`, sizes: '260px', attributes: 'fetchpriority="high"' })}<img src="/assets/covers/${salesPages[product.id].pages[1][0]}.webp" width="760" height="${product.id === 13 ? 806 : 1074}" alt="A page from the workbook, filled in with sample details."></figure>` : heroCover(product.id)}
+    ${salesPages[product.id]?.pages ? `<figure class="page-stack">${productCover(product.id, { alt: `${product.title} cover`, sizes: '260px', attributes: 'fetchpriority="high"' })}<img src="/assets/covers/${salesPages[product.id].pages[1][0]}.webp" width="760" height="${pageHeight(salesPages[product.id].pages[1][0])}" alt="A page from the workbook, filled in with sample details."></figure>` : heroCover(product.id)}
   </div>`, 'purchase-section purchase-intro sales-intro')
 const exampleActions = (tool, target = '#product-example', label = 'See how it works') => `<div class="hero-actions">${link(label, target, 'button')}${link(tool.toolLabel, funnelPath(tool.toolSlug), 'button secondary')}</div>`
 for (const product of catalog.filter(product => product.id > 5)) {

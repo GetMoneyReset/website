@@ -1105,7 +1105,8 @@ p { margin: 0 0 16px }
 .sales-cta .button, .value-price .button { min-height: 52px; padding-inline: 28px; font-size: 16px; }
 .sales-cta .small { margin: 0; }
 .page-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; margin: 0; padding: 0; list-style: none; }
-.page-gallery img { width: 100%; margin-bottom: 14px; border: 1px solid var(--gmr-border); border-radius: 6px; box-shadow: 0 8px 20px rgb(31 41 55 / 10%); }
+.page-gallery li { display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: 0; align-content: start; }
+.page-gallery img { width: 100%; height: auto; align-self: center; margin-bottom: 14px; border: 1px solid var(--gmr-border); border-radius: 6px; box-shadow: 0 8px 20px rgb(31 41 55 / 10%); }
 .page-gallery h3 { margin-bottom: 4px; font-size: 17px; }
 .page-gallery p { margin: 0; color: var(--gmr-muted); font-size: 14px; }
 .lesson-list { margin-top: 40px; padding: clamp(20px, 3vw, 32px); border: 1px solid var(--gmr-border); border-radius: 16px; background: var(--gmr-white); }
