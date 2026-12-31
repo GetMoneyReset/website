@@ -1,4 +1,5 @@
-import { catalogCheckoutEnabled, catalogProducts, missingCatalogProducts } from './server/catalog-checkout.mjs'
+import { isCourse } from './content/checkout-details.mjs'
+import { catalogOnSale, incompleteCatalogProducts } from './server/catalog-checkout.mjs'
 import { productDetails } from './content/product-details.mjs'
 import { freeToolOffers, offerMap } from './content/offer-map.mjs'
 import { productOffers } from './content/product-offers.mjs'
@@ -231,7 +232,7 @@ const prices = {
   ...(spreadsheetOnSale ? { 7: spreadsheet.cents } : {}),
   ...(budgetingOfferEnabled ? { 8: budgetingPrice } : {}),
   ...(roommateOfferEnabled ? { 24: roommatePrice } : {}),
-  ...(catalogCheckoutEnabled ? Object.fromEntries(catalogProducts.map(item => [item.id, item.cents])) : {})
+  ...Object.fromEntries(catalogOnSale.map(item => [item.id, item.cents]))
 }
 const productById = id => catalog.find(item => item.id === id)
 const productCover = (id, options = {}) => coverImage(covers[id] ?? productById(id).slug, options)
@@ -250,6 +251,10 @@ const guarantee = section(`<div class="guarantee">${icon('shield')}<div><h2>Try 
   <p>${link('Read the refund policy', refundPath, 'text-link')}</p></div></div>`, 'guarantee-section')
 const stepCards = steps => `<ol class="step-cards">${steps.map(([title, text]) => `<li><h3>${title}</h3>${text ? `<p>${text}</p>` : ''}</li>`).join('')}</ol>`
 const orderPolicies = `<div class="purchase-links">${link('Refund policy', refundPath)}${link('Digital delivery', '/legal/digital-delivery/')}${link('Get order help', '/support/')}</div>`
+// Turn this on once the Stripe webhook and Resend are working. See operations/EMAIL-SETUP.md.
+const orderEmailsOn = process.env.ENABLE_ORDER_EMAILS === 'true'
+const emailedToo = orderEmailsOn ? ' We’ll email you a download link too.' : ''
+const optIn = orderEmailsOn && signupEnabled ? `<div class="opt-in"><label><input type="checkbox" name="marketing_opt_in" value="yes"><span>Email me money tips and offers too. I can unsubscribe at any time.</span></label>${link('Privacy policy', '/legal/privacy/')}</div>` : ''
 const orderPromise = `<ul class="order-promise"><li>${icon('shield')}14-day money-back guarantee</li><li>${icon('lock')}Secure payment with Stripe</li></ul>`
 const orderItem = (id, format, price) => `<div class="order-item">${productCover(id, { sizes: '64px' })}<div><strong>${e(productById(id).title)}</strong><span class="kit-format">${e(format)}</span></div><span class="kit-amount">${price}</span></div>`
 const buyBar = (label, price, target) => `<div class="buy-bar" data-buy-bar="${target}" hidden><p><strong>${e(label)}</strong><span${target === 'starter-kit-order' ? ' data-order-total' : ''}>${price}</span></p>${link('See my order', `#${target}`, 'button')}</div>`
@@ -386,23 +391,21 @@ for (const guide of guides) {
     { crumbs: [['Guides', guidesPath]], article: guide, listing: { title: guide.searchTitle } })
 }
 
-if (process.env.ENABLE_CATALOG_CHECKOUT === 'true' && !catalogCheckoutEnabled) {
-  throw new Error('Catalog launch needs valid prices and deliverables for these IDs: ' + missingCatalogProducts.map(item => item.id).join(', '))
+if (incompleteCatalogProducts.length) {
+  throw new Error('Add both a price (at least 50 cents) and the files in catalog-launch.json, or clear the row, for these IDs: ' + incompleteCatalogProducts.map(item => item.id).join(', '))
 }
 
 const catalogPurchase = id => {
-  if (!catalogCheckoutEnabled) return ''
-  const item = catalogProducts.find(entry => entry.id === id)
+  const item = catalogOnSale.find(entry => entry.id === id)
   if (!item) return ''
   const price = new Intl.NumberFormat('en-US', {style:'currency', currency: item.currency}).format(item.cents / 100)
-  // Section 14 of the refund policy covers courses only when their offer says so. Confirm that before adding the guarantee to a course.
-  const isCourse = productById(id).family === 6 || /course|lessons/i.test(productById(id).format)
   return `<form class="purchase-panel kit-checkout" id="order" tabindex="-1" action="/api/starter-kit-checkout" method="post">
     <input type="hidden" name="offer" value="${e(item.sku)}">
     <div class="kit-price-row"><strong>One-time price</strong><span class="kit-amount">${e(price)} USD</span></div>
     <button type="submit" class="button">Go to secure checkout · ${e(price)}</button>
-    <p class="kit-delivery">After you pay, your files open on your order page in this browser.</p>
-    ${isCourse ? '' : orderPromise}
+    <p class="kit-delivery">After you pay, your files open on your order page in this browser.${emailedToo}</p>
+    ${optIn}
+    ${isCourse(item) ? '' : orderPromise}
     <div class="purchase-links">${link('Refund policy', refundPath)}${link('Digital delivery', '/legal/digital-delivery/')}${link('Get order help', orderStatusPath)}</div>
   </form>`
 }
@@ -416,7 +419,7 @@ add(funnelPath(billProduct.slug), billProduct.title, billCalendar.description, '
     <p class="offer-format">Sample dates and amounts</p><div class="bill-example">${billCalendar.example.map(([date, name, amount, status]) =>
       `<div><p><strong>${e(name)}</strong><br>${e(date)}</p><p>${e(amount)}<br>${e(status)}</p></div>`).join('')}</div></div></div>`, 'purchase-section') +
   section(`<div class="section-head"><h2>What to write down for each bill</h2></div>${stepCards([['The amount and the due date', 'Copy both from your latest bill.'], ['How it gets paid', 'Note whether it’s on autopay or you pay it yourself.'], ['What’s still a guess', 'Mark any amount you need to check before payday.']])}`, 'purchase-section purchase-soft') +
-  detailSection(billProduct) + suggestions(billProduct.id) + freeStart(billProduct, paydayTool), {noindex:!catalogCheckoutEnabled})
+  detailSection(billProduct) + suggestions(billProduct.id) + freeStart(billProduct, paydayTool), {noindex:true})
 
 for (const offer of productOffers) {
   const product = productById(offer.id)
@@ -444,7 +447,7 @@ for (const offer of productOffers) {
     section(`<div class="section-head"><h2>What it helps you do</h2></div>${stepCards(offer.activities.map(activity => [e(activity)]))}`, 'purchase-section purchase-soft') +
     detailSection(product) + suggestions(product.id) + freeStart(product, offer)
   add(funnelPath(product.slug), product.title, offer.description, offer.freeGuide ? 'Provide free preparation guidance.' : 'Preview a planned paid product.', 'Review the example or use a related free tool.', body,
-    {noindex:!offer.freeGuide && !purchase, ...(offer.freeGuide ? {crumbs: [['Free tools', toolsPath]]} : {})})
+    {noindex:!offer.freeGuide, ...(offer.freeGuide ? {crumbs: [['Free tools', toolsPath]]} : {})})
 }
 
 const mealTool = { toolLabel: 'Try the free grocery planner', toolSlug: 'grocery-savings-quickstart' }
@@ -458,7 +461,7 @@ add(mealSystemPath, 'The Money Reset Meal System', 'A meal planning workbook for
     </div>
     <figure class="roommate-sample"><img src="/assets/covers/meal-system-sample.webp" width="400" height="269" alt="Workbook excerpt with a core grocery list and a checklist for what to look for in your kitchen first." loading="lazy"><figcaption>Excerpt from the workbook’s grocery guide</figcaption></figure>
   </div>`, 'purchase-section') +
-  detailSection(productById(12)) + suggestions(12) + freeStart(productById(12), mealTool), {noindex:!catalogCheckoutEnabled})
+  detailSection(productById(12)) + suggestions(12) + freeStart(productById(12), mealTool), {noindex:true})
 
 add(leadPath, 'Free 25-Day Spending Checklist', 'Review bills and everyday spending one task at a time with the free Get Money Reset 25-Day Checklist. Get the PDF by email.', 'Collect email requests for the free 25-Day Checklist.', 'Confirm the email address and receive the checklist.',
   section(`<div class="editorial-split checklist-hero-grid">
@@ -615,7 +618,8 @@ const kitCheckout = `<form id="starter-kit-order" tabindex="-1" class="kit-check
   ${spreadsheetOffer}
   <div class="kit-price-row kit-total"><span>Total, paid once</span><output id="kit-total" aria-live="polite" data-base="${kitPrice}" data-with-bump="${usd(starterKit.cents + spreadsheet.cents)}">${kitPrice} USD</output></div>
   <button type="submit" class="button" ${checkoutEnabled ? '' : 'disabled'}>Go to secure checkout</button>
-  <p class="kit-delivery">Your download opens in this browser as soon as your payment goes through.</p>
+  <p class="kit-delivery">Your download opens in this browser as soon as your payment goes through.${emailedToo}</p>
+  ${optIn}
   ${orderPromise}
   ${orderPolicies}
 </form>`
@@ -682,7 +686,8 @@ const offerCard = ({ id, item, price, format, includes, skipLabel, skipPath, not
     <div class="kit-price-row kit-total"><span>Total, paid once</span><span class="kit-amount">${usd(price)} USD</span></div>
     <button class="button" type="submit">Go to secure checkout</button>
     ${direct ? '' : link(skipLabel, skipPath, 'skip-offer')}
-    <p class="kit-delivery">${note}</p>
+    <p class="kit-delivery">${note}${emailedToo}</p>
+    ${optIn}
     ${orderPromise}
     ${orderPolicies}
   </form>` : `<div class="purchase-panel order-card"><h2>This offer is currently unavailable.</h2><p>Your earlier order isn’t affected.</p>${link(skipLabel, skipPath, 'button secondary')}</div>`
@@ -755,7 +760,7 @@ const fileCard = ({ title, text, href, label, style = '', attributes = '' }) => 
 const downloadHero = (title, lede, files, links) => section(`<div class="purchase-heading"><p class="sales-name"><span class="status-pill is-live">Your order</span></p><h1>${title}</h1><p class="lede">${lede}</p></div>
   <ul class="file-cards">${files.map(fileCard).join('')}</ul>
   <p class="download-links">${links.map(([label, href]) => link(label, href)).join('')}</p>
-  <p class="small">You can download again in this browser for 7 days after you buy. Save a copy so you always have it.</p>`, 'purchase-section purchase-intro')
+  <p class="small">${orderEmailsOn ? 'We’ve emailed you a download link that works on any device for 7 days after you buy.' : 'You can download again in this browser for 7 days after you buy.'} Save a copy so you always have it.</p>`, 'purchase-section purchase-intro')
 const nextOffer = ({ id, price, title, text, href, label }) => section(`<div class="next-offer">${productCover(id, { sizes: '200px', attributes: 'loading="lazy"' })}<div><p class="eyebrow">Optional extra</p><h2>${title}</h2><p class="lede">${text}</p>
   <p class="choice-price">${usd(price)}</p><div class="hero-actions">${link(label, href, 'button secondary')}</div><p class="small">Your download above is yours either way.</p></div></div>`, 'purchase-section purchase-soft')
 
@@ -822,7 +827,7 @@ add(orderStatusPath, 'Order status', 'Check for verified purchases and open your
   </div>${orderPolicies}
   <script type="module" src="/assets/order-status.js"></script>`, 'purchase-section purchase-intro') +
   section(`<div class="editorial-split"><div><h2>Common questions</h2></div>${accordion([
-    ['Why can’t I see my order?', `Your order is linked to the browser you paid in. If you used your phone to pay, open this page on your phone. If it’s still missing, use ${link('Download help', downloadRecoveryPath)}.`],
+    ['Why can’t I see my order?', `Your order is linked to the browser you paid in. If you used your phone to pay, open this page on your phone.${orderEmailsOn ? ' You can also use the link in your order email on any device.' : ''} If it’s still missing, use ${link('Download help', downloadRecoveryPath)}.`],
     ['Where is my free checklist?', `The free checklist comes by email, so it won’t show up here. Check your spam folder, or ${link('ask for it again', leadPath)}.`],
     ['Can I use my files on another device?', 'Yes. Download them here first, then email them to yourself or move them with a cloud drive or USB stick.']
   ])}</div>`, 'purchase-section'), {noindex:true})
@@ -892,7 +897,6 @@ add(checklistThanksPath, 'Thanks for confirming your email', 'Find your free che
 add(checklistRetryPath, 'Try your signup again', 'Get help completing your Get Money Reset email signup.', 'Recover from an unsuccessful signup.', 'Retry signup.', intro('We couldn’t complete your signup', 'Check that your email address is right and try again. If it still doesn’t work, email us.') + section(`<div class="narrow">${`<a class="button" href="${leadPath}" data-carry-campaign>Try again</a>`}${link('Contact support', '/support/', 'text-link back')}</div>`, 'plain') +
   section(`<div class="editorial-split"><div><h2>Things to check</h2><ul><li>Look for typos, such as “gmial” instead of “gmail”.</li><li>Make sure there are no spaces before or after your address.</li><li>If you’ve signed up before, search your inbox for “Get Money Reset”.</li></ul></div>
     <div><h2>While you’re here</h2><p>You don’t need to sign up to use our ${link('free budgeting tools', toolsPath)} or read our ${link('money guides', guidesPath)}.</p></div></div>`, 'purchase-section'), {noindex:true})
-// Until the catalog is on sale, the /products/ page holds the full preview and is the one search engines should list.
 // The matching /go/ page keeps working for campaigns and points its canonical link to it.
 const pageAt = path => pages.find(page => page.path === path)
 const fullProduct = (product, { description, body }) => {
@@ -903,8 +907,11 @@ const fullProduct = (product, { description, body }) => {
 for (const id of [billCalendar.id, 12, ...productOffers.filter(offer => !offer.freeGuide).map(offer => offer.id)]) {
   const product = productById(id)
   const campaign = pageAt(funnelPath(product.slug))
-  if (!campaign.noindex) continue
   fullProduct(product, campaign)
+  // The /products/ page is the main one, with the order form on it once the product is for sale. Campaign links keep using /go/.
+  const cover = covers[id] ? `${covers[id]}.png` : `${product.slug}.png`
+  Object.assign(pageAt(productPath(product)), { socialImage: `/assets/covers/${cover}`, socialImageAlt: `${product.title} cover`, socialImageSize: [960, 1200],
+    ...(prices[id] ? { productData: { name: product.title, sku: catalogOnSale.find(item => item.id === id).sku, cents: prices[id], noReturns: isCourse(product) } } : {}) })
   delete campaign.noindex
   campaign.canonicalPath = productPath(product)
 }
@@ -1023,7 +1030,7 @@ function structuredData(page) {
     '@type': 'Product', name: page.productData.name, sku: page.productData.sku, description: searchDescription(page), image: `${origin}${page.socialImage}`,
     brand: { '@type': 'Brand', name: 'Get Money Reset' },
     offers: { '@type': 'Offer', url, price: (page.productData.cents / 100).toFixed(2), priceCurrency: 'USD', availability: 'https://schema.org/InStock',
-      hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'US', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 14, returnFees: 'https://schema.org/FreeReturn', merchantReturnLink: `${origin}${refundPath}` } }
+      hasMerchantReturnPolicy: page.productData.noReturns ? undefined : { '@type': 'MerchantReturnPolicy', applicableCountry: 'US', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 14, returnFees: 'https://schema.org/FreeReturn', merchantReturnLink: `${origin}${refundPath}` } }
   })
   if (!graph.length) return ''
   return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c')}</script>`

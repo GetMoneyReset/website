@@ -71,7 +71,7 @@ export async function verifyPurchase(id, item = product) {
     (!item.fileRevision || item.fileRevision === session.metadata?.file_revision) &&
     age >= 0 && age < accessSeconds && charge?.paid === true &&
     charge.amount_refunded === 0 && charge.disputed === false
-  return valid ? { hasSpreadsheet } : false
+  return valid ? { hasSpreadsheet, session } : false
 }
 
 export function protectResponse(res) {

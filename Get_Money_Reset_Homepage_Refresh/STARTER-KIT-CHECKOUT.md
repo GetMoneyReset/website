@@ -29,7 +29,7 @@ The code creates one-time Stripe Checkout Sessions for one workbook at 795 US ce
 
 The Stripe return verifies the Checkout Session and sets a secure browser cookie. Each download checks the paid session, product, amount, currency, purchase window, and charge status again. Download access through this flow lasts seven days from Checkout Session creation. Buyers should save a copy. The PDF is streamed through the server and the private Blob URL is never sent to the browser.
 
-Customers who lose access or close Stripe before returning can contact support. Verify their order in Stripe before helping with delivery. This implementation has no automatic purchase-delivery email, customer account, or webhook-backed fulfillment. Stripe recommends webhooks for reliable fulfillment even when a buyer does not return to the site.
+Customers who lose access or close Stripe before returning can contact support. Verify their order in Stripe before helping with delivery. Once operations/EMAIL-SETUP.md is complete, a Stripe webhook also emails each buyer a download link through Resend, even if they never return to the site. There are no customer accounts.
 
 After the test purchase and support recovery check pass, configure the Production variables with the live Stripe key, the production private store settings, and https://www.getmoneyreset.com as CHECKOUT_ORIGIN. Redeploy and run a controlled live purchase before sending customers to the offer.
 

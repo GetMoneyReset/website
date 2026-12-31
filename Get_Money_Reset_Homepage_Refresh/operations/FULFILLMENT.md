@@ -24,4 +24,4 @@ The Vercel implementation offers Stripe card checkout. Use a separately configur
 
 ## Email delivery setup
 
-Use the free checklist template in the Mailchimp delivery flow after confirmed signup and link only the approved free PDF. The paid templates below are ready for a verified-order send, either by support or a future transactional integration. Do not wire them to a marketing tag alone or attach all files to a generic paid email. Automatic branded paid email, webhook-backed fulfillment, and inbox validation are pending provider configuration. Stripe receipts can remain separate from these delivery messages.
+Use the free checklist template in the Mailchimp delivery flow after confirmed signup and link only the approved free PDF. The paid templates below are ready for a verified-order send, either by support or a future transactional integration. Do not wire them to a marketing tag alone or attach all files to a generic paid email. The website can send these automatically through Resend after a Stripe webhook. Follow EMAIL-SETUP.md to turn that on and test it. Stripe receipts can remain separate from these delivery messages.

@@ -2,6 +2,8 @@
 
 Use The Money Reset Team as the sender name and noreply@getmoneyreset.com as the sender address. Direct support to operations@getmoneyreset.com. Use the approved Get Money Reset header in Mailchimp, one primary button per file, and the account footer. Bracketed text is an internal placeholder to replace before sending.
 
+The website sends the purchase confirmations below through Resend. Their live wording is in content/order-emails.mjs, and the layout is in server/order-email.mjs. Mailchimp sends the free checklist and all marketing. See EMAIL-SETUP.md.
+
 ## Free resource delivery
 
 **Subject** Your free 25-Day Checklist  

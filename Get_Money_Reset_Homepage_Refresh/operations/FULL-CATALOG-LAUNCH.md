@@ -1,15 +1,16 @@
-# Coordinated 36-product release
+# Putting products on sale
 
-The catalog contains six free resources and 30 paid offers. The four existing paid offers are the Starter Kit, spreadsheet add-on, Budgeting System, and Roommate Toolkit. The other 26 use the shared catalog checkout.
+Each product goes on sale by itself, as soon as its price and files are in place. The Starter Kit, spreadsheet, Budgeting System, and Roommate Toolkit use Vercel settings (see STARTER-KIT-CHECKOUT.md). The other 26 use content/catalog-launch.json.
 
-- For each of the 26 entries in content/catalog-launch.json, enter the approved one-time USD price in cents and an array containing every private Blob pathname included in the order. The row keys are catalog IDs from content/catalog.json. Bundles list their complete approved file set and may reuse paths from individual products.
-- Use versioned Blob pathnames. Keep the purchase file list in its original order and keep the files available during the access window. Changing the path list invalidates browser access for older orders for that item. Support can recover those orders after verification.
-- Configure the four original offers using the existing Production environment settings. The Budgeting System follows the Starter Kit and the Toolkit follows the Budgeting System.
-- Before switching on catalog checkout, run `node operations/check-launch.mjs --verify-blob` with deployment-equivalent environment variables. The command checks for missing configuration and opens every distinct paid file in private storage. It does not print credentials.
-- Set ENABLE_CATALOG_CHECKOUT to true for the coordinated release. A build with incomplete entries is rejected. Verify all six free paths as well. The checklist uses the existing email delivery setting and the other free tools and guide are available on the site.
-- Test each approved catalog price, the Stripe payment receipt, the correct files in Order Status, and stalled or canceled checkout. Record an owner for support and verify product-specific recovery for interrupted payments. Validate each bundle's file list with a test checkout.
+1. Upload the approved files to the private Vercel Blob store. Use versioned pathnames, such as `bill-calendar/v1/GMR-1009.pdf`.
+2. In content/catalog-launch.json, find the product's row by catalog ID. Set `cents` to the one-time USD price in cents and `files` to every private Blob pathname in the order. Bundles list their full set of files.
+3. Run `node operations/check-launch.mjs --verify-blob` with production settings. It opens each paid file to confirm it's there and doesn't print credentials.
+4. Push to main. The product page gets its order form, price, and "Available now" label, and the products page and suggestions update too.
+5. Buy it once. Check the Stripe page, the download, and the order email.
 
-The checkout returns buyers to the existing Order Status page. Browser access lasts seven days. Automatic branded fulfillment emails, webhook-backed delivery, durable cross-device order recovery, and independent marketing opt-in for the emailed checklist are still pending. Configure and test those before marking the full release ready.
+An empty row stays off sale. A row with only a price or only files stops the build, so the last good version of the site stays live. To take every catalog product off sale, set `ENABLE_CATALOG_CHECKOUT` to `false`. Past buyers can still download.
+
+Changing a product's file list ends browser and email access for people who already bought it, so support needs to send them the files. Access lasts seven days from checkout. Courses don't show the 14-day guarantee until the owner confirms it applies to them (refund policy, section 14).
 
 ## Product-by-product mapping
 

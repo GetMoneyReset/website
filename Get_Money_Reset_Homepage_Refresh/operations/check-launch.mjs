@@ -1,5 +1,5 @@
 import { get } from '@vercel/blob'
-import { catalogProducts } from '../server/catalog-checkout.mjs'
+import { catalogOnSale, incompleteCatalogProducts } from '../server/catalog-checkout.mjs'
 import { budgetingSystemPrice, roommateToolkitPrice } from '../server/starter-kit.mjs'
 
 const existingPaths = [
@@ -13,17 +13,17 @@ function failed(message) {
   console.error(message)
 }
 
-for (const item of catalogProducts.filter(item => !item.approved)) {
+for (const item of incompleteCatalogProducts) {
   failed(`Catalog ${item.id} · ${item.name}: approve a USD price in cents and list all private file pathnames.`)
 }
-for (const key of [...existingPaths, 'BLOB_READ_WRITE_TOKEN', 'STRIPE_SECRET_KEY', 'CHECKOUT_ORIGIN']) {
+for (const key of [...existingPaths, 'BLOB_READ_WRITE_TOKEN', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'RESEND_API_KEY', 'CHECKOUT_ORIGIN']) {
   if (!process.env[key]?.trim()) failed(`Missing ${key}.`)
 }
 if (!budgetingSystemPrice()) failed('Missing or invalid BUDGETING_SYSTEM_PRICE_CENTS.')
 if (!roommateToolkitPrice()) failed('Missing or invalid ROOMMATE_TOOLKIT_PRICE_CENTS.')
 
 if (!failures && process.argv.includes('--verify-blob')) {
-  const paths = new Set([...existingPaths.map(key => process.env[key]), ...catalogProducts.flatMap(item => item.files)])
+  const paths = new Set([...existingPaths.map(key => process.env[key]), ...catalogOnSale.flatMap(item => item.files)])
   for (const path of paths) {
     try {
       const result = await get(path, { access: 'private', token: process.env.BLOB_READ_WRITE_TOKEN })

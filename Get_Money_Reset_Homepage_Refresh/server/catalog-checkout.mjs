@@ -8,23 +8,27 @@ const pathIsValid = path => typeof path === 'string' && path.length <= 900 &&
   path.split('/').every(part => part && part !== '.' && part !== '..') &&
   extensions.has(path.split('.').at(-1)?.toLowerCase())
 
-export const catalogProducts = unassigned.map(({ id, title, slug }) => {
+export const catalogProducts = unassigned.map(({ id, title, slug, family, format, summary }) => {
   const { cents, files } = manifest[id] ?? {}
   const approved = Number.isSafeInteger(cents) && cents >= 50 && cents <= 99999999 &&
     Array.isArray(files) && files.length > 0 && files.length <= 15 &&
     files.every(pathIsValid) && new Set(files).size === files.length
   return {
-    id, name: title, slug, sku: 'catalog-' + id, currency: 'usd', cents,
+    id, name: title, slug, family, format, summary, sku: 'catalog-' + id, currency: 'usd', cents,
     files: approved ? files : [], approved,
     fileRevision: approved ? createHash('sha256').update(JSON.stringify(files)).digest('hex') : '',
     cookie: '__Host-gmr-catalog-' + id
   }
 })
 
-export const missingCatalogProducts = catalogProducts.filter(item => !item.approved)
-export const catalogCheckoutEnabled = process.env.ENABLE_CATALOG_CHECKOUT === 'true' &&
-  missingCatalogProducts.length === 0
+// A product goes on sale once its row in catalog-launch.json has both a price and its files. Rows left empty stay off sale.
+// A half-finished row is a mistake, so the build stops and the last good version of the site stays up.
+export const incompleteCatalogProducts = catalogProducts.filter(item => !item.approved &&
+  (manifest[item.id]?.cents != null || manifest[item.id]?.files?.length > 0))
+const catalogCheckoutOn = process.env.ENABLE_STARTER_KIT_CHECKOUT === 'true' && process.env.ENABLE_CATALOG_CHECKOUT !== 'false'
+export const catalogOnSale = catalogCheckoutOn ? catalogProducts.filter(item => item.approved) : []
 
+// Finds a product with files to deliver. It keeps working for past buyers when new orders are switched off.
 export function catalogOffer(sku) {
   return catalogProducts.find(item => item.sku === sku && item.approved)
 }

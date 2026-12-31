@@ -1076,3 +1076,7 @@ p { margin: 0 0 16px }
   html:has(.buy-bar:not([hidden])) { scroll-padding-bottom: 90px; }
   body:has(.buy-bar:not([hidden])) .footer { padding-bottom: 100px; }
 }
+.opt-in { font-size: 14px; }
+.opt-in label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.opt-in input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--gmr-primary); }
+.opt-in > a { display: inline-block; margin: 6px 0 0 30px; }

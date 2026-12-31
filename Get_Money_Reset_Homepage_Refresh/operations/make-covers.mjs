@@ -9,7 +9,6 @@ import { join } from 'node:path'
 const { chromium } = createRequire(import.meta.url)('playwright')
 
 const approved = new Set([6, 12, 24, 28])
-const png = new Set([7, 8]) // Stripe Checkout and link previews use a PNG.
 const font = (await readFile('assets/inter.woff2')).toString('base64')
 const products = JSON.parse(await readFile('content/catalog.json', 'utf8')).filter(({ id }) => id > 6 && id !== 21 && !approved.has(id))
 
@@ -53,11 +52,12 @@ await browser.close()
 execFileSync('python3', ['-c', `
 import sys
 from PIL import Image
-folder, png, *slugs = sys.argv[1:]
+folder, *slugs = sys.argv[1:]
 for slug in slugs:
     image = Image.open(f'{folder}/{slug}.png').convert('RGB')
-    if slug in png.split(','): image.save(f'assets/covers/{slug}.png', optimize=True)
+    image.quantize(256, dither=Image.Dither.NONE).save(f'assets/covers/{slug}.png', optimize=True)
+    # Stripe Checkout and link previews use the PNG. Pages use the WebP files.
     for width in (320, 640): image.resize((width, width * 5 // 4), Image.LANCZOS).save(f'assets/covers/{slug}-{width}.webp', quality=82, method=6)
-`, folder, products.filter(({ id }) => png.has(id)).map(({ slug }) => slug).join(), ...products.map(({ slug }) => slug)], { stdio: 'inherit' })
+`, folder, ...products.map(({ slug }) => slug)], { stdio: 'inherit' })
 await rm(folder, { recursive: true })
 console.log(`Drew ${products.length} covers.`)

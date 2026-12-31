@@ -1,5 +1,5 @@
-import { checkoutDetails, refundNote } from '../content/checkout-details.mjs'
-import { catalogCheckoutEnabled, catalogOffer } from '../server/catalog-checkout.mjs'
+import { detailsFor, isCourse, refundNote } from '../content/checkout-details.mjs'
+import { catalogOnSale } from '../server/catalog-checkout.mjs'
 import { createHash } from 'node:crypto'
 import { campaignParams, checklistFunnel, starterKitFunnel, offerPlacements } from '../assets/funnel-tracking.js'
 import { orderStatusPath, budgetingSystemPath, roommateToolkitPath, starterKitPath, starterKitRetryPath } from '../content/funnel-routes.mjs'
@@ -18,7 +18,7 @@ export default async function checkout(req, res) {
   const body = typeof req.body === 'string' ? new URLSearchParams(req.body) : req.body
   const get = key => body instanceof URLSearchParams ? body.get(key) : body?.[key]
   const offer = get('offer')
-  const catalogItem = catalogCheckoutEnabled ? catalogOffer(offer) : undefined
+  const catalogItem = catalogOnSale.find(entry => entry.sku === offer)
   if (!catalogItem && (process.env.ENABLE_STARTER_KIT_CHECKOUT !== 'true' || !process.env.STARTER_KIT_BLOB_PATH)) {
     return res.redirect(303, starterKitRetryPath)
   }
@@ -30,7 +30,7 @@ export default async function checkout(req, res) {
   // The Budgeting System is sold on its own product page as well as after a Starter Kit order.
   const isDirect = item === budgetingSystem && get('offer_source') === 'direct'
   const cents = catalogItem ? catalogItem.cents : isRoommate ? roommateToolkitPrice() : isPostSale ? budgetingSystemPrice() : product.cents
-  const offerPath = catalogItem ? `/go/${catalogItem.slug}/` : isRoommate ? roommateToolkitPath :
+  const offerPath = catalogItem ? `/products/${catalogItem.slug}/` : isRoommate ? roommateToolkitPath :
     isDirect ? '/products/complete-personal-budgeting-system/' : budgetingSystemPath
   const addSpreadsheet = !isPostSale && get('order_bump') === spreadsheet.sku
   if (addSpreadsheet && !process.env.STARTER_KIT_SPREADSHEET_BLOB_PATH) {
@@ -57,23 +57,24 @@ export default async function checkout(req, res) {
     cancel_url: origin + (isPostSale ? offerPath : starterKitPath + '?' + attribution)
   })
   // Shown on the Stripe page, so buyers can see what they're paying for.
-  const describe = (index, sku) => {
-    const details = checkoutDetails[sku]
+  const describe = (index, entry) => {
+    const details = detailsFor(entry)
     if (!details) return
     form.set(`line_items[${index}][price_data][product_data][description]`, details.description)
     form.set(`line_items[${index}][price_data][product_data][images][0]`, origin + details.image)
   }
-  describe(0, item.sku)
-  if (!catalogItem) form.set('custom_text[submit][message]', refundNote)
+  describe(0, item)
+  if (!isCourse(item)) form.set('custom_text[submit][message]', refundNote)
   if (addSpreadsheet) {
     form.set('line_items[1][price_data][currency]', product.currency)
     form.set('line_items[1][price_data][product_data][name]', spreadsheet.name)
     form.set('line_items[1][price_data][unit_amount]', String(spreadsheet.cents))
     form.set('line_items[1][quantity]', '1')
-    describe(1, spreadsheet.sku)
+    describe(1, spreadsheet)
     form.set('metadata[order_bump]', spreadsheet.sku)
     form.set('payment_intent_data[metadata][order_bump]', spreadsheet.sku)
   }
+  if (get('marketing_opt_in') === 'yes') form.set('metadata[marketing_opt_in]', 'yes')
   if (!attribution.has('utm_source')) attribution.set('utm_source', 'direct')
   for (const [key, value] of attribution) {
     form.set(`metadata[${key}]`, value)
