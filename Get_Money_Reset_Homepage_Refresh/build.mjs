@@ -3,6 +3,7 @@ import { catalogOnSale, incompleteCatalogProducts } from './server/catalog-check
 import { productDetails } from './content/product-details.mjs'
 import { freeToolOffers, offerMap } from './content/offer-map.mjs'
 import { productOffers } from './content/product-offers.mjs'
+import { salesPages } from './content/sales-pages.mjs'
 import { billCalendar, resources } from './content/resource-pages.mjs'
 import { searchListing, toolGuides } from './content/seo.mjs'
 import { calculators, guides, guidePath, guidesPath, guidesPublished } from './content/guides.mjs'
@@ -271,11 +272,32 @@ const suggestions = id => {
 const familyGuides = { 2: ['budget-until-payday', 'budget-with-irregular-income'], 3: ['sinking-funds', 'start-an-emergency-fund'], 4: ['debt-snowball-vs-avalanche', 'what-to-do-when-you-cant-pay-a-bill'], 5: ['split-bills-with-roommates', 'cost-of-moving-into-an-apartment'], 6: ['budget-until-payday', 'set-a-grocery-budget'], 7: ['start-an-emergency-fund', 'sinking-funds'], 8: ['budget-until-payday', 'start-an-emergency-fund'], 9: ['budget-with-irregular-income', 'debt-snowball-vs-avalanche'] }
 const detailSection = ({ id }) => {
   const details = productDetails[id]
+  if (salesPages[id]) return section(`<div class="editorial-split"><div><h2>Common questions</h2><p class="lede">Can’t find your answer? ${link('Ask our team', '/support/')}.</p></div>${accordion(details.faqs.map(([question, answer]) => [question, e(answer)]))}</div>`, 'purchase-section')
   return section(`<div class="editorial-split"><div><h2>Who it’s for</h2><p class="lede">${e(details.who)}</p></div><div><h2>Common questions</h2>${accordion(details.faqs.map(([question, answer]) => [question, e(answer)]))}</div></div>`, 'purchase-section')
 }
 const freeStart = (product, { toolLabel, toolSlug, toolPath: path = funnelPath(toolSlug) }) => section(`<div class="free-start"><div><h2>${prices[product.id] ? 'Want to try something free first?' : 'Start for free today'}</h2>
   <p>${prices[product.id] ? 'Our tools and guides are free, and you don’t need an account.' : 'This one isn’t for sale yet. Our tools and guides are free, and you can use them right now without an account.'}</p>${link(toolLabel, path, 'button')}</div>
   <div class="prose"><h3>Free guides on this topic</h3><ul>${familyGuides[product.family].map(slug => `<li>${link(guides.find(guide => guide.slug === slug).title, guidePath(slug))}</li>`).join('')}</ul></div></div>`, 'purchase-section')
+// Longer sales sections, written in content/sales-pages.mjs. Copy there can link to a product with [label](@slug).
+const salesText = text => e(text).replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, target) => {
+  const product = target.startsWith('@') && catalog.find(item => item.slug === target.slice(1))
+  if (target.startsWith('@') && !product) throw new Error(`Unknown product link in sales-pages.mjs: ${target}`)
+  return `<a href="${product ? productPath(product) : target}">${label}</a>`
+})
+const problemGrid = (heading, problems, turn) => section(`<div class="section-head"><h2>${heading}</h2></div><div class="home-format-grid">
+    ${problems.map(([symbol, title, text]) => `<article>${icon(symbol)}<h3>${e(title)}</h3><p>${e(text)}</p></article>`).join('')}
+  </div><p class="sales-turn">${e(turn)}</p>`, 'purchase-section')
+const problemSection = id => problemGrid('Does this sound familiar?', salesPages[id].problems, salesPages[id].turn)
+const pageGallery = pages => `<ul class="page-gallery">${pages.map(([name, title, text]) => `<li><img src="/assets/covers/${name}.webp" width="760" height="${name.startsWith('challenge-') ? 806 : 1074}" loading="lazy" alt="Workbook page: ${e(title)}"><h3>${e(title)}</h3><p>${e(text)}</p></li>`).join('')}</ul>`
+const insideSection = id => {
+  const { pages, inside } = salesPages[id]
+  return pages ? section(`<div class="section-head"><h2 id="inside" tabindex="-1">See inside the workbook</h2><p>These are real pages, filled in with sample details.</p></div>${pageGallery(pages)}
+    <div class="lesson-list"><h3>What’s included</h3>${checkList(inside.map(e))}</div>`, 'purchase-section') : ''
+}
+const fitGrid = (fit, other) => `<div class="fit"><div><h3>It’s a good fit if…</h3>${checkList(fit.map(salesText))}</div>
+    <div class="fit-other"><h3>Try something else if…</h3><ul>${other.map(item => `<li>${salesText(item)}</li>`).join('')}</ul></div></div>`
+const fitSection = (id, style = '') => section(`<div class="section-head"><h2>Who it’s for</h2><p>${e(productDetails[id].who)}</p></div>${fitGrid(salesPages[id].fit, salesPages[id].other)}`, `purchase-section ${style}`)
+const orderBand = id => prices[id] && id !== 7 && id !== 24 ? (isCourse(productById(id)) ? '' : guarantee) + section(`<div class="band"><div><h2>Ready to get started?</h2><p>${usd(prices[id])} USD, paid once.</p></div>${link('Go to the order form', '#order', 'button')}</div>`, 'editorial-values') : ''
 const salesHero = (product, { headline, lede, actions, format = product.format }) => section(`<div class="sales-hero">
     <div class="sales-copy">
       <p class="sales-name">${headline === product.title ? '' : `<span>${e(product.title)}</span>`}${statusPill(product.id)}</p>
@@ -284,7 +306,7 @@ const salesHero = (product, { headline, lede, actions, format = product.format }
       <p class="offer-format">${e(format)}</p>
       ${actions}
     </div>
-    ${heroCover(product.id)}
+    ${salesPages[product.id]?.pages ? `<figure class="page-stack">${productCover(product.id, { alt: `${product.title} cover`, sizes: '260px', attributes: 'fetchpriority="high"' })}<img src="/assets/covers/${salesPages[product.id].pages[1][0]}.webp" width="760" height="${product.id === 13 ? 806 : 1074}" alt="A page from the workbook, filled in with sample details."></figure>` : heroCover(product.id)}
   </div>`, 'purchase-section purchase-intro sales-intro')
 const exampleActions = (tool, target = '#product-example', label = 'See how it works') => `<div class="hero-actions">${link(label, target, 'button')}${link(tool.toolLabel, funnelPath(tool.toolSlug), 'button secondary')}</div>`
 for (const product of catalog.filter(product => product.id > 5)) {
@@ -413,13 +435,13 @@ const catalogPurchase = id => {
 const billProduct = catalog.find(item => item.id === billCalendar.id)
 const paydayTool = { toolLabel: 'Try the free payday planner', toolSlug: 'next-payday-survival-planner' }
 add(funnelPath(billProduct.slug), billProduct.title, billCalendar.description, 'Preview the bill organization method.', 'Try the free payday planner.',
-  salesHero(billProduct, { headline: billCalendar.headline, lede: billCalendar.description, actions: catalogPurchase(billCalendar.id) || exampleActions(paydayTool) }) +
+  salesHero(billProduct, { headline: billCalendar.headline, lede: billCalendar.description, actions: catalogPurchase(billCalendar.id) || exampleActions(paydayTool) }) + problemSection(billProduct.id) +
   section(`<div class="purchase-preview"><div><p class="eyebrow">Example</p><h2 id="product-example" tabindex="-1">See a week of bills in one place</h2><p class="lede">You can tell what’s paid, what’s coming out by itself, and what still needs you.</p></div>
     <div class="purchase-panel offer-example"><h3>A sample week</h3>
     <p class="offer-format">Sample dates and amounts</p><div class="bill-example">${billCalendar.example.map(([date, name, amount, status]) =>
       `<div><p><strong>${e(name)}</strong><br>${e(date)}</p><p>${e(amount)}<br>${e(status)}</p></div>`).join('')}</div></div></div>`, 'purchase-section') +
   section(`<div class="section-head"><h2>What to write down for each bill</h2></div>${stepCards([['The amount and the due date', 'Copy both from your latest bill.'], ['How it gets paid', 'Note whether it’s on autopay or you pay it yourself.'], ['What’s still a guess', 'Mark any amount you need to check before payday.']])}`, 'purchase-section purchase-soft') +
-  detailSection(billProduct) + suggestions(billProduct.id) + freeStart(billProduct, paydayTool), {noindex:true})
+  insideSection(billProduct.id) + fitSection(billProduct.id, 'purchase-soft') + detailSection(billProduct) + orderBand(billProduct.id) + suggestions(billProduct.id) + freeStart(billProduct, paydayTool), {noindex:true})
 
 for (const offer of productOffers) {
   const product = productById(offer.id)
@@ -442,26 +464,19 @@ for (const offer of productOffers) {
     </div>`, 'purchase-section purchase-intro') +
     section(`<div class="section-head"><h2>Three steps for the call</h2><p>Have your statement and something to write with nearby.</p></div>${stepCards(offer.activities.map(activity => [e(activity)]))}`, 'purchase-section') +
     section(`<div class="band"><div><h2>Start with a free tool</h2><p>See what you have left for bills and essentials before payday.</p></div>${link(offer.toolLabel, funnelPath(offer.toolSlug), 'button secondary')}</div>`, 'editorial-values')
-    : salesHero(product, { headline: offer.headline, lede: offer.description, actions: purchase || exampleActions(offer) }) +
+    : salesHero(product, { headline: offer.headline, lede: offer.description, actions: purchase || exampleActions(offer) }) + problemSection(product.id) +
     section(`<div class="purchase-preview"><div><p class="eyebrow">Example</p><h2 id="product-example" tabindex="-1">See how it works</h2><p class="lede">${e(offer.takeaway)}</p></div>${example}</div>`, 'purchase-section') +
     section(`<div class="section-head"><h2>What it helps you do</h2></div>${stepCards(offer.activities.map(activity => [e(activity)]))}`, 'purchase-section purchase-soft') +
-    detailSection(product) + suggestions(product.id) + freeStart(product, offer)
+    insideSection(product.id) + fitSection(product.id, salesPages[product.id].pages ? 'purchase-soft' : '') + detailSection(product) + orderBand(product.id) + suggestions(product.id) + freeStart(product, offer)
   add(funnelPath(product.slug), product.title, offer.description, offer.freeGuide ? 'Provide free preparation guidance.' : 'Preview a planned paid product.', 'Review the example or use a related free tool.', body,
     {noindex:!offer.freeGuide, ...(offer.freeGuide ? {crumbs: [['Free tools', toolsPath]]} : {})})
 }
 
 const mealTool = { toolLabel: 'Try the free grocery planner', toolSlug: 'grocery-savings-quickstart' }
 add(mealSystemPath, 'The Money Reset Meal System', 'A meal planning workbook for eating well on a budget. Use what’s already in your kitchen, plan a few easy meals, and buy only what you need.', 'Show how the Meal System works and what is included.', 'Preview the workbook and get the free spending checklist.',
-  salesHero(productById(12), { headline: 'Plan meals that fit your week and your budget.', lede: 'Start with the food you already have, choose a few meals that share ingredients, and buy only what’s missing. It’s a planning system for the way you eat, so there are no set recipes to follow.', actions: catalogPurchase(12) || exampleActions(mealTool, '#meal-system-preview', 'See a page from the workbook') }) +
-  section(`<div class="purchase-preview">
-    <div><h2 id="meal-system-preview" tabindex="-1">Start with a flexible grocery list</h2>
-      <div class="purchase-detail"><h3>Check the kitchen first</h3><p>Look in the fridge, freezer, and pantry, and use up what won’t last first.</p></div>
-      <div class="purchase-detail"><h3>Use ingredients twice</h3><p>Choose meals that share ingredients. A pot of beans can go in rice bowls one night and wraps the next.</p></div>
-      <div class="purchase-detail"><h3>Shop for what’s missing</h3><p>Write down only what you still need for the meals you’ve planned.</p></div>
-    </div>
-    <figure class="roommate-sample"><img src="/assets/covers/meal-system-sample.webp" width="400" height="269" alt="Workbook excerpt with a core grocery list and a checklist for what to look for in your kitchen first." loading="lazy"><figcaption>Excerpt from the workbook’s grocery guide</figcaption></figure>
-  </div>`, 'purchase-section') +
-  detailSection(productById(12)) + suggestions(12) + freeStart(productById(12), mealTool), {noindex:true})
+  salesHero(productById(12), { headline: 'Plan meals that fit your week and your budget.', lede: 'Start with the food you already have, choose a few meals that share ingredients, and buy only what’s missing. It’s a planning system for the way you eat, so there are no set recipes to follow.', actions: catalogPurchase(12) || exampleActions(mealTool, '#meal-system-preview', 'See how it works') }) + problemSection(12) +
+  section(`<div class="section-head"><h2 id="meal-system-preview" tabindex="-1">Start with a flexible grocery list</h2></div>${stepCards([['Check the kitchen first', 'Look in the fridge, freezer, and pantry, and use up what won’t last first.'], ['Use ingredients twice', 'Choose meals that share ingredients. A pot of beans can go in rice bowls one night and wraps the next.'], ['Shop for what’s missing', 'Write down only what you still need for the meals you’ve planned.']])}`, 'purchase-section purchase-soft') +
+  insideSection(12) + fitSection(12, 'purchase-soft') + detailSection(productById(12)) + orderBand(12) + suggestions(12) + freeStart(productById(12), mealTool), {noindex:true})
 
 add(leadPath, 'Free 25-Day Spending Checklist', 'Review bills and everyday spending one task at a time with the free Get Money Reset 25-Day Checklist. Get the PDF by email.', 'Collect email requests for the free 25-Day Checklist.', 'Confirm the email address and receive the checklist.',
   section(`<div class="editorial-split checklist-hero-grid">
@@ -612,6 +627,12 @@ const spreadsheetOffer = spreadsheetOnSale ? `
     <strong class="checkout-bump-name">Advanced Budgeting &amp; Savings Spreadsheet</strong>
     <small>An Excel file (.xlsx) for tracking your spending, bills, savings, and debt. Optional.</small></span>
   </label>` : ''
+const trackerSheet = (name, height, width, title, text, alt, wide = true) => `<article${wide ? ' class="is-wide"' : ''}><div><h3>${title}</h3><p>${text}</p></div><div class="sheet-scroll" tabindex="0" role="group" aria-label="${e(alt)}"><img src="/assets/covers/tracker-sheet-${name}.webp" width="${width}" height="${height}" loading="lazy" alt="${e(alt)}"></div></article>`
+const trackerPreviews = `<div class="sheet-features">
+    ${trackerSheet('plan', 768, 1238, 'See which categories went over', 'Your plan and your spending sit side by side, with a note for each one. Here, groceries ran $34 over while everything else stayed on plan or under.', 'Plan vs Actual sheet with planned and actual amounts for each category.', false)}
+    ${trackerSheet('bills', 462, 1449, 'Know which bills are next', 'Each bill shows whether it’s paid, coming up, or missing an amount, so you know what to do about it.', 'Bill Tracker sheet with due dates, amounts, and the next step for each bill.')}
+    ${trackerSheet('goals', 216, 1227, 'Turn a goal into a monthly amount', 'Enter the goal, the date, and what you’ve saved so far. The sheet works out what to set aside each month.', 'Savings Goals sheet with targets, progress, and the monthly amount needed.')}
+  </div>`
 const kitCheckout = `<form id="starter-kit-order" tabindex="-1" class="kit-checkout purchase-panel order-card" action="/api/starter-kit-checkout" method="post">
   <h2>Your order</h2>
   ${orderItem(6, '25-page fillable or printable PDF', kitPrice)}
@@ -634,22 +655,35 @@ const productChoices = onKitPage => `<div class="choices">${[
 const howBuyingWorks = steps => section(`<div class="section-head"><h2>How it works</h2></div>${stepCards(steps)}`, 'purchase-section purchase-soft')
 
 add(starterKitPath, 'Frugal Living Starter Kit', 'A 25-page fillable or printable spending workbook. Review everyday expenses, build a flexible plan, and keep a reusable record for $7.95.', 'Sell the Frugal Living Starter Kit.', 'Complete Stripe Checkout.',
-  section(`<div class="order-hero">
-    <div class="order-copy"><p class="eyebrow">Frugal Living Starter Kit</p><h1>Spend less without making life harder.</h1>
+  section(`<div class="order-hero budget-hero">
+    <div class="order-copy"><p class="sales-name"><span>Frugal Living Starter Kit</span></p><h1>Spend less without making life harder.</h1>
     <p class="lede">This frugal living workbook helps you find spending you can cut and keep the things that matter to you. Try one change at a time and see what it saves you.</p>
     ${checkList(['See where your money goes each month', 'Make a plan for food, bills, and shopping that can change with your week', 'Keep a record of what each change saves'])}
     <p class="purchase-preview-link">${link('See what’s included', '#what-you-get', 'text-link')}</p></div>
-    <figure class="order-cover"><div class="single-cover">${coverImage(covers[6], { alt: 'Get Money Reset Frugal Living Starter Kit cover', sizes: '250px', attributes: 'fetchpriority="high"' })}</div></figure>
+    <figure class="page-stack">${coverImage(covers[6], { alt: 'Get Money Reset Frugal Living Starter Kit cover', sizes: '260px', attributes: 'fetchpriority="high"' })}<img src="/assets/covers/kit-page-map.webp" width="760" height="1074" alt="The spending map page, filled in with sample numbers."></figure>
     <div class="order-side">${kitCheckout}
     ${checkoutEnabled ? '' : '<p class="hero-offer">Checkout is disabled in this preview.</p>'}</div>
   </div>`, 'purchase-section purchase-intro sales-intro') +
   assurances +
-  section(`<div class="section-head"><h2 id="what-you-get" tabindex="-1">What you get in the 25-page workbook</h2></div>
-  <div class="home-format-grid">
-    <article>${icon('wallet')}<h3>A spending review and category map</h3><p>See where your money goes and sort what you need from what you could cut.</p></article>
-    <article>${icon('clipboard')}<h3>A flexible spending plan</h3><p>Plan for food, bills, and shopping, with room to change it when your week does.</p></article>
-    <article>${icon('calendar')}<h3>A tracker and monthly review</h3><p>Write down what you tried, see what it saved, and decide what to do next month.</p></article>
-  </div>`, 'purchase-section') +
+  problemGrid('Does this sound like you?', [
+    ['wallet', 'You’re careful, and it’s still gone', 'You don’t buy anything fancy. But there’s nothing left by the end of the month, and you can’t say why.'],
+    ['clipboard', 'The advice doesn’t fit your life', 'Skip the coffee. Cook everything from scratch. That’s hard to do after a ten-hour shift.'],
+    ['calendar', 'You cut back, then it creeps up again', 'You’re strict for a week. Then you get tired of saying no to everything and go back to normal.']
+  ], 'You don’t need to give up everything. Find one cost that isn’t worth it to you, try a change, and check whether it saved you money.') +
+  section(`<div class="section-head"><h2>Three steps, one change at a time</h2><p>You don’t have to finish every page. If you only have 10 minutes, start with three things you bought this week.</p></div><ol class="routine">
+    <li><p class="routine-time">Look</p><h3>See where it goes</h3><p>Use a week or a month of spending. Sort it into groups, and mark anything you’re not sure about.</p></li>
+    <li><p class="routine-time">Try</p><h3>Test one change</h3><p>Pick something small, such as one packed lunch or a cheaper phone plan. Decide when you’ll check how it went.</p></li>
+    <li><p class="routine-time">Decide</p><h3>Keep it or drop it</h3><p>Compare what you paid with what you usually pay. If it saved money and didn’t make life harder, keep it.</p></li>
+  </ol>`, 'purchase-section purchase-soft') +
+  section(`<div class="section-head"><h2 id="what-you-get" tabindex="-1">Look inside the 25-page workbook</h2><p>These are real pages, filled in with sample numbers. You can type in the PDF or print the pages you want.</p></div>${pageGallery([
+    ['kit-page-map', 'Map your spending', 'Put each cost in a group and note what stands out.'],
+    ['kit-page-recurring', 'Check what repeats', 'List your subscriptions and services, then keep, check, or change each one.'],
+    ['kit-page-results', 'Compare the results', 'See what a change really saved after any extra costs.'],
+    ['kit-page-tracker', 'Track it each month', 'Keep savings you’ve confirmed apart from guesses.']
+  ])}<div class="lesson-list"><h3>What’s included</h3>${checkList(['A spending review and category map', 'What to say when you call about a phone, internet, insurance, or medical bill', 'A food plan that starts with what’s in your kitchen', 'A page for deciding when takeout and delivery are worth it', 'A side-by-side comparison for housing, transport, and phone costs', 'A spending plan that includes due dates', 'A weekly check-in and a month-end review', 'A monthly tracker you can use again'])}</div>
+  ${checkoutEnabled ? `<div class="sales-cta">${link(`Get the Starter Kit for ${kitPrice}`, '#starter-kit-order', 'button')}<p class="small">Pay once. 14-day money-back guarantee.</p></div>` : ''}`, 'purchase-section') +
+  section(`<div class="editorial-split"><div><h2>Know what to say before you call.</h2><p class="lede">Calling about a bill is easier when you have the words in front of you. The workbook has a short script for phone and internet companies, insurance, medical bills, and subscriptions.</p></div>
+    <blockquote class="script-card"><p class="eyebrow">From the workbook</p><p>“I am reviewing my costs. What lower-cost plans, assistance options or payment arrangements may be available for my account? What would change, including fees, contract terms or service?”</p></blockquote></div>`, 'purchase-section purchase-soft') +
   section(`<div class="editorial-split checklist-status">
     <div><h2>Try one change and see if it’s worth it.</h2><p class="lede">Say you order takeout after long shifts. Pick one night to cook something easy instead. Then look at the money you saved and the time it took, and decide whether to do it again.</p></div>
     <div class="lesson-sheet"><p class="eyebrow">Worked example</p><h3>One dinner after a long shift</h3><dl>
@@ -660,11 +694,14 @@ add(starterKitPath, 'Frugal Living Starter Kit', 'A 25-page fillable or printabl
   </div>`, 'editorial-lesson purchase-section') +
   section(`<div class="fit"><div><h2>It’s a good fit if…</h2>${checkList(['You want to spend less but don’t know where to start.', 'You like writing things down, on paper or on a screen.', 'You’d rather test one change than overhaul everything.'])}</div>
     <div class="fit-other"><h2>Try something else if…</h2><ul><li>You can’t cover this month’s bills. Start with the ${link('free payday planner', funnelPath('next-payday-survival-planner'))} or our ${link('free guide to calling a creditor', productPath(productById(21)))}.</li><li>You want something that does the math for you. ${spreadsheetOnSale ? 'Add the spreadsheet to your order, or look' : 'Look'} at the ${link('budgeting system', productPath(productById(8)))}.</li></ul></div></div>`, 'purchase-section') +
+  (spreadsheetOnSale ? section(`<div class="section-head"><p class="eyebrow">Optional add-on · ${usd(spreadsheet.cents)}</p><h2>Want the math done for you?</h2><p>Add the Advanced Budgeting &amp; Savings Spreadsheet to your order. It’s an Excel file for your plan, spending, bills, savings, and debt. The Starter Kit works fine without it.</p></div>${trackerPreviews}`, 'purchase-section purchase-soft') : '') +
   howBuyingWorks([['Choose what you want', spreadsheetOnSale ? 'Get the workbook by itself, or check the box to add the spreadsheet.' : 'Get the workbook as a PDF.'], ['Pay securely on Stripe', 'You’ll see the full total before you pay.'], ['Download and get started', 'Save the PDF to your device. You can download it again in the same browser for 7 days.']]) +
   section(`<div class="section-head"><h2>Which one is right for you?</h2></div>${productChoices(true)}`, 'purchase-section') +
   guarantee +
   section(`<div class="editorial-split"><div><h2>Questions before you buy?</h2><p class="lede">Can’t find your answer? ${link('Ask our team', '/support/')}.</p></div>${accordion([
     ['Can I use it on paper?', 'Yes. Print the pages you need, or type straight into the PDF with an app that can save fillable forms.'],
+    ['How long does it take?', 'You can make a start in about 10 minutes. The rest is split into short exercises, so you can stop after any of them.'],
+    ['Is it only about cutting back?', 'No. Some pages help you decide what’s worth keeping. If takeout gets you through a busy week, you can plan for it.'],
     ['Do I need the free checklist first?', 'No. The Starter Kit works on its own.'],
     ['How do I get the workbook?', 'After you pay, you can download the PDF in the same browser for 7 days. Save a copy to your device so you always have it.'],
     ['How much will I save?', 'That depends on what you spend now and what you choose to change, so we can’t promise an amount. The tracker shows you what each change saves.'],
@@ -717,46 +754,24 @@ const budgetingFaqs = [
 ]
 const budgetingImage = { socialImage: '/assets/covers/complete-personal-budgeting-system.png', socialImageAlt: 'Complete Personal Budgeting System cover', socialImageSize: [960, 1200] }
 
-const budgetingHero = (budgetingOfferEnabled ? section(`<div class="order-hero">
-    <div class="order-copy"><p class="sales-name"><span>Complete Personal Budgeting System</span>${statusPill(8)}</p><h1>Make a monthly budget you can stick to.</h1>
-    <p class="lede">Six months of budgeting in one place, with a workbook that shows you how and a spreadsheet that does the math.</p>
-    ${checkList(['Plan what’s coming in and what’s going out', 'Compare your plan with what you really spent', 'See what to change before next month'])}
-    <p class="purchase-preview-link">${link('See what’s included', '#what-you-get', 'text-link')}</p></div>
-    <div class="order-cover">${productCover(8, { alt: 'Complete Personal Budgeting System cover', sizes: '250px', attributes: 'fetchpriority="high"' })}</div>
-    <div class="order-side">${offerCard({ id: 8, item: budgetingSystem, price: budgetingPrice, format: 'PDF workbook and Excel spreadsheet', includes: budgetingIncludes, note: 'Your files open in this browser as soon as your payment goes through.', source: 'direct' })}</div>
-  </div>`, 'purchase-section purchase-intro sales-intro') + assurances
-  : salesHero(productById(8), { headline: 'Make a monthly budget you can stick to.', lede: 'Six months of budgeting in one place, with a workbook that shows you how and a spreadsheet that does the math.', format: 'PDF workbook and Excel spreadsheet', actions: `<div class="hero-actions">${link('See what’s included', '#what-you-get', 'button')}</div>` }))
 const budgetingSteps = (budgetingOfferEnabled ? howBuyingWorks([['Pay securely on Stripe', `It’s ${usd(budgetingPrice)}, and you only pay once.`], ['Download both files', 'Save the workbook and spreadsheet to your device. You can download them again in the same browser for 7 days.'], ['Set up your first month', 'Start with the workbook, then add your numbers to the spreadsheet.']]) : '')
 
-add('/products/complete-personal-budgeting-system/', budgetingSystem.name, budgetingDescription,
-  'Sell the six-month budgeting workbook and Excel spreadsheet.', 'Complete Stripe Checkout.',
-  budgetingHero +
-  budgetingContents + budgetingExample +
-  budgetingSteps +
-  detailSection(productById(8)) +
-  (budgetingOfferEnabled ? section(`<div class="editorial-split"><div><h2>Before you buy</h2><p class="lede">Can’t find your answer? ${link('Ask our team', '/support/')}.</p></div>${accordion([
-    ['Do I need the Starter Kit first?', `No. The budgeting system works on its own. The ${link('Starter Kit', starterKitPath)} is for finding spending you can cut.`],
-    ...budgetingFaqs])}</div>`, 'purchase-section') + guarantee : '') + suggestions(8) +
-  freeStart(productById(8), { toolLabel: 'Try the free spending calculator', toolSlug: 'where-is-my-money-going' }) +
-  (budgetingOfferEnabled ? buyBar('Budgeting System', usd(budgetingPrice), 'order') : ''), { ...budgetingImage, crumbs: [['Products', productsPath]],
-    ...(budgetingOfferEnabled ? { productData: { name: budgetingSystem.name, sku: budgetingSystem.sku, cents: budgetingPrice } } : {}) })
-
-// A complete sales page for ads, emails, and links. It also works as the next offer after a Starter Kit order, so it can't assume either.
+// One sales page, used at /products/ and at /go/ for ads, emails, and links. It's also the next offer after a Starter Kit order, so it can't assume either.
 // The previews show the real files, filled in with one made-up household. Its numbers match everywhere on the page.
 const sheetPreview = (name, width, height, alt, attributes = 'loading="lazy"') => `<div class="sheet-scroll" tabindex="0" role="group" aria-label="${e(alt)}"><img src="/assets/covers/budgeting-sheet-${name}.webp" width="${width}" height="${height}" alt="${e(alt)}" ${attributes}></div>`
 const workbookPreview = (name, title, text) => `<li><img src="/assets/covers/budgeting-page-${name}.webp" width="760" height="1074" loading="lazy" alt="Workbook page: ${e(title)}"><h3>${title}</h3><p>${text}</p></li>`
 const budgetingButton = budgetingOfferEnabled ? `<div class="sales-cta">${link(`Get the budgeting system for ${usd(budgetingPrice)}`, '#order', 'button')}<p class="small">Pay once. 14-day money-back guarantee.</p></div>` : ''
-const budgetingFunnelHero = section(`<div class="order-hero budget-hero">
-    <div class="order-copy"><p class="sales-name"><span>Complete Personal Budgeting System</span></p><h1>Stop wondering where your money went.</h1>
+const budgetingSalesHero = (source, headline) => section(`<div class="order-hero budget-hero">
+    <div class="order-copy"><p class="sales-name"><span>Complete Personal Budgeting System</span></p><h1>${headline}</h1>
     <p class="lede">Plan the month before it starts, check in for a few minutes a week, and see exactly what changed. You get a workbook that shows you how and a spreadsheet that does the math for six months.</p>
     ${checkList(['Know what’s spoken for before you spend it', 'Catch a category that’s running over', 'Set money aside for bills that only come once a year'])}
     <p class="purchase-preview-link">${link('See inside both files', '#inside', 'text-link')}</p></div>
     <figure class="budget-stack"><img class="stack-sheet" src="/assets/covers/budgeting-sheet-review.webp" width="840" height="881" fetchpriority="high" alt="Spreadsheet comparing planned and actual spending by category."><img class="stack-page" src="/assets/covers/budgeting-page-month.webp" width="760" height="1074" alt="Workbook page for planning a month."><figcaption>Real pages from both files, filled in with sample numbers.</figcaption></figure>
-    <div class="order-side">${offerCard({ id: 8, item: budgetingSystem, price: budgetingOfferEnabled && budgetingPrice, format: 'PDF workbook and Excel spreadsheet', includes: budgetingIncludes, skipLabel: 'See all products', skipPath: productsPath, note: 'Your files open in this browser as soon as your payment goes through.', source: 'funnel' })}</div>
+    <div class="order-side">${offerCard({ id: 8, item: budgetingSystem, price: budgetingOfferEnabled && budgetingPrice, format: 'PDF workbook and Excel spreadsheet', includes: budgetingIncludes, skipLabel: 'See all products', skipPath: productsPath, note: 'Your files open in this browser as soon as your payment goes through.', source })}</div>
   </div>`, 'purchase-section purchase-intro sales-intro')
 
-add(budgetingSystemPath, budgetingSystem.name, budgetingDescription, 'Sell the budgeting system to visitors from ads, emails, and links.', 'Complete Stripe Checkout.',
-  budgetingFunnelHero + (budgetingOfferEnabled ? assurances : '') +
+const budgetingPage = (source, headline, more = '') =>
+  budgetingSalesHero(source, headline) + (budgetingOfferEnabled ? assurances : '') +
   section(`<div class="section-head"><h2>Does this sound like your month?</h2></div><div class="home-format-grid">
     <article>${icon('wallet')}<h3>Payday was last week, and it’s mostly gone</h3><p>You paid the bills and bought groceries. Nothing felt like a big purchase, so you can’t say where the rest went.</p></article>
     <article>${icon('calendar')}<h3>A bill you knew about still caught you out</h3><p>Car registration, school supplies, and the holidays come every year. They’re hard to cover from one paycheck.</p></article>
@@ -782,7 +797,7 @@ add(budgetingSystemPath, budgetingSystem.name, budgetingDescription, 'Sell the b
   </ul>
   <div class="lesson-list"><h3>What the lessons cover</h3>${checkList(['Building a monthly plan that covers essentials first', 'Choosing categories that fit your life', 'Reviewing bills and everyday costs', 'Budgeting when your income changes', 'Saving for yearly and seasonal bills', 'Comparing your plan with what you spent'])}</div>`, 'purchase-section purchase-soft') +
   section(`<div class="editorial-split checklist-status">
-    <div><h2>A small miss tells you what to change.</h2><p class="lede">This household planned $2,720 of spending in January and spent $2,699. It looks like a perfect month, but two categories ran over and dining out covered part of the gap.</p><p class="lede example-next">So February’s plan gets more realistic: $375 for groceries and $95 for dining out. The total stays the same, and the plan is easier to follow.</p></div>
+    <div><h2>A small miss tells you what to change.</h2><p class="lede">This household planned $2,720 of spending in January and spent $2,699. It looks like a perfect month, but two categories ran over. The rest came in under and made up the difference.</p><p class="lede example-next">So February’s plan gets more realistic: $375 for groceries and $95 for dining out. The total stays the same, and the plan is easier to follow.</p></div>
     <div class="lesson-sheet"><p class="eyebrow">Worked example</p><h3>January, planned and spent</h3><table class="example-table"><thead><tr><th scope="col">Category</th><th scope="col">Planned</th><th scope="col">Spent</th><th scope="col">Difference</th></tr></thead><tbody>
       <tr><th scope="row">Groceries</th><td>$350</td><td>$385</td><td>$35 over</td></tr>
       <tr><th scope="row">Utilities</th><td>$150</td><td>$172</td><td>$22 over</td></tr>
@@ -809,7 +824,16 @@ add(budgetingSystemPath, budgetingSystem.name, budgetingDescription, 'Sell the b
     ...budgetingFaqs,
     ['Will I be charged again?', 'No. You pay once, and there’s no subscription.']
   ])}</div>`, 'purchase-section purchase-soft') +
-  (budgetingOfferEnabled ? section(`<div class="band"><div><h2>Give next month a plan before it starts.</h2><p>${usd(budgetingPrice)} USD, paid once, with a 14-day money-back guarantee.</p></div>${link('Get the budgeting system', '#order', 'button')}</div>`, 'editorial-values') + buyBar('Budgeting System', usd(budgetingPrice), 'order') : ''),
+  more +
+  (budgetingOfferEnabled ? section(`<div class="band"><div><h2>Give next month a plan before it starts.</h2><p>${usd(budgetingPrice)} USD, paid once, with a 14-day money-back guarantee.</p></div>${link('Get the budgeting system', '#order', 'button')}</div>`, 'editorial-values') + buyBar('Budgeting System', usd(budgetingPrice), 'order') : '')
+
+add('/products/complete-personal-budgeting-system/', budgetingSystem.name, budgetingDescription,
+  'Sell the six-month budgeting workbook and Excel spreadsheet.', 'Complete Stripe Checkout.',
+  budgetingPage('direct', 'Make a monthly budget you can stick to.', detailSection(productById(8)) + suggestions(8) +
+    freeStart(productById(8), { toolLabel: 'Try the free spending calculator', toolSlug: 'where-is-my-money-going' })), { ...budgetingImage, crumbs: [['Products', productsPath]],
+    ...(budgetingOfferEnabled ? { productData: { name: budgetingSystem.name, sku: budgetingSystem.sku, cents: budgetingPrice } } : {}) })
+add(budgetingSystemPath, budgetingSystem.name, budgetingDescription, 'Sell the budgeting system to visitors from ads, emails, and links.', 'Complete Stripe Checkout.',
+  budgetingPage('funnel', 'Stop wondering where your money went.'),
   { ...budgetingImage, canonicalPath: '/products/complete-personal-budgeting-system/' })
 
 const fileCard = ({ title, text, href, label, style = '', attributes = '' }) => `<li${attributes}>${icon('download')}<div><h2>${title}</h2><p>${text}</p></div><a class="button ${style}" href="${href}">${label}</a></li>`
@@ -977,23 +1001,23 @@ if (spreadsheetOnSale) fullProduct(productById(7), {
   body: salesHero(productById(7), { headline: spreadsheet.name, lede: 'Plan your spending, keep track of bills, and watch your progress on savings and debt.', format: `Excel workbook (.xlsx) · ${usd(spreadsheet.cents)} with the Starter Kit`,
       actions: `<div class="hero-actions">${link(`Get both for ${usd(starterKit.cents + spreadsheet.cents)}`, `${starterKitPath}?add=spreadsheet#starter-kit-order`, 'button')}${link('See inside', '#inside', 'button secondary')}</div>
       <p class="small">That’s ${kitPrice} for the Starter Kit and ${usd(spreadsheet.cents)} for the spreadsheet. You can remove the spreadsheet before you pay.</p>` }) + assurances +
-    section(`<div class="section-head"><h2 id="inside" tabindex="-1">See inside the spreadsheet</h2><p>Two of the sheets, filled in with sample numbers.</p></div><div class="sheet-samples">
-      <figure><img src="/assets/covers/expense-tracker-preview.webp" width="600" height="340" loading="lazy" alt="Sample Expense Tracker sheet with dates, spending categories, and amounts."><figcaption>Expense Tracker</figcaption></figure>
-      <figure><img src="/assets/covers/savings-goals-preview.webp" width="600" height="340" loading="lazy" alt="Sample Savings Goals sheet showing target amounts and amounts saved."><figcaption>Savings Goals</figcaption></figure></div>`, 'purchase-section') +
+    problemSection(7) +
+    section(`<div class="section-head"><h2 id="inside" tabindex="-1">See inside the spreadsheet</h2><p>These are real sheets, filled in with sample numbers.</p></div>${trackerPreviews}`, 'purchase-section') +
     section(`<div class="section-head"><h2>What you can keep track of</h2></div>${stepCards([['Your plan and your spending', 'Enter what you plan to spend and what you really spent to see the difference.'], ['Upcoming bills', 'Keep your bills in one list so you know what’s coming.'], ['Savings and debt goals', 'Set a goal and see how far you’ve come.']])}`, 'purchase-section purchase-soft') +
-    detailSection(productById(7)) + guarantee + suggestions(7) + freeStart(productById(7), spendingTool)
+    section(`<div class="section-head"><h2>The sheets in the file</h2></div><div class="lesson-list is-first">${checkList(['Dashboard with your totals and progress', 'Monthly Budget for your plan', 'Expense Tracker for what you spend', 'Plan vs Actual to compare the two', 'Bill Tracker for up to 30 bills', 'Savings Goals for up to 15 goals', 'Debt Payoff Tracker for up to 20 debts', 'Instructions for setting it up'])}</div>`, 'purchase-section') +
+    fitSection(7, 'purchase-soft') + detailSection(productById(7)) + guarantee + suggestions(7) + freeStart(productById(7), spendingTool)
 })
 const billSplitTool = { toolLabel: 'Try the free bill split calculator', toolPath: toolPath('split') }
 fullProduct(productById(24), {
   description: 'A PDF toolkit for finding a roommate and planning a shared home, with a Room for Rent flyer and a roommate agreement template for rent and bills.',
   body: salesHero(productById(24), { headline: roommateToolkit.name, lede: 'Find the right roommate, then agree on rent, bills, and house rules in writing before anyone moves in.', format: `Digital PDF${roommateOfferEnabled ? ` · ${usd(roommatePrice)}, paid once` : ''}`,
-      actions: `<div class="hero-actions">${link('See what’s inside', '#inside', 'button')}${link(billSplitTool.toolLabel, billSplitTool.toolPath, 'button secondary')}</div>${roommateOfferEnabled ? '<p class="small">You can add it after you buy the Complete Personal Budgeting System.</p>' : ''}` }) +
+      actions: `<div class="hero-actions">${link('See what’s inside', '#inside', 'button')}${link(billSplitTool.toolLabel, billSplitTool.toolPath, 'button secondary')}</div>${roommateOfferEnabled ? '<p class="small">You can add it after you buy the Complete Personal Budgeting System.</p>' : ''}` }) + problemSection(24) +
     section(`<div class="purchase-preview"><div><h2 id="inside" tabindex="-1">What’s inside</h2>
       <div class="purchase-detail"><h3>Room for Rent</h3><p>Share the rent, deposit, move-in date, utilities, and what the room is like. It includes a form for interested people to fill in.</p></div>
       <div class="purchase-detail"><h3>Roommate Agreement</h3><p>Write down when rent is due, how you’ll split utilities, and what you’ve agreed about guests and shared spaces. It’s a general educational template, so review your lease before you use it.</p></div></div>
       <figure class="roommate-sample"><img src="/assets/covers/roommate-toolkit-sample.webp" width="860" height="260" alt="Header of the Room for Rent flyer." loading="lazy"><figcaption>Excerpt from the Room for Rent page</figcaption></figure></div>`, 'purchase-section') +
     section(`<div class="section-head"><h2>How to use it</h2></div>${stepCards([['Describe the room', 'Fill in the flyer with the rent, the deposit, and what’s shared.'], ['Compare the replies', 'Use the same questions for everyone who’s interested.'], ['Write down what you agree', 'Complete the agreement together before anyone moves in.']])}`, 'purchase-section purchase-soft') +
-    detailSection(productById(24)) + suggestions(24) + freeStart(productById(24), billSplitTool)
+    fitSection(24) + detailSection(productById(24)) + suggestions(24) + freeStart(productById(24), billSplitTool)
 })
 
 pageAt(productPath(hardshipGuide)).body += detailSection(hardshipGuide) +
@@ -1006,7 +1030,7 @@ for (const id of [7, 24]) {
   if (page.fullPage) continue
   delete campaign.noindex
   campaign.canonicalPath = page.path
-  if (id === 7) campaign.body = page.body
+  if (id === 7 || !roommateOfferEnabled) campaign.body = page.body
 }
 
 const shelfCard = ({ id, title, summary, slug }) => `<li class="shelf-item"><a href="${productPath({ id, slug })}">${id === 21 ? `<span class="shelf-cover shelf-plain">${icon('book')}</span>` : `<span class="shelf-cover">${productCover(id, { sizes: '(max-width: 760px) 90px, 190px', attributes: 'loading="lazy"' })}</span>`}
