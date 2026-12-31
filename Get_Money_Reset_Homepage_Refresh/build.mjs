@@ -698,7 +698,7 @@ const budgetingContents = section(`<div class="purchase-preview"><div>
     <h2 id="what-you-get" tabindex="-1">What’s included</h2>
     <div class="purchase-detail"><h3>16-page fillable PDF workbook</h3><p>Learn how to set up a monthly budget, plan when your pay changes, and save for occasional bills. Then use the six monthly reviews to see how it’s going.</p></div>
     <div class="purchase-detail"><h3>Six-month Excel spreadsheet</h3><p>Enter your plan and your spending to see how they compare. It also has a sheet for checking your bank balance and a yearly calendar for bills.</p></div>
-    <div class="purchase-detail"><h3>Six reusable planning pages</h3><p>Start each month with a fresh page for the numbers you know and the ones you still need to check.</p></div>
+    <div class="purchase-detail"><h3>A planning page and six monthly reviews</h3><p>The workbook has a page for planning your first month and a review page for each of the six months. The spreadsheet holds your plan for every month.</p></div>
   </div>${budgetingFirstPage}</div>`, 'purchase-section')
 const budgetingExample = section(`<div class="editorial-split checklist-status">
     <div><h2>What if something changes mid-month?</h2><p class="lede">A small paycheck or a surprise bill can throw off any budget. Cover the bills you’re sure about first, make your best guess at the rest, and update it when you know more.</p></div>
@@ -708,7 +708,7 @@ const budgetingExample = section(`<div class="editorial-split checklist-status">
       <div><dt>Extra to find this month</dt><dd>$22</dd></div>
     </dl><p>Write down the real amount, find the extra $22 somewhere else this month, and plan for a higher bill next time.</p></div>
   </div>`, 'editorial-lesson purchase-section')
-const budgetingIncludes = ['16-page fillable workbook', 'Six-month Excel spreadsheet', 'Six reusable planning pages']
+const budgetingIncludes = ['16-page fillable workbook', 'Six-month Excel spreadsheet', 'A planning page and six monthly reviews']
 const budgetingFaqs = [
     ['Do I need to connect a bank account?', 'No. You type in the numbers yourself.'],
     ['What software do I need?', 'You’ll need Excel for the spreadsheet and a PDF app that can fill in forms for the workbook. You can also print the workbook.'],
