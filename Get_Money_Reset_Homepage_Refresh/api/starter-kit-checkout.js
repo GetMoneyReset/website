@@ -84,9 +84,6 @@ export default async function checkout(req, res) {
   try {
     if (catalogItem) {
       if (await verifyPurchase(readOrderCookie(req, item.cookie), item)) return res.redirect(303, orderStatusPath)
-      // Never take a payment for a file that isn't in storage. head() throws when one is missing.
-      const stored = await Promise.all(catalogItem.files.map(path => head(path, { token: process.env.BLOB_READ_WRITE_TOKEN })))
-      if (stored.some(file => !file.size)) return res.redirect(303, starterKitRetryPath)
       form.set('metadata[offer_price_cents]', String(cents))
       form.set('metadata[file_revision]', catalogItem.fileRevision)
     } else if (isPostSale) {
@@ -104,6 +101,12 @@ export default async function checkout(req, res) {
       form.set('metadata[offer_placement]', offerPlacement)
       form.set('payment_intent_data[metadata][offer_placement]', offerPlacement)
     }
+    // Never take a payment for a file that isn't in storage. head() throws when one is missing.
+    const files = catalogItem ? catalogItem.files : isRoommate ? [process.env.ROOMMATE_TOOLKIT_BLOB_PATH] :
+      isPostSale ? [process.env.BUDGETING_SYSTEM_WORKBOOK_BLOB_PATH, process.env.BUDGETING_SYSTEM_SPREADSHEET_BLOB_PATH] :
+      [process.env.STARTER_KIT_BLOB_PATH, ...(addSpreadsheet ? [process.env.STARTER_KIT_SPREADSHEET_BLOB_PATH] : [])]
+    const stored = await Promise.all(files.map(path => head(path, { token: process.env.BLOB_READ_WRITE_TOKEN })))
+    if (stored.some(file => !file.size)) return res.redirect(303, starterKitRetryPath)
     const attempt = get('checkout_attempt')
     const idempotencyKey = typeof attempt === 'string' && /^[a-f0-9-]{36}$/i.test(attempt)
       ? 'gmr-' + createHash('sha256').update(attempt).update(form.toString()).digest('hex')

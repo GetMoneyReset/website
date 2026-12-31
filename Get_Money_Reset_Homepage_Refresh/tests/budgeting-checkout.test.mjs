@@ -1,14 +1,17 @@
-// Run with: npm test. Stripe is a stand-in, so no checkout is created.
+// Run with: npm test. Stripe and Blob storage are stand-ins, so no checkout is created.
 import assert from 'node:assert/strict'
-import { beforeEach, test } from 'node:test'
+import { after, beforeEach, test } from 'node:test'
+import { startStorage } from './storage.mjs'
 
 const origin = 'https://www.getmoneyreset.com'
 Object.assign(process.env, {
-  CHECKOUT_ORIGIN: origin, STRIPE_SECRET_KEY: 'sk', BLOB_READ_WRITE_TOKEN: 'blob', ENABLE_STARTER_KIT_CHECKOUT: 'true', STARTER_KIT_BLOB_PATH: 'kit.pdf',
+  CHECKOUT_ORIGIN: origin, STRIPE_SECRET_KEY: 'sk', BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_store_secret', VERCEL_BLOB_RETRIES: '0', STARTER_KIT_SPREADSHEET_BLOB_PATH: 's.xlsx', ENABLE_STARTER_KIT_CHECKOUT: 'true', STARTER_KIT_BLOB_PATH: 'kit.pdf',
   BUDGETING_SYSTEM_PRICE_CENTS: '2495', BUDGETING_SYSTEM_WORKBOOK_BLOB_PATH: 'a.pdf', BUDGETING_SYSTEM_SPREADSHEET_BLOB_PATH: 'b.xlsx'
 })
 const { default: checkout } = await import('../api/starter-kit-checkout.js')
 
+const storage = await startStorage()
+after(storage.close)
 let created, paidOrder
 globalThis.fetch = async (url, options = {}) => {
   if (options.method === 'POST' || options.body) {
@@ -17,7 +20,7 @@ globalThis.fetch = async (url, options = {}) => {
   }
   return paidOrder ? Response.json(paidOrder) : new Response('{}', { status: 500 })
 }
-beforeEach(() => { created = undefined; paidOrder = undefined })
+beforeEach(() => { created = undefined; paidOrder = undefined; storage.missing = undefined })
 
 async function order(fields, cookie) {
   const result = {}
@@ -54,4 +57,28 @@ test('a failed Starter Kit lookup does not block the sale', async () => {
   const result = await order({ offer_source: 'funnel' }, '__Host-gmr-starter-kit=cs_test_kit')
   assert.equal(result.to, 'https://checkout.stripe.com/c/pay/cs_test_new')
   assert.equal(created.get('metadata[offer_placement]'), 'funnel')
+})
+
+const kit = { offer: undefined }
+const kitAndSpreadsheet = { offer: undefined, order_bump: 'GMR-1007' }
+
+test('the Starter Kit can be bought with or without the spreadsheet', async () => {
+  assert.equal((await order(kit)).to, 'https://checkout.stripe.com/c/pay/cs_test_new')
+  assert.equal(created.has('line_items[1][quantity]'), false)
+  assert.equal((await order(kitAndSpreadsheet)).to, 'https://checkout.stripe.com/c/pay/cs_test_new')
+  assert.equal(created.get('line_items[1][price_data][unit_amount]'), '395')
+})
+
+test('no payment is taken when any file in the order is missing', async () => {
+  const cases = [[kit, 'kit.pdf'], [kitAndSpreadsheet, 'kit.pdf'], [kitAndSpreadsheet, 's.xlsx'], [{ offer_source: 'direct' }, 'a.pdf'], [{ offer_source: 'funnel' }, 'b.xlsx']]
+  for (const [fields, path] of cases) {
+    storage.missing = path
+    assert.equal((await order(fields)).to, '/go/frugal-living-starter-kit/checkout-help/', path)
+    assert.equal(created, undefined, path)
+  }
+})
+
+test('a missing spreadsheet does not stop someone buying the Starter Kit alone', async () => {
+  storage.missing = 's.xlsx'
+  assert.equal((await order(kit)).to, 'https://checkout.stripe.com/c/pay/cs_test_new')
 })

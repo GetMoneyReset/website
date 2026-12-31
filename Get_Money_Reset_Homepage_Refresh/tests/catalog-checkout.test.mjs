@@ -1,7 +1,7 @@
 // Run with: npm test. Stripe and Blob storage are stand-ins, so no checkout is created.
 import assert from 'node:assert/strict'
-import { createServer } from 'node:http'
 import { after, beforeEach, test } from 'node:test'
+import { startStorage } from './storage.mjs'
 
 const origin = 'https://www.getmoneyreset.com'
 Object.assign(process.env, {
@@ -11,22 +11,14 @@ Object.assign(process.env, {
 const { default: checkout } = await import('../api/starter-kit-checkout.js')
 const { catalogOnSale } = await import('../server/catalog-checkout.mjs')
 
-let created, missing
+let created
 globalThis.fetch = async (url, options = {}) => {
   created = new URLSearchParams(options.body)
   return Response.json({ url: 'https://checkout.stripe.com/c/pay/cs_test_new' })
 }
-// The Blob library doesn't use the global fetch, so it talks to a small local server instead.
-const storage = createServer((req, res) => {
-  const path = new URL(req.url, 'http://localhost').searchParams.get('url')
-  res.writeHead(path === missing ? 404 : 200, { 'content-type': 'application/json' })
-  res.end(JSON.stringify(path === missing ? { error: { code: 'not_found', message: 'missing' } } :
-    { url: 'https://store.example/' + path, pathname: path, size: 1000, uploadedAt: new Date().toISOString() }))
-})
-await new Promise(resolve => storage.listen(0, '127.0.0.1', resolve))
-process.env.VERCEL_BLOB_API_URL = `http://127.0.0.1:${storage.address().port}`
-after(() => { storage.close(); storage.closeAllConnections() })
-beforeEach(() => { created = undefined; missing = undefined })
+const storage = await startStorage()
+after(storage.close)
+beforeEach(() => { created = undefined; storage.missing = undefined })
 
 async function order(offer) {
   const result = {}
@@ -46,7 +38,7 @@ test('every product on sale opens a checkout at its listed price', async () => {
 test('a product with a missing file cannot be bought', async () => {
   for (const item of catalogOnSale) {
     created = undefined
-    missing = item.files.at(-1)
+    storage.missing = item.files.at(-1)
     assert.notEqual((await order(item.sku)).to, 'https://checkout.stripe.com/c/pay/cs_test_new')
     assert.equal(created, undefined)
   }
