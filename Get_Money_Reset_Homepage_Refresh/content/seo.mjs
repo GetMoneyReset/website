@@ -3,7 +3,7 @@
 export const searchListing = {
   '/tools/': {
     title: 'Free Budgeting Tools & Calculators',
-    description: 'Free budgeting tools for payday planning, weekly spending, groceries, and creditor calls. Use them in your browser with no account or bank login.'
+    description: 'Free budgeting tools for payday planning, spending, savings goals, groceries, and splitting bills. Use them with no account or bank login.'
   },
   '/go/next-payday-survival-planner/': {
     title: 'Free Payday Budget Calculator',
@@ -31,6 +31,18 @@ export const searchListing = {
   '/go/frugal-living-starter-kit/': {
     title: 'Frugal Living Workbook & Starter Kit PDF'
   },
+  '/guides/': {
+    title: 'Practical Money Guides',
+    description: 'Plain-language money guides with worked examples. Learn how to budget until payday, plan on irregular income, save for bills, and split costs.'
+  },
+  '/tools/savings-goal-calculator/': {
+    title: 'Free Savings Goal Calculator',
+    description: 'How much should you save each paycheck? Enter your goal, what you’ve saved, and the paychecks or months left to see how much to set aside.'
+  },
+  '/tools/bill-split-calculator/': {
+    title: 'Free Bill Split Calculator by Income',
+    description: 'Split rent and bills with a roommate or partner. Compare an even split with one based on income, and see each person’s share. Free, no account.'
+  },
   '/mission/': { title: 'Our Mission: Practical Money Education' },
   '/contact/': { title: 'Contact Us' },
   '/support/': { title: 'Customer Support & Order Help' },
@@ -42,12 +54,51 @@ export const searchListing = {
   '/legal/educational-disclaimer/': { description: 'Get Money Reset provides general financial education. Read how to use our guides, tools, and examples, and what they don’t cover.' }
 }
 
-// Supporting content for the free tools, keyed by catalog ID.
+// Supporting content for the free tools, keyed by catalog ID or by calculator key.
+// related lists the other tools to suggest, and guide is the slug of a matching guide.
 export const toolGuides = {
+  savings: {
+    card: 'Find out how much to set aside each payday or month to reach a goal.',
+    cardTitle: 'How much should I save each payday?',
+    glyph: 'coins',
+    related: [5, 3, 'split'],
+    guide: 'sinking-funds',
+    title: 'How to plan a savings goal',
+    steps: [
+      ['Name the expense', 'Pick something specific, such as car registration or a deposit. Use a real quote or last year’s bill for the amount if you have one.'],
+      ['Count your chances to save', 'Count the paychecks or months between now and the date you need the money.'],
+      ['Check it against your bills', 'Compare the amount with what’s left after bills and essentials. If it doesn’t fit, move the date or lower the goal.']
+    ],
+    faqs: [
+      ['Does it include interest?', 'No. It divides what’s left by the number of times you’ll save. Any interest you earn would be extra.'],
+      ['What if I can’t save the same amount every time?', 'Save what you can, then come back with your new total and the number of times left. The calculator will give you an updated amount.'],
+      ['Why is the amount sometimes rounded up?', 'When the goal doesn’t divide evenly, we round up to the next cent so you don’t come up short.']
+    ]
+  },
+  split: {
+    card: 'Compare an even split with one based on what each person takes home.',
+    cardTitle: 'How should we split the bills?',
+    glyph: 'home',
+    related: [5, 'savings', 3],
+    guide: 'split-bills-with-roommates',
+    title: 'How to split a bill by income',
+    steps: [
+      ['Add up what you share', 'Include rent, utilities, and internet. Leave out anything only one of you uses.'],
+      ['Use take-home pay for both people', 'Enter what reaches each bank account in the same period. Mixing monthly and weekly pay will throw off the result.'],
+      ['Talk through both results', 'Neither one is the right answer by default. Pick the one you both agree to and write it down.']
+    ],
+    faqs: [
+      ['How does the income split work?', 'It adds both incomes together and finds your share of the total. If you bring in 60% of the income, you’d pay 60% of the cost.'],
+      ['Can I use it for three people?', 'It compares two people. For an even split between three, divide the total by three.'],
+      ['Do you save our numbers?', 'No. What you enter stays on the page while it’s open.']
+    ]
+  },
   2: {
     card: 'Answer three questions to find one money task you can work on this week.',
     cardTitle: 'I don’t know where to start.',
     glyph: 'check-circle',
+    related: [5, 3, 4],
+    guide: 'budget-until-payday',
     title: 'How to use the scorecard',
     steps: [
       ['Answer for today', 'Go with what you know right now. “I’m unsure” is a useful answer because it shows you what to look up.'],
@@ -64,6 +115,8 @@ export const toolGuides = {
     card: 'Add up a week of spending and see which category took the most.',
     cardTitle: 'Where did the week’s money go?',
     glyph: 'wallet',
+    related: [5, 'savings', 4],
+    guide: 'find-subscriptions-to-cancel',
     title: 'How to track a week of spending',
     steps: [
       ['Pick seven days', 'Choose a recent week and use the same start and end date for every account.'],
@@ -80,6 +133,8 @@ export const toolGuides = {
     card: 'Check what’s in the kitchen, pick meals with shared ingredients, and list what’s missing.',
     cardTitle: 'What can I make before buying more groceries?',
     glyph: 'utensils',
+    related: [5, 3, 'savings'],
+    guide: 'budget-until-payday',
     title: 'How to plan groceries around what you have',
     steps: [
       ['Start with what won’t keep', 'Look for produce, dairy, and leftovers that need to be used soon. Plan those into the first meals of the week.'],
@@ -96,6 +151,8 @@ export const toolGuides = {
     card: 'Compare the money you have with the bills and essentials still to come.',
     cardTitle: 'What’s due before payday?',
     glyph: 'calendar',
+    related: [3, 4, 'savings'],
+    guide: 'budget-until-payday',
     title: 'How to budget until your next payday',
     steps: [
       ['Check what’s available today', 'Start with your current balance. Subtract payments you’ve made that haven’t cleared yet.'],

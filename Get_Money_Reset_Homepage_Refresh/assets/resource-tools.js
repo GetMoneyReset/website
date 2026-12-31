@@ -14,17 +14,21 @@ if (button) {
   const scorecard = tool.dataset.resource === 'scorecard'
   // Accept amounts the way people type them, such as $1,200.50.
   const readEntry = field => scorecard ? field.value : field.value.replace(/[$\s]/g, '').replace(/,(?=\d{3}(?:\D|$))/g, '')
-  const isValid = value => scorecard ? Boolean(value) : /^\d{1,9}(?:\.\d{1,2})?$/.test(value)
+  const isValid = (value, field) => scorecard ? Boolean(value)
+    : field.dataset.kind === 'count' ? /^[1-9]\d{0,3}$/.test(value)
+      : /^\d{1,9}(?:\.\d{1,2})?$/.test(value)
 
   function getResult() {
     const entries = fields.map(readEntry)
+    const allValid = entries.every((value, index) => isValid(value, fields[index]))
     if (scorecard) {
-      if (!entries.every(isValid)) return 'Choose an answer for each statement.'
+      if (!allValid) return 'Choose an answer for each statement.'
       const next = entries.findIndex(value => value !== 'yes')
       return next === -1 ? 'You have a clear starting point. Pick a day to revisit your bills, spending, and cushion next week.' : scorecardSteps[next]
     }
 
-    if (!entries.every(isValid)) {
+    if (!allValid) {
+      if (tool.dataset.resource === 'savings') return 'Enter a dollar amount in the first two fields, and a whole number of 1 or more in the last one.'
       return 'Enter a dollar amount in each field, such as 25.00. Use 0 for a confirmed zero.'
     }
     const cents = entries.map(value => Math.round(Number(value) * 100))
@@ -32,6 +36,24 @@ if (button) {
       const remainder = cents[0] - cents[1] - cents[2]
       if (remainder < 0) return `Your listed costs exceed available cash by ${usd.format(-remainder / 100)}. Double-check due dates and amounts before deciding what to do next.`
       return `You have ${usd.format(remainder / 100)} left after the costs you listed.`
+    }
+
+    if (tool.dataset.resource === 'savings') {
+      const remaining = cents[0] - cents[1]
+      const times = Number(entries[2])
+      if (cents[0] === 0) return 'Enter the amount you need to see how much to set aside.'
+      if (remaining <= 0) return `You’ve reached this goal. You have ${usd.format(cents[1] / 100)} saved toward ${usd.format(cents[0] / 100)}.`
+      return `Set aside ${usd.format(Math.ceil(remaining / times) / 100)} each time. You have ${usd.format(remaining / 100)} left to save${times === 1 ? '.' : ` over ${times} times.`}`
+    }
+
+    if (tool.dataset.resource === 'split') {
+      const [cost, yours, theirs] = cents
+      if (cost === 0) return 'Enter a shared cost to compare the two ways to split it.'
+      if (yours + theirs === 0) return 'Enter take-home pay for at least one person to compare the two ways to split it.'
+      const half = Math.ceil(cost / 2)
+      const yourShare = Math.round(cost * (yours / (yours + theirs)))
+      const even = half * 2 === cost ? `${usd.format(half / 100)} each` : `${usd.format(half / 100)} and ${usd.format((cost - half) / 100)}`
+      return `Even split: ${even}. By income: you pay ${usd.format(yourShare / 100)} and they pay ${usd.format((cost - yourShare) / 100)}.`
     }
 
     const total = cents.reduce((sum, amount) => sum + amount, 0)
@@ -47,7 +69,7 @@ if (button) {
     result.textContent = getResult()
     result.hidden = false
     for (const field of fields) {
-      if (isValid(readEntry(field))) field.removeAttribute('aria-invalid')
+      if (isValid(readEntry(field), field)) field.removeAttribute('aria-invalid')
       else field.setAttribute('aria-invalid', 'true')
     }
     const firstInvalid = fields.find(field => field.hasAttribute('aria-invalid'))
