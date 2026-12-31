@@ -1060,7 +1060,7 @@ p { margin: 0 0 16px }
   .order-hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .order-side { grid-column: 2; grid-row: 1 / span 2; }
   .choices, .suggestions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .shelf { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .shelf-item a { grid-template-columns: minmax(0, 1fr); }
   .shelf-cover { display: block; max-width: 150px; }
   .shelf-plain { display: grid; width: 150px; }

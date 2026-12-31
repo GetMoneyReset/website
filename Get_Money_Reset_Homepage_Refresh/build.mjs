@@ -240,6 +240,8 @@ const productById = id => catalog.find(item => item.id === id)
 const productCover = (id, options = {}) => coverImage(covers[id] ?? productById(id).slug, options)
 const heroCover = (id, attributes = 'fetchpriority="high"') => `<figure class="sales-cover sales-cover-${productById(id).family}">${productCover(id, { alt: `${productById(id).title} cover`, sizes: '(max-width: 760px) 200px, 300px', attributes })}</figure>`
 const statusOf = id => id === 21 ? 'Free guide' : prices[id] ? 'Available now' : 'Not for sale yet'
+// Lists and suggestions only show products people can get now. The rest keep their pages and come back when they have a price.
+const isAvailable = id => id === 21 || Boolean(prices[id])
 const statusPill = id => `<span class="status-pill${id === 21 || prices[id] ? ' is-live' : ''}">${statusOf(id)}</span>`
 const checkList = items => `<ul class="check-list">${items.map(item => `<li>${icon('check-circle')}<span>${item}</span></li>`).join('')}</ul>`
 const assurances = section(`<ul class="assurance">${[
@@ -262,12 +264,13 @@ const orderItem = (id, format, price) => `<div class="order-item">${productCover
 const buyBar = (label, price, target) => `<div class="buy-bar" data-buy-bar="${target}" hidden><p><strong>${e(label)}</strong><span${target === 'starter-kit-order' ? ' data-order-total' : ''}>${price}</span></p>${link('See my order', `#${target}`, 'button')}</div>`
 
 const suggestionCard = ([label, id]) => `<li class="suggestion">${productCover(id, { sizes: '88px', attributes: 'loading="lazy"' })}<div><p class="eyebrow">${label}</p>
-  <h3>${link(productById(id).title, productPath(productById(id)))}</h3><p>${e(productById(id).summary)}</p><p class="suggestion-status">${prices[id] ? usd(prices[id]) : statusOf(id)}</p></div></li>`
+  <h3>${link(productById(id).title, productPath(productById(id)))}</h3><p>${e(productById(id).summary)}</p><p class="suggestion-status">${usd(prices[id])}</p></div></li>`
 const suggestions = id => {
   const { alongside, next, later } = offerMap[id] ?? {}
-  const items = offerMap[id]
-    ? [['Good next step', next], ['Works well with it', alongside], ['For later', later]].filter(([, item]) => item)
-    : catalog.filter(item => item.family === productById(id).family && item.id !== id).slice(0, 3).map(item => ['Same topic', item.id])
+  const items = [['Good next step', next], ['Works well with it', alongside], ['For later', later],
+    ...[8, 9, 12, 6].map(item => ['Also available', item])]
+    .filter(([, item], index, all) => prices[item] && item !== id && all.findIndex(([, other]) => other === item) === index).slice(0, 3)
+  if (!items.length) return ''
   return section(`<div class="section-head"><h2>What goes well with this</h2><p>These are all optional. You don’t need them to use this one.</p></div><ul class="suggestions">${items.map(suggestionCard).join('')}</ul>`, 'purchase-section purchase-soft')
 }
 const familyGuides = { 2: ['budget-until-payday', 'budget-with-irregular-income'], 3: ['sinking-funds', 'start-an-emergency-fund'], 4: ['debt-snowball-vs-avalanche', 'what-to-do-when-you-cant-pay-a-bill'], 5: ['split-bills-with-roommates', 'cost-of-moving-into-an-apartment'], 6: ['budget-until-payday', 'set-a-grocery-budget'], 7: ['start-an-emergency-fund', 'sinking-funds'], 8: ['budget-until-payday', 'start-an-emergency-fund'], 9: ['budget-with-irregular-income', 'debt-snowball-vs-avalanche'] }
@@ -1034,17 +1037,13 @@ for (const id of [7, 24]) {
 
 const shelfCard = ({ id, title, summary, slug }) => `<li class="shelf-item"><a href="${productPath({ id, slug })}">${id === 21 ? `<span class="shelf-cover shelf-plain">${icon('book')}</span>` : `<span class="shelf-cover">${productCover(id, { sizes: '(max-width: 760px) 90px, 190px', attributes: 'loading="lazy"' })}</span>`}
   <span class="shelf-copy">${statusPill(id)}<strong>${e(title)}</strong><span>${e(summary)}</span>${prices[id] ? `<span class="choice-price">${usd(prices[id])}</span>` : ''}</span></a></li>`
-add(productsPath, 'Budgeting workbooks, spreadsheets, and courses', 'Browse Get Money Reset budgeting workbooks, spreadsheets, planners, and money courses. See what’s available now and what’s planned next.', 'Help visitors find a product.', 'Open a product or a free tool.',
-  section(`<div class="narrow"><h1>Budgeting workbooks, spreadsheets, and courses</h1><p class="lede">Find something to help with the part of your money you’re working on. Each page has an example, so you can see how it works first.</p></div>`, 'purchase-section purchase-intro sales-intro') +
+add(productsPath, 'Budgeting workbooks and spreadsheets', 'Browse Get Money Reset budgeting workbooks and spreadsheets for bills, meals, subscriptions, and uneven income. Pay once and download them right away.', 'Help visitors find a product.', 'Open a product or a free tool.',
+  section(`<div class="narrow"><h1>Budgeting workbooks and spreadsheets</h1><p class="lede">Find something to help with the part of your money you’re working on. Each page has an example, so you can see how it works first.</p></div>`, 'purchase-section purchase-intro sales-intro') +
   section(`<div class="section-head"><h2>Start here</h2></div>${productChoices(false)}`, 'purchase-section') +
   (checkoutEnabled ? assurances : '') +
-  families.slice(1).map((family, index) => {
-    const items = catalog.filter(product => product.id > 6 && product.family === index + 2)
-    return items.length ? section(`<h2>${e(family)}</h2><ul class="shelf">${items.map(shelfCard).join('')}</ul>`, 'plain shelf-section') : ''
-  }).join('') +
+  section(`<h2>Browse our workbooks and tools</h2><ul class="shelf">${catalog.filter(({ id }) => id > 6 && isAvailable(id)).map(shelfCard).join('')}</ul>`, 'plain shelf-section') +
   section(`<div class="editorial-split"><div><h2>Questions about our products</h2></div>${accordion([
-    ['Which products can I buy today?', `Anything marked “Available now”. That’s the ${link('Frugal Living Starter Kit', starterKitPath)}${budgetingOfferEnabled ? ` and the ${link('Complete Personal Budgeting System', productPath(productById(8)))}` : ''}.${spreadsheetOnSale ? ' You can add the spreadsheet when you order the Starter Kit.' : ''}`],
-    ['What does “Not for sale yet” mean?', 'We’re still working on it. You can read what it’s for and use the example on its page, but you can’t order it.'],
+    ['Which products can I buy today?', `Every product on this page is ready to download.${spreadsheetOnSale ? ` The ${link(productById(7).title, productPath(productById(7)))} is an add-on, so you order it with the ${link('Frugal Living Starter Kit', starterKitPath)}.` : ''}`],
     ['How will I get my order?', 'Our products are digital. After you pay, your download opens in the same browser. Nothing is mailed to you.'],
     ['Where should I start?', `If money is tight right now, try the ${link('free payday planner', funnelPath('next-payday-survival-planner'))} first. If you want to work on your spending over the month, start with the checklist or the Starter Kit.`]
   ])}</div>`, 'purchase-section'))
@@ -1056,7 +1055,7 @@ const sitemapSections = [
   ['Checklist and Starter Kit', [leadPath, starterKitPath]],
   ...families.slice(1).map((family, index) => [
     family,
-    catalog.filter(product => product.id > 6 && product.id !== 21 && product.family === index + 2).map(productPath)
+    catalog.filter(product => product.id > 6 && product.id !== 21 && isAvailable(product.id) && product.family === index + 2).map(productPath)
   ]),
   ['Policies and disclosures', ['/legal/', ...policies.map(({slug}) => `/legal/${slug}/`)]]
 ]
@@ -1066,12 +1065,12 @@ const productPreviews = pages.filter(page =>
 )
 
 add('/sitemap/', 'Site map', 'Browse Get Money Reset’s main pages, checklist, Starter Kit, individual product pages, and policies.', 'Provide a human-readable website directory.', 'Find a destination page.',
-  intro('Site map', 'Every page on our site, in one place.') +
-  section(`<div class="narrow prose">${sitemapSections.map(([heading, paths]) =>
+  intro('Site map', 'Find your way around our site.') +
+  section(`<div class="narrow prose">${sitemapSections.filter(([, paths]) => [...paths].length).map(([heading, paths]) =>
     `<h2>${e(heading)}</h2><ul>${paths.map(path => linkList(pages.find(page => page.path === path))).join('')}</ul>`
   ).join('')}${productPreviews.length ? `<details><summary>More product pages</summary><ul>${productPreviews.map(linkList).join('')}</ul></details>` : ''}</div>`, 'plain'))
 const notFound = {path:'/404.html', title:'Page not found', description:'Find your way back to Get Money Reset.', purpose:'Recover from an invalid address.', conversion:'Return home.', noindex:true, body:intro('Page not found', 'We couldn’t find that page. It may have moved, or there may be a typo in the address.') + section(`<div class="hero-actions">${link('Go to the homepage', '/', 'button')}${link('Browse free tools', toolsPath, 'text-link')}${link('Get customer support', '/support/', 'text-link')}</div>`, 'plain') +
-  section(`<div class="narrow prose"><h2>Were you looking for one of these?</h2><ul><li>${link('Free 25-Day Checklist', leadPath)}</li><li>${link('Money guides', guidesPath)}</li><li>${link('Workbooks, spreadsheets, and courses', productsPath)}</li><li>${link('Your order and downloads', orderStatusPath)}</li></ul></div>`, 'plain')}
+  section(`<div class="narrow prose"><h2>Were you looking for one of these?</h2><ul><li>${link('Free 25-Day Checklist', leadPath)}</li><li>${link('Money guides', guidesPath)}</li><li>${link('Workbooks and spreadsheets', productsPath)}</li><li>${link('Your order and downloads', orderStatusPath)}</li></ul></div>`, 'plain')}
 
 function linkList(page) { return `<li>${link(page.path === '/' ? 'Home' : page.title, page.path)}</li>` }
 
