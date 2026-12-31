@@ -6,12 +6,6 @@ import { campaignParams, checklistFunnel, starterKitFunnel, offerPlacements } fr
 import { orderStatusPath, budgetingSystemPath, roommateToolkitPath, starterKitPath, starterKitRetryPath } from '../content/funnel-routes.mjs'
 import { budgetingSystem, budgetingSystemPrice, cookieName, postSaleOffer, product, protectResponse, readOrderCookie, roommateToolkit, roommateToolkitPrice, spreadsheet, stripe, verifyPurchase } from '../server/starter-kit.mjs'
 
-// Temporary launch check: confirms the uploaded files are the approved versions. Remove once the Bill Calendar is on sale.
-const launchSizes = {
-  'Bill-Calendar-Payment-Organizer-Spreadsheet.xlsx': 377714,
-  'Bill-Calendar-Payment-Organizer-Workbook.pdf': 410441
-}
-
 export default async function checkout(req, res) {
   protectResponse(res)
   if (req.method !== 'POST') {
@@ -92,7 +86,7 @@ export default async function checkout(req, res) {
       if (await verifyPurchase(readOrderCookie(req, item.cookie), item)) return res.redirect(303, orderStatusPath)
       // Never take a payment for a file that isn't in storage. head() throws when one is missing.
       const stored = await Promise.all(catalogItem.files.map(path => head(path, { token: process.env.BLOB_READ_WRITE_TOKEN })))
-      if (stored.some((file, index) => !file.size || (launchSizes[catalogItem.files[index]] ?? file.size) !== file.size)) return res.redirect(303, starterKitRetryPath)
+      if (stored.some(file => !file.size)) return res.redirect(303, starterKitRetryPath)
       form.set('metadata[offer_price_cents]', String(cents))
       form.set('metadata[file_revision]', catalogItem.fileRevision)
     } else if (isPostSale) {

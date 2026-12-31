@@ -12,7 +12,6 @@ const { default: checkout } = await import('../api/starter-kit-checkout.js')
 const { catalogOnSale } = await import('../server/catalog-checkout.mjs')
 
 let created, missing
-const sizes = JSON.parse(process.env.SIZES ?? '{}')
 globalThis.fetch = async (url, options = {}) => {
   created = new URLSearchParams(options.body)
   return Response.json({ url: 'https://checkout.stripe.com/c/pay/cs_test_new' })
@@ -22,7 +21,7 @@ const storage = createServer((req, res) => {
   const path = new URL(req.url, 'http://localhost').searchParams.get('url')
   res.writeHead(path === missing ? 404 : 200, { 'content-type': 'application/json' })
   res.end(JSON.stringify(path === missing ? { error: { code: 'not_found', message: 'missing' } } :
-    { url: 'https://store.example/' + path, pathname: path, size: sizes[path] ?? 1000, uploadedAt: new Date().toISOString() }))
+    { url: 'https://store.example/' + path, pathname: path, size: 1000, uploadedAt: new Date().toISOString() }))
 })
 await new Promise(resolve => storage.listen(0, '127.0.0.1', resolve))
 process.env.VERCEL_BLOB_API_URL = `http://127.0.0.1:${storage.address().port}`
