@@ -5,7 +5,7 @@
     "title": "25-Day Checklist",
     "slug": "25-day-checklist",
     "format": "Interactive checklist",
-    "summary": "One practical task at a time for reviewing spending and finding places to start."
+    "summary": "25 small daily tasks that help you see where your money goes and spend less."
   },
   {
     "id": 2,
@@ -13,7 +13,7 @@
     "title": "The Financial Reset Scorecard",
     "slug": "financial-reset-scorecard",
     "format": "Interactive assessment",
-    "summary": "Find which money skills deserve your attention first."
+    "summary": "Answer three quick questions and find out which money task to do first."
   },
   {
     "id": 3,
@@ -21,7 +21,7 @@
     "title": "Where Is My Money Going?",
     "slug": "where-is-my-money-going",
     "format": "Mini workbook and calculator",
-    "summary": "Build a first snapshot of your spending by category."
+    "summary": "Add up a week of spending and see which category costs you the most."
   },
   {
     "id": 4,
@@ -29,7 +29,7 @@
     "title": "The Grocery Savings Quickstart",
     "slug": "grocery-savings-quickstart",
     "format": "Printable checklist and planner",
-    "summary": "Check your pantry, plan a few meals, and make a grocery list."
+    "summary": "Check your kitchen, plan a few meals, and write a shorter grocery list."
   },
   {
     "id": 5,
@@ -37,7 +37,7 @@
     "title": "The Next-Payday Survival Planner",
     "slug": "next-payday-survival-planner",
     "format": "Interactive worksheet and printable planner",
-    "summary": "Organize bills and essentials before your next payday."
+    "summary": "See what you’ll have left after bills and essentials before payday."
   },
   {
     "id": 6,
@@ -45,7 +45,7 @@
     "title": "Frugal Living Starter Kit",
     "slug": "frugal-living-starter-kit",
     "format": "Interactive workbook and reading guide",
-    "summary": "Review everyday spending and decide what to change first."
+    "summary": "Find spending you can cut and keep track of what each change saves."
   },
   {
     "id": 7,
@@ -53,7 +53,7 @@
     "title": "Advanced Budgeting & Savings Spreadsheet",
     "slug": "advanced-budgeting-and-savings-spreadsheet",
     "format": "Spreadsheet",
-    "summary": "Track income, bills, spending, and savings in one spreadsheet."
+    "summary": "Track income, bills, spending, and savings in one Excel spreadsheet."
   },
   {
     "id": 8,
@@ -61,7 +61,7 @@
     "title": "Complete Personal Budgeting System",
     "slug": "complete-personal-budgeting-system",
     "format": "Workbook, spreadsheet, and tutorials",
-    "summary": "Build a budgeting routine you can repeat each month."
+    "summary": "Plan and track six months of spending with a workbook and spreadsheet."
   },
   {
     "id": 9,
@@ -69,7 +69,7 @@
     "title": "Bill Calendar & Payment Organizer",
     "slug": "bill-calendar-and-payment-organizer",
     "format": "Interactive calendar and workbook",
-    "summary": "Keep upcoming bills, renewals, and payment dates in view."
+    "summary": "Keep every bill, due date, and renewal in one place."
   },
   {
     "id": 10,
@@ -77,7 +77,7 @@
     "title": "Irregular Income Budgeting Toolkit",
     "slug": "irregular-income-budgeting-toolkit",
     "format": "Workbook and calculator",
-    "summary": "Plan around income that changes from month to month."
+    "summary": "Cover your bills when your income changes from month to month."
   },
   {
     "id": 11,
@@ -85,7 +85,7 @@
     "title": "Subscription & Recurring Expense Audit Kit",
     "slug": "subscription-and-recurring-expense-audit-kit",
     "format": "Workbook and spreadsheet",
-    "summary": "List subscriptions, check renewal dates, and review recurring costs."
+    "summary": "Find every subscription you pay for and decide which ones to keep."
   },
   {
     "id": 12,
@@ -93,7 +93,7 @@
     "title": "The Money Reset Meal System",
     "slug": "meal-system",
     "format": "Meal-planning workbook and templates",
-    "summary": "Build a grocery and meal-planning routine around the week you have."
+    "summary": "Plan easy meals around the food you have and the week ahead."
   },
   {
     "id": 13,
@@ -101,7 +101,7 @@
     "title": "The 30-Day Spending Reduction Challenge",
     "slug": "30-day-spending-reduction-challenge",
     "format": "Guided challenge and tracker",
-    "summary": "Try short spending exercises and record what changes."
+    "summary": "Try one small spending change at a time and see what you save."
   },
   {
     "id": 14,
@@ -109,7 +109,7 @@
     "title": "The Household Savings Toolkit",
     "slug": "household-savings-toolkit",
     "format": "Workbook and comparison tools",
-    "summary": "Review utilities, household services, and other regular costs."
+    "summary": "Compare utilities, internet, and other household bills to pay less."
   },
   {
     "id": 15,
@@ -117,7 +117,7 @@
     "title": "Emergency Fund Builder",
     "slug": "emergency-fund-builder",
     "format": "Interactive savings planner",
-    "summary": "Choose an emergency savings target and set a review date."
+    "summary": "Set a small first savings goal and build your emergency fund from there."
   },
   {
     "id": 16,
@@ -125,7 +125,7 @@
     "title": "Sinking Funds & Major Purchases Planner",
     "slug": "sinking-funds-and-major-purchases-planner",
     "format": "Calculator and workbook",
-    "summary": "Plan ahead for irregular expenses and larger purchases."
+    "summary": "Save a little each month for yearly bills and big purchases."
   },
   {
     "id": 17,
@@ -133,7 +133,7 @@
     "title": "Complete Expense Reduction Bundle",
     "slug": "complete-expense-reduction-bundle",
     "format": "Digital bundle",
-    "summary": "Explore several ways to organize and review everyday costs."
+    "summary": "Cut the cost of groceries, bills, and subscriptions, one at a time."
   },
   {
     "id": 18,
@@ -141,7 +141,7 @@
     "title": "Debt Organization Starter Kit",
     "slug": "debt-organization-starter-kit",
     "format": "Workbook and calculator",
-    "summary": "Put debt balances, statements, and payment dates in one place."
+    "summary": "List every debt, balance, and due date in one place."
   },
   {
     "id": 19,
@@ -149,7 +149,7 @@
     "title": "Debt Payoff Planning System",
     "slug": "debt-payoff-planning-system",
     "format": "Interactive workbook and spreadsheet",
-    "summary": "Compare repayment scenarios and understand the assumptions behind them."
+    "summary": "Compare ways to pay off debt and pick one that fits your budget."
   },
   {
     "id": 20,
@@ -157,7 +157,7 @@
     "title": "Credit Understanding & Improvement Course",
     "slug": "credit-understanding-and-improvement-course",
     "format": "Educational mini-course",
-    "summary": "Learn how credit reports, scores, and common credit factors work."
+    "summary": "Learn how to read your credit report and what can affect your score."
   },
   {
     "id": 21,
@@ -165,7 +165,7 @@
     "title": "Debt Negotiation & Financial Hardship Resource Guide",
     "slug": "debt-negotiation-and-financial-hardship-resource-guide",
     "format": "Educational guide",
-    "summary": "Get organized before speaking with a creditor or exploring hardship options."
+    "summary": "Know what to ask when you call a creditor about a payment you can’t make."
   },
   {
     "id": 22,
@@ -173,7 +173,7 @@
     "title": "Credit & Debt Foundations Bundle",
     "slug": "credit-and-debt-foundations-bundle",
     "format": "Educational bundle",
-    "summary": "Work through debt organization, repayment concepts, and credit basics."
+    "summary": "Learn the basics of organizing debt, paying it off, and reading your credit."
   },
   {
     "id": 23,
@@ -181,7 +181,7 @@
     "title": "Roommate Inquiry Flyer & Roommate Contract Pack",
     "slug": "roommate-inquiry-flyer-and-roommate-contract-pack",
     "format": "Printable and digital templates",
-    "summary": "Prepare a roommate inquiry and discuss shared expectations."
+    "summary": "Advertise a room and put the house rules in writing."
   },
   {
     "id": 24,
@@ -189,7 +189,7 @@
     "title": "Complete Roommate Toolkit",
     "slug": "roommate-toolkit",
     "format": "Workbook and templates",
-    "summary": "Organize a roommate search and plan for sharing a household."
+    "summary": "Find a roommate and agree on rent, bills, and house rules."
   },
   {
     "id": 25,
@@ -197,7 +197,7 @@
     "title": "Rent & Housing Cost Optimizer",
     "slug": "rent-and-housing-cost-optimizer",
     "format": "Workbook and calculators",
-    "summary": "Compare rent, utilities, moving costs, and commute expenses."
+    "summary": "Compare the full monthly cost of each place before you rent."
   },
   {
     "id": 26,
@@ -205,7 +205,7 @@
     "title": "Shared Household Finance System",
     "slug": "shared-household-finance-system",
     "format": "Spreadsheet and templates",
-    "summary": "Organize shared bills and household contributions."
+    "summary": "Keep track of the bills you share and who pays each one."
   },
   {
     "id": 27,
@@ -213,7 +213,7 @@
     "title": "Moving & Renting Financial Planner",
     "slug": "moving-and-renting-financial-planner",
     "format": "Interactive planner",
-    "summary": "Plan deposits, moving expenses, and your first month’s costs."
+    "summary": "Add up deposits, moving costs, and your first month’s rent."
   },
   {
     "id": 28,
@@ -221,7 +221,7 @@
     "title": "30-Day Money Reset",
     "slug": "30-day-money-reset",
     "format": "Interactive course and companion workbook",
-    "summary": "Practice money skills across 30 lessons and a companion workbook."
+    "summary": "Build everyday money skills with 30 short lessons and a workbook."
   },
   {
     "id": 29,
@@ -229,7 +229,7 @@
     "title": "The 7-Day Financial Organization Intensive",
     "slug": "7-day-financial-organization-intensive",
     "format": "Short interactive course",
-    "summary": "Set up a system for bills, records, and everyday spending."
+    "summary": "Get your bills, records, and spending organized in one week."
   },
   {
     "id": 30,
@@ -237,7 +237,7 @@
     "title": "Financial Foundations Masterclass",
     "slug": "financial-foundations-masterclass",
     "format": "Educational course",
-    "summary": "Learn core concepts across banking, cash flow, savings, and credit."
+    "summary": "Learn the basics of banking, budgeting, saving, and credit."
   },
   {
     "id": 31,
@@ -245,7 +245,7 @@
     "title": "Household Financial Management Program",
     "slug": "household-financial-management-program",
     "format": "Multi-module course",
-    "summary": "Build shared routines for money decisions across a household."
+    "summary": "Set up money check-ins and share the work of paying bills."
   },
   {
     "id": 32,
@@ -253,7 +253,7 @@
     "title": "The Complete Money Reset Learning Bundle",
     "slug": "complete-money-reset-learning-bundle",
     "format": "Course and tools bundle",
-    "summary": "Explore the flagship course alongside complementary planning tools."
+    "summary": "Take the 30-day course and use planning tools to practice."
   },
   {
     "id": 33,
@@ -261,7 +261,7 @@
     "title": "Investing Fundamentals for Beginners",
     "slug": "investing-fundamentals-for-beginners",
     "format": "Educational course",
-    "summary": "Learn the vocabulary of investing, including risk, fees, and diversification."
+    "summary": "Learn what risk, fees, and diversification mean before you invest."
   },
   {
     "id": 34,
@@ -269,7 +269,7 @@
     "title": "Retirement Planning Fundamentals",
     "slug": "retirement-planning-fundamentals",
     "format": "Course and worksheets",
-    "summary": "Explore retirement planning concepts and practice using example scenarios."
+    "summary": "Learn how retirement planning works, with simple examples."
   },
   {
     "id": 35,
@@ -277,7 +277,7 @@
     "title": "Financial Planning for Major Life Changes",
     "slug": "financial-planning-for-major-life-changes",
     "format": "Workbook and lessons",
-    "summary": "Organize the money questions that come with a major change."
+    "summary": "Plan your money for a new job, a move, or a change in your family."
   },
   {
     "id": 36,
@@ -285,7 +285,7 @@
     "title": "Financial Protection & Fraud Prevention Toolkit",
     "slug": "financial-protection-and-fraud-prevention-toolkit",
     "format": "Educational guide and checklists",
-    "summary": "Learn how to recognize scams and protect financial records."
+    "summary": "Learn how to spot a scam and keep your financial records safe."
   },
   {
     "id": 37,
@@ -293,7 +293,7 @@
     "title": "Long-Term Financial Goals Planner",
     "slug": "long-term-financial-goals-planner",
     "format": "Interactive planning tool",
-    "summary": "Put long-term goals, timelines, and competing priorities in one place."
+    "summary": "Put your long-term goals, costs, and dates in one plan."
   },
   {
     "id": 38,
@@ -301,7 +301,7 @@
     "title": "Money Reset Tools",
     "slug": "money-reset-tools",
     "format": "Software subscription",
-    "summary": "Use interactive tools for budgets, savings goals, and bill planning."
+    "summary": "Online tools for budgeting, saving, and keeping up with bills."
   },
   {
     "id": 39,
@@ -309,7 +309,7 @@
     "title": "Money Reset Learning Club",
     "slug": "money-reset-learning-club",
     "format": "Educational membership",
-    "summary": "Build money skills through ongoing educational material and workshops."
+    "summary": "Keep building money skills with ongoing lessons and workshops."
   },
   {
     "id": 40,
@@ -317,7 +317,7 @@
     "title": "Money Reset Complete Membership",
     "slug": "money-reset-complete-membership",
     "format": "Learning and tools membership",
-    "summary": "Access educational content and self-directed tools in one membership."
+    "summary": "Get money lessons and budgeting tools in one membership."
   },
   {
     "id": 41,
@@ -325,7 +325,7 @@
     "title": "Money Reset Financial Planning Dashboard",
     "slug": "money-reset-financial-planning-dashboard",
     "format": "Planning software",
-    "summary": "Bring goals, planning tools, and learning progress into one view."
+    "summary": "See your goals, plans, and lessons on one screen."
   },
   {
     "id": 42,
@@ -333,7 +333,7 @@
     "title": "Money Reset Advanced Scenario Lab",
     "slug": "money-reset-advanced-scenario-lab",
     "format": "Scenario planning software",
-    "summary": "Compare hypothetical changes in expenses, income, or savings."
+    "summary": "See how a change in rent, income, or savings would affect your budget."
   },
   {
     "id": 43,
@@ -341,7 +341,7 @@
     "title": "Financial Reset Advanced Program",
     "slug": "financial-reset-advanced-program",
     "format": "Advanced multi-module course",
-    "summary": "Work through advanced cases in cash flow, credit, and planning."
+    "summary": "Work through harder examples in cash flow, credit, and planning."
   },
   {
     "id": 44,
@@ -349,7 +349,7 @@
     "title": "Guided Financial Wellness Cohort",
     "slug": "guided-financial-wellness-cohort",
     "format": "Facilitated group education",
-    "summary": "Practice personal finance concepts with a guided group."
+    "summary": "Learn and practice money skills with a guided group."
   },
   {
     "id": 45,
@@ -357,7 +357,7 @@
     "title": "Personalized Financial Education Intensive",
     "slug": "personalized-financial-education-intensive",
     "format": "Individual educational support",
-    "summary": "Get individual instruction in using educational tools and materials."
+    "summary": "Get one-on-one help learning to use budgeting tools and worksheets."
   },
   {
     "id": 46,
@@ -365,6 +365,6 @@
     "title": "Financial Wellness Master Program",
     "slug": "financial-wellness-master-program",
     "format": "Premium education program",
-    "summary": "Apply advanced money concepts through projects and guided learning."
+    "summary": "Build a budget, savings plan, and debt plan through guided projects."
   }
 ]

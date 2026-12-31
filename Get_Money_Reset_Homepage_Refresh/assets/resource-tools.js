@@ -6,9 +6,9 @@ if (button) {
   const fields = [...tool.querySelectorAll('select, input')]
   const usd = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'})
   const scorecardSteps = [
-    'List each bill due before your next payday, with the due date and amount.',
-    'Review one week of transactions and group them into a few spending categories.',
-    'Write down what cash you could use for an urgent cost and one way you could build a cushion.'
+    'List every bill due before your next payday, with its due date and amount.',
+    'Look through one week of spending and sort it into a few categories.',
+    'Write down what money you could use in an emergency, then pick a small amount to start saving.'
   ]
 
   const scorecard = tool.dataset.resource === 'scorecard'
@@ -25,19 +25,19 @@ if (button) {
     if (scorecard) {
       if (!allValid) return 'Choose an answer for each statement.'
       const next = entries.findIndex(value => value !== 'yes')
-      return next === -1 ? 'You have a clear starting point. Pick a day to revisit your bills, spending, and cushion next week.' : scorecardSteps[next]
+      return next === -1 ? 'You’re in good shape. Pick a day next week to check your bills, spending, and savings again.' : scorecardSteps[next]
     }
 
     if (!allValid) {
       if (tool.dataset.resource === 'savings') return 'Enter a dollar amount in the first two fields, and a whole number of 1 or more in the last one.'
       if (tool.dataset.resource === 'debt') return 'Enter dollar amounts for the balance and payment, and a rate from 0 to 100, such as 24.99.'
-      return 'Enter a dollar amount in each field, such as 25.00. Use 0 for a confirmed zero.'
+      return 'Enter a dollar amount in each field, such as 25.00. Enter 0 if there’s nothing for that field.'
     }
     const cents = entries.map(value => Math.round(Number(value) * 100))
     if (tool.dataset.resource === 'payday') {
       const remainder = cents[0] - cents[1] - cents[2]
-      if (remainder < 0) return `Your listed costs exceed available cash by ${usd.format(-remainder / 100)}. Double-check due dates and amounts before deciding what to do next.`
-      return `You have ${usd.format(remainder / 100)} left after the costs you listed.`
+      if (remainder < 0) return `You’re ${usd.format(-remainder / 100)} short before payday. Double-check the amounts and due dates first, then see whether any payment can move.`
+      return `You have ${usd.format(remainder / 100)} left until payday after these costs.`
     }
 
     if (tool.dataset.resource === 'savings') {
@@ -79,7 +79,7 @@ if (button) {
     }
 
     const total = cents.reduce((sum, amount) => sum + amount, 0)
-    if (total === 0) return 'Total entered: $0.00. Check that your entries cover the same week.'
+    if (total === 0) return 'Total entered: $0.00. Enter at least one amount to see your result.'
     const largest = cents.flatMap((amount, index) =>
       amount === Math.max(...cents) ? [fields[index].parentElement.textContent.trim()] : [])
     const share = largest.length === 1 ? ` That’s ${Math.round(Math.max(...cents) / total * 100)}% of the total.` : ''

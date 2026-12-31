@@ -24,11 +24,11 @@ export const guides = [
 ]
 
 export const policies = [
-  {slug:'privacy', title:'Privacy policy', summary:'How information is collected, used, shared, and handled when you contact us about your data.', scope:['Website and checkout data flows', 'Email signups and marketing choices', 'Analytics, ads, and applicable privacy requests']},
-  {slug:'terms', title:'Terms and conditions', summary:'Terms for using the website and purchasing Get Money Reset digital products.', scope:['Eligibility and sales territory', 'Digital product use and intellectual property', 'Payment, liability, and dispute terms']},
-  {slug:'refunds', title:'Refund policy', summary:'How to ask about a refund for a digital order.', scope:['Applicable refund window and eligibility', 'Request information and processing steps', 'Product-specific terms and customer support']},
-  {slug:'digital-delivery', title:'Digital delivery and access', summary:'Where to find digital orders and how to get help accessing them.', scope:['Delivery and account access by product', 'File compatibility and access requirements', 'Resending an email and resolving order issues']},
-  {slug:'educational-disclaimer', title:'Educational disclaimer', summary:'How to use Get Money Reset’s general financial education and tools.', scope:['Educational scope', 'Individual circumstances and professional advice', 'Examples and estimated outcomes']}
+  {slug:'privacy', title:'Privacy policy', summary:'What information we collect, how we use it, and how to ask us about your data.', scope:['Website and checkout data flows', 'Email signups and marketing choices', 'Analytics, ads, and applicable privacy requests']},
+  {slug:'terms', title:'Terms and conditions', summary:'The rules for using our website and buying our digital products.', scope:['Eligibility and sales territory', 'Digital product use and intellectual property', 'Payment, liability, and dispute terms']},
+  {slug:'refunds', title:'Refund policy', summary:'When you can ask for a refund on a digital order, and how to do it.', scope:['Applicable refund window and eligibility', 'Request information and processing steps', 'Product-specific terms and customer support']},
+  {slug:'digital-delivery', title:'Digital delivery and access', summary:'How you’ll get your digital order and what to do if you can’t open it.', scope:['Delivery and account access by product', 'File compatibility and access requirements', 'Resending an email and resolving order issues']},
+  {slug:'educational-disclaimer', title:'Educational disclaimer', summary:'What our guides and tools are for, and when to talk to a professional.', scope:['Educational scope', 'Individual circumstances and professional advice', 'Examples and estimated outcomes']}
 ]
 
 export const socialLinks = [

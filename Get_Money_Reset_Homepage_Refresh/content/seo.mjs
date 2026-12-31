@@ -1,9 +1,17 @@
 // Search titles and descriptions, keyed by page path. A page without an entry uses its own title and description.
 // Titles get " | Get Money Reset" appended. Aim for about 60 characters in total, and 120–155 for descriptions.
 export const searchListing = {
+  '/': {
+    title: 'Free Budgeting Tools & Money Guides',
+    description: 'Make your money last until payday with free budgeting tools, simple step-by-step money guides, and a 25-day spending checklist. No bank login.'
+  },
+  '/about/': {
+    title: 'About Us: Simple Tools for Everyday Money',
+    description: 'Get Money Reset makes simple budgeting guides, workbooks, and spreadsheets for people who want to get to payday with less stress. See how we work.'
+  },
   '/tools/': {
     title: 'Free Budgeting Tools & Calculators',
-    description: 'Free budgeting tools for payday planning, spending, savings goals, groceries, and splitting bills. Use them with no account or bank login.'
+    description: 'Free budgeting tools and calculators for payday, spending, savings, debt, groceries, and shared bills. No account or bank login needed.'
   },
   '/go/next-payday-survival-planner/': {
     title: 'Free Payday Budget Calculator',
@@ -23,17 +31,18 @@ export const searchListing = {
   },
   '/go/debt-negotiation-and-financial-hardship-resource-guide/': {
     title: 'What to Ask a Creditor When Money Is Tight',
-    description: 'Can’t make a payment? Use this free guide to prepare for a call with your creditor, with an opening line, questions to ask, and notes to keep.'
+    description: 'Can’t make a payment? This free guide helps you prepare to call a creditor, with what to say, questions to ask, and what to write down.'
   },
   '/go/25-day-checklist/': {
     description: 'Get a free 25-day spending checklist by email. The 15-page printable PDF gives you one small task a day for reviewing bills and everyday spending.'
   },
   '/go/frugal-living-starter-kit/': {
-    title: 'Frugal Living Workbook & Starter Kit PDF'
+    title: 'Frugal Living Workbook & Starter Kit PDF',
+    description: 'A 25-page frugal living workbook you can print or fill in. Find spending you can cut, make a flexible plan, and track what works. $7.95.'
   },
   '/guides/': {
-    title: 'Practical Money Guides',
-    description: 'Plain-language money guides with worked examples. Learn how to budget until payday, plan on irregular income, save for bills, and split costs.'
+    title: 'Simple Money Guides for Everyday Life',
+    description: 'Simple money guides with clear steps and examples. Learn how to budget until payday, save for bills, pay off debt, and split costs with a roommate.'
   },
   '/tools/savings-goal-calculator/': {
     title: 'Free Savings Goal Calculator',
@@ -47,7 +56,7 @@ export const searchListing = {
     title: 'Free Bill Split Calculator by Income',
     description: 'Split rent and bills with a roommate or partner. Compare an even split with one based on income, and see each person’s share. Free, no account.'
   },
-  '/mission/': { title: 'Our Mission: Practical Money Education' },
+  '/mission/': { title: 'Our Mission: Money Skills in Plain English', description: 'We teach money skills in plain English, so you can handle bills, spending, and savings yourself. See what we believe and how we teach it.' },
   '/contact/': { title: 'Contact Us' },
   '/support/': { title: 'Customer Support & Order Help' },
   '/legal/': { title: 'Policies & Disclosures' },
@@ -124,7 +133,7 @@ export const toolGuides = {
     title: 'How to use the scorecard',
     steps: [
       ['Answer for today', 'Go with what you know right now. “I’m unsure” is a useful answer because it shows you what to look up.'],
-      ['Take the first step that comes up', 'The scorecard checks bills first, then everyday spending, then your cushion. You’ll get one step for the first area that isn’t clear yet.'],
+      ['Take the first step that comes up', 'The scorecard looks at bills first, then everyday spending, then savings. You’ll get one step for the first area that isn’t clear yet.'],
       ['Come back next week', 'Answer the same three questions again after you’ve finished the step and see what changed.']
     ],
     faqs: [
@@ -160,7 +169,7 @@ export const toolGuides = {
     title: 'How to plan groceries around what you have',
     steps: [
       ['Start with what won’t keep', 'Look for produce, dairy, and leftovers that need to be used soon. Plan those into the first meals of the week.'],
-      ['Let ingredients do double duty', 'A bag of spinach can go into eggs one day and pasta the next. Sharing ingredients makes it easier to use up what you buy.'],
+      ['Use ingredients twice', 'A bag of spinach can go into eggs one day and pasta the next. Sharing ingredients makes it easier to use up what you buy.'],
       ['Count the meals you’ll eat at home', 'Check your schedule before you set quantities. If you’ll be home for four dinners, shop for four.']
     ],
     faqs: [
@@ -182,7 +191,7 @@ export const toolGuides = {
       ['Estimate essentials', 'Think through groceries, transportation, and medicine for the days you have left.']
     ],
     faqs: [
-      ['What if I don’t have enough to cover everything?', 'Double-check the dates and amounts first. If a payment still won’t fit, contact the company before the due date and ask what options it can explain. Our free creditor call guide can help you prepare.'],
+      ['What if I don’t have enough to cover everything?', 'Double-check the dates and amounts first. If a payment still won’t fit, contact the company before the due date and ask what options you have. Our free creditor call guide can help you prepare.'],
       ['Should I count my next paycheck?', 'Leave it out until it arrives. This plan covers the days before you get paid.'],
       ['Do I need to connect my bank account?', 'No. You enter three amounts yourself, and they stay on this page.']
     ]
