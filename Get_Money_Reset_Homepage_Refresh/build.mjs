@@ -717,21 +717,20 @@ const budgetingFaqs = [
 ]
 const budgetingImage = { socialImage: '/assets/covers/complete-personal-budgeting-system.png', socialImageAlt: 'Complete Personal Budgeting System cover', socialImageSize: [960, 1200] }
 
-// The product page and the /go/ campaign page share this order form. The source is recorded on the order.
-const budgetingHero = source => (budgetingOfferEnabled ? section(`<div class="order-hero">
+const budgetingHero = (budgetingOfferEnabled ? section(`<div class="order-hero">
     <div class="order-copy"><p class="sales-name"><span>Complete Personal Budgeting System</span>${statusPill(8)}</p><h1>Make a monthly budget you can stick to.</h1>
     <p class="lede">Six months of budgeting in one place, with a workbook that shows you how and a spreadsheet that does the math.</p>
     ${checkList(['Plan what’s coming in and what’s going out', 'Compare your plan with what you really spent', 'See what to change before next month'])}
     <p class="purchase-preview-link">${link('See what’s included', '#what-you-get', 'text-link')}</p></div>
     <div class="order-cover">${productCover(8, { alt: 'Complete Personal Budgeting System cover', sizes: '250px', attributes: 'fetchpriority="high"' })}</div>
-    <div class="order-side">${offerCard({ id: 8, item: budgetingSystem, price: budgetingPrice, format: 'PDF workbook and Excel spreadsheet', includes: budgetingIncludes, note: 'Your files open in this browser as soon as your payment goes through.', source })}</div>
+    <div class="order-side">${offerCard({ id: 8, item: budgetingSystem, price: budgetingPrice, format: 'PDF workbook and Excel spreadsheet', includes: budgetingIncludes, note: 'Your files open in this browser as soon as your payment goes through.', source: 'direct' })}</div>
   </div>`, 'purchase-section purchase-intro sales-intro') + assurances
   : salesHero(productById(8), { headline: 'Make a monthly budget you can stick to.', lede: 'Six months of budgeting in one place, with a workbook that shows you how and a spreadsheet that does the math.', format: 'PDF workbook and Excel spreadsheet', actions: `<div class="hero-actions">${link('See what’s included', '#what-you-get', 'button')}</div>` }))
 const budgetingSteps = (budgetingOfferEnabled ? howBuyingWorks([['Pay securely on Stripe', `It’s ${usd(budgetingPrice)}, and you only pay once.`], ['Download both files', 'Save the workbook and spreadsheet to your device. You can download them again in the same browser for 7 days.'], ['Set up your first month', 'Start with the workbook, then add your numbers to the spreadsheet.']]) : '')
 
 add('/products/complete-personal-budgeting-system/', budgetingSystem.name, budgetingDescription,
   'Sell the six-month budgeting workbook and Excel spreadsheet.', 'Complete Stripe Checkout.',
-  budgetingHero('direct') +
+  budgetingHero +
   budgetingContents + budgetingExample +
   budgetingSteps +
   detailSection(productById(8)) +
@@ -743,18 +742,74 @@ add('/products/complete-personal-budgeting-system/', budgetingSystem.name, budge
     ...(budgetingOfferEnabled ? { productData: { name: budgetingSystem.name, sku: budgetingSystem.sku, cents: budgetingPrice } } : {}) })
 
 // A complete sales page for ads, emails, and links. It also works as the next offer after a Starter Kit order, so it can't assume either.
+// The previews show the real files, filled in with one made-up household. Its numbers match everywhere on the page.
+const sheetPreview = (name, width, height, alt, attributes = 'loading="lazy"') => `<div class="sheet-scroll" tabindex="0" role="group" aria-label="${e(alt)}"><img src="/assets/covers/budgeting-sheet-${name}.webp" width="${width}" height="${height}" alt="${e(alt)}" ${attributes}></div>`
+const workbookPreview = (name, title, text) => `<li><img src="/assets/covers/budgeting-page-${name}.webp" width="760" height="1074" loading="lazy" alt="Workbook page: ${e(title)}"><h3>${title}</h3><p>${text}</p></li>`
+const budgetingButton = budgetingOfferEnabled ? `<div class="sales-cta">${link(`Get the budgeting system for ${usd(budgetingPrice)}`, '#order', 'button')}<p class="small">Pay once. 14-day money-back guarantee.</p></div>` : ''
+const budgetingFunnelHero = section(`<div class="order-hero budget-hero">
+    <div class="order-copy"><p class="sales-name"><span>Complete Personal Budgeting System</span></p><h1>Stop wondering where your money went.</h1>
+    <p class="lede">Plan the month before it starts, check in for a few minutes a week, and see exactly what changed. You get a workbook that shows you how and a spreadsheet that does the math for six months.</p>
+    ${checkList(['Know what’s spoken for before you spend it', 'Catch a category that’s running over', 'Set money aside for bills that only come once a year'])}
+    <p class="purchase-preview-link">${link('See inside both files', '#inside', 'text-link')}</p></div>
+    <figure class="budget-stack"><img class="stack-sheet" src="/assets/covers/budgeting-sheet-review.webp" width="840" height="881" fetchpriority="high" alt="Spreadsheet comparing planned and actual spending by category."><img class="stack-page" src="/assets/covers/budgeting-page-month.webp" width="760" height="1074" alt="Workbook page for planning a month."><figcaption>Real pages from both files, filled in with sample numbers.</figcaption></figure>
+    <div class="order-side">${offerCard({ id: 8, item: budgetingSystem, price: budgetingOfferEnabled && budgetingPrice, format: 'PDF workbook and Excel spreadsheet', includes: budgetingIncludes, skipLabel: 'See all products', skipPath: productsPath, note: 'Your files open in this browser as soon as your payment goes through.', source: 'funnel' })}</div>
+  </div>`, 'purchase-section purchase-intro sales-intro')
+
 add(budgetingSystemPath, budgetingSystem.name, budgetingDescription, 'Sell the budgeting system to visitors from ads, emails, and links.', 'Complete Stripe Checkout.',
-  budgetingHero('funnel') + budgetingContents + budgetingExample +
-  section(`<div class="fit"><div><h2>It’s a good fit if…</h2>${checkList(['You want a budget for the whole month, not just one bill or category.', 'You’d like a spreadsheet to do the math.', 'Your pay or your bills change, and your plan needs to change with them.'])}</div>
-    <div class="fit-other"><h2>Try something else if…</h2><ul><li>You can’t cover this month’s bills. Start with the ${link('free payday planner', funnelPath('next-payday-survival-planner'))}.</li><li>You don’t have Excel. The spreadsheet is an Excel file, so you’d only be able to use the workbook.</li></ul></div></div>`, 'purchase-section') +
-  budgetingSteps +
+  budgetingFunnelHero + (budgetingOfferEnabled ? assurances : '') +
+  section(`<div class="section-head"><h2>Does this sound like your month?</h2></div><div class="home-format-grid">
+    <article>${icon('wallet')}<h3>Payday was last week, and it’s mostly gone</h3><p>You paid the bills and bought groceries. Nothing felt like a big purchase, so you can’t say where the rest went.</p></article>
+    <article>${icon('calendar')}<h3>A bill you knew about still caught you out</h3><p>Car registration, school supplies, and the holidays come every year. They’re hard to cover from one paycheck.</p></article>
+    <article>${icon('clipboard')}<h3>You’ve started a budget before</h3><p>It worked for a week or two. Then something changed, the numbers stopped matching, and you quit opening it.</p></article>
+  </div><p class="sales-turn">A budget that lasts has to handle months like these. This one gives you a plan to start with, a quick way to keep it up to date, and a set time to fix it.</p>`, 'purchase-section') +
+  section(`<div class="section-head"><h2>A routine you can keep up with</h2><p>Your first month takes longer to set up. After that, the workbook breaks it into three short check-ins.</p></div><ol class="routine">
+    <li><p class="routine-time">10 minutes</p><h3>Plan the month</h3><p>Write down your pay, your bills, and their due dates. Use your best guess for anything you don’t know yet.</p></li>
+    <li><p class="routine-time">5 minutes a week</p><h3>Add what you spent</h3><p>Type in your purchases. The spreadsheet adds them up by category and compares them with your plan.</p></li>
+    <li><p class="routine-time">5 minutes at month’s end</p><h3>Choose one change</h3><p>See what went over and why, then adjust next month’s plan so it fits what really happens.</p></li>
+  </ol>`, 'purchase-section purchase-soft') +
+  section(`<div class="section-head"><p class="eyebrow">The spreadsheet</p><h2 id="inside" tabindex="-1">You enter the numbers. It does the math.</h2><p>The six sheets work together, so you only type each purchase once. Here are three of them with sample numbers for a household that takes home $3,400 a month.</p></div>
+  <div class="sheet-features">
+    <article><div><h3>See what went over, by category</h3><p>Your plan and your real spending sit side by side. In this example, groceries ran $35 over and utilities ran $22 over, even though the month as a whole came in under plan.</p></div>${sheetPreview('review', 840, 881, 'Reconciliation sheet with planned amounts, actual amounts, and the difference for each spending category.')}</article>
+    <article class="is-wide"><div><h3>Look at all six months together</h3><p>Income, spending, and savings for each month, with what’s left over. You can see whether a tight month was a one-off or something that keeps happening.</p></div>${sheetPreview('overview', 1249, 320, 'Overview sheet with planned and confirmed income, expenses, and savings for six months.')}</article>
+    <article class="is-wide"><div><h3>Get ready for bills that aren’t monthly</h3><p>Enter the cost, the due date, and what you’ve already saved. The sheet works out how much to set aside each month. A $240 car registration due in six months, with $60 saved, comes to $30 a month.</p></div>${sheetPreview('calendar', 1631, 444, 'Annual Calendar sheet with yearly bills, due dates, months left, and a suggested monthly amount.')}</article>
+  </div>${budgetingButton}`, 'purchase-section') +
+  section(`<div class="section-head"><p class="eyebrow">The workbook</p><h2>It shows you what to do first, and what to do next.</h2><p>Type in the ${workbookPages}-page PDF or print it. Six short lessons take you from your first plan to your month-end check, with an example or a worksheet in each.</p></div>
+  <ul class="page-gallery">
+    ${workbookPreview('plan', 'Build your first plan', 'Start with what you take home and what has to be paid.')}
+    ${workbookPreview('income', 'Plan for uneven pay', 'Find a safe number to plan around when your pay changes.')}
+    ${workbookPreview('month', workbookV3 ? 'Plan each month' : 'Plan your month', workbookV3 ? 'A page for every month, with room for pay, bills, and due dates.' : 'Room for your pay, bills, and due dates.')}
+    ${workbookPreview('review', 'Look back and adjust', 'A checklist and four questions to finish each month.')}
+  </ul>
+  <div class="lesson-list"><h3>What the lessons cover</h3>${checkList(['Building a monthly plan that covers essentials first', 'Choosing categories that fit your life', 'Reviewing bills and everyday costs', 'Budgeting when your income changes', 'Saving for yearly and seasonal bills', 'Comparing your plan with what you spent'])}</div>`, 'purchase-section purchase-soft') +
+  section(`<div class="editorial-split checklist-status">
+    <div><h2>A small miss tells you what to change.</h2><p class="lede">This household planned $2,720 of spending in January and spent $2,699. It looks like a perfect month, but two categories ran over and dining out covered part of the gap.</p><p class="lede example-next">So February’s plan gets more realistic: $375 for groceries and $95 for dining out. The total stays the same, and the plan is easier to follow.</p></div>
+    <div class="lesson-sheet"><p class="eyebrow">Worked example</p><h3>January, planned and spent</h3><table class="example-table"><thead><tr><th scope="col">Category</th><th scope="col">Planned</th><th scope="col">Spent</th><th scope="col">Difference</th></tr></thead><tbody>
+      <tr><th scope="row">Groceries</th><td>$350</td><td>$385</td><td>$35 over</td></tr>
+      <tr><th scope="row">Utilities</th><td>$150</td><td>$172</td><td>$22 over</td></tr>
+      <tr><th scope="row">Dining out</th><td>$120</td><td>$88</td><td>$32 under</td></tr>
+      <tr><th scope="row">Everything else</th><td>$2,100</td><td>$2,054</td><td>$46 under</td></tr></tbody>
+      <tfoot><tr><th scope="row">Total</th><td>$2,720</td><td>$2,699</td><td>$21 under</td></tr></tfoot></table></div>
+  </div>`, 'editorial-lesson purchase-section') +
+  section(`<div class="value-panel"><div><h2>Everything you get</h2><dl>
+      <div><dt>${workbookPages}-page fillable workbook</dt><dd>Six lessons, plus ${workbookV3 ? 'a planning page and a review page for each of the six months' : 'a planning page and six monthly reviews'}.</dd></div>
+      <div><dt>Six-month Excel spreadsheet</dt><dd>Setup steps, monthly plan, spending log, overview, month-end comparison, and a calendar for yearly bills.</dd></div>
+      <div><dt>Built for real numbers</dt><dd>Mark an amount as confirmed, an estimate, or unknown, so a guess never gets mixed up with what you really spent.</dd></div>
+      <div><dt>Private by design</dt><dd>You type in your own numbers and keep the files yourself. There’s no bank login and no app to sign up for.</dd></div>
+    </dl></div>${budgetingOfferEnabled ? `<div class="value-price"><p class="value-amount">${usd(budgetingPrice)}</p><p>One payment for both files.</p>${link('Get both files', '#order', 'button')}<p class="small">You have 14 days to ask for a refund.</p></div>` : ''}</div>`, 'purchase-section') +
+  section(`<div class="fit"><div><h2>It’s a good fit if…</h2>${checkList(['You want a budget for the whole month, not just one bill or category.', 'You’d like a spreadsheet to do the math.', 'Your pay or your bills change, and your plan needs to change with them.', 'You’ve tried budgeting before and want a set time to get back on track.'])}</div>
+    <div class="fit-other"><h2>Try something else if…</h2><ul><li>You can’t cover this month’s bills. Start with the ${link('free payday planner', funnelPath('next-payday-survival-planner'))}.</li><li>You don’t have Excel. The spreadsheet is an Excel file, so you’d only be able to use the workbook.</li><li>You want your bank transactions to load by themselves. You’ll be typing these in.</li></ul></div></div>`, 'purchase-section purchase-soft') +
+  budgetingSteps.replace('purchase-soft', '') + guarantee +
   section(`<div class="editorial-split"><div><h2>Questions before you buy?</h2><p class="lede">Can’t find your answer? ${link('Ask our team', '/support/')}.</p></div>${accordion([
-    ['Do I need to buy anything else first?', 'No. The workbook and spreadsheet are everything you need, and they work on their own.'],
     ['I’ve never made a budget. Can I use this?', 'Yes. The workbook shows you how to set up your first month. Start with the numbers you know, and use your best guess for the rest.'],
+    ['Do I need to be good with Excel?', 'No. The formulas are already there. You type in the tan boxes, and the Start Here sheet explains what goes where.'],
+    ['How much time does it take?', 'Set aside some time to set up your first month. After that, the workbook suggests about 10 minutes to plan, 5 minutes a week to add your spending, and 5 minutes at the end of the month.'],
+    ['What if my income changes every month?', 'There’s a lesson on that. You’ll look at your recent months, choose a careful number to plan around, and decide what to do when more comes in.'],
+    ['What if I start partway through the month?', 'That’s fine. Plan the days you have left, or set it up now and start on the first.'],
+    ['Do I need to buy anything else first?', 'No. The workbook and spreadsheet are everything you need, and they work on their own.'],
     ...budgetingFaqs,
     ['Will I be charged again?', 'No. You pay once, and there’s no subscription.']
-  ])}</div>`, 'purchase-section') + guarantee +
-  (budgetingOfferEnabled ? section(`<div class="band"><div><h2>Ready to plan your next six months?</h2><p>${usd(budgetingPrice)} USD, paid once, with a 14-day money-back guarantee.</p></div>${link('Get the budgeting system', '#order', 'button')}</div>`, 'editorial-values') + buyBar('Budgeting System', usd(budgetingPrice), 'order') : ''),
+  ])}</div>`, 'purchase-section purchase-soft') +
+  (budgetingOfferEnabled ? section(`<div class="band"><div><h2>Give next month a plan before it starts.</h2><p>${usd(budgetingPrice)} USD, paid once, with a 14-day money-back guarantee.</p></div>${link('Get the budgeting system', '#order', 'button')}</div>`, 'editorial-values') + buyBar('Budgeting System', usd(budgetingPrice), 'order') : ''),
   { ...budgetingImage, canonicalPath: '/products/complete-personal-budgeting-system/' })
 
 const fileCard = ({ title, text, href, label, style = '', attributes = '' }) => `<li${attributes}>${icon('download')}<div><h2>${title}</h2><p>${text}</p></div><a class="button ${style}" href="${href}">${label}</a></li>`
