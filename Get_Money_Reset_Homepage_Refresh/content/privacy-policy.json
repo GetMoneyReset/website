@@ -2,7 +2,7 @@
   "preamble": [
     "GET MONEY RESET LLC",
     "COMPREHENSIVE PRIVACY POLICY\nAND PERSONAL INFORMATION NOTICE",
-    "Policy Version: 1.1\nLast Updated: December 31, 2026\nCompany: Get Money Reset LLC\nOperating Brand: Get Money Reset / Money Reset\nWebsite: https://getmoneyreset.com\nPrivacy Contact: operations@getmoneyreset.com\nJurisdiction: United States, including applicable California privacy law"
+    "Policy Version: 1.2\nLast Updated: December 31, 2026\nCompany: Get Money Reset LLC\nOperating Brand: Get Money Reset / Money Reset\nWebsite: https://getmoneyreset.com\nPrivacy Contact: operations@getmoneyreset.com\nJurisdiction: United States, including applicable California privacy law"
   ],
   "sections": [
     {
@@ -318,7 +318,8 @@
         "16.4. Mailchimp receives your email address when you ask for the free checklist or choose to receive our emails at checkout. We also use tags in Mailchimp to record where you signed up from and which products you have bought. If you buy something without choosing to receive marketing emails, we do not add you to the list. If you are already on it, we may update your tags.",
         "16.5. Mailchimp may record whether a marketing email was delivered, opened, or clicked.",
         "16.6. Service providers are not authorized by this Policy to use personal information for any purpose prohibited by their applicable contractual obligations or law.",
-        "16.7. We may replace service providers, subject to applicable notice, security, and privacy obligations. We will update this Section when we do."
+        "16.7. We may replace service providers, subject to applicable notice, security, and privacy obligations. We will update this Section when we do.",
+        "16.8. We also provide email addresses to Meta, which runs Facebook and Instagram, for advertising. Section 47.3 explains how this works and how to ask us to stop."
       ]
     },
     {
@@ -346,7 +347,7 @@
       "title": "18. Advertising and Analytics Providers",
       "blocks": [
         "18.1. We may use advertising and analytics platforms to understand website activity,\nmeasure campaigns, and assess conversion events.",
-        "18.2. We do not currently use advertising pixels or advertising conversion tracking on our website.",
+        "18.2. We do not currently use advertising pixels or advertising conversion tracking on our website. We do upload email addresses to Meta for advertising, as described in Section 47.3.",
         "18.3. If we begin using advertising measurement, events may include page visits, lead submissions, purchase completions, or other interactions.",
         "18.4. These events may involve technical identifiers and information about the relevant\ninteraction.",
         "18.5. Advertising providers may use information under their own applicable terms and\nprivacy policies.",
@@ -397,7 +398,7 @@
       "level": 3,
       "title": "22. Advertising Pixels and Conversion Events",
       "blocks": [
-        "22.1. We do not currently use Meta Pixel, the Pinterest tag, or a similar advertising pixel on our website, and we do not send purchase or signup events to advertising platforms.",
+        "22.1. We do not currently use Meta Pixel, the Pinterest tag, or a similar advertising pixel on our website, and our website does not send purchase or signup events to advertising platforms. Separately, we upload email addresses to Meta, as described in Section 47.3.",
         "22.2. Our website links to our social media pages. If you follow one of those links, that platform's own privacy policy applies.",
         "22.3. Before we begin using an advertising pixel or a server-side conversion tool, we will update this Policy and provide any opt-out choices required by law, including recognizing legally required opt-out preference signals.",
         "22.4. We do not intend to include personal budgeting entries or banking credentials in any advertising event."
@@ -628,7 +629,7 @@
         "38.8. How to Submit an Opt-Out Request",
         "Individuals wishing to exercise an applicable right to opt out of the sale or sharing of their\npersonal information may contact Get Money Reset LLC using the following designated\nprivacy contact method:",
         "Email: operations@getmoneyreset.com",
-        "Subject Line: Privacy Request – Do Not Sell or Share My Personal Information",
+        "Subject Line: Do Not Sell or Share My Personal Information",
         "In the request, individuals should identify the privacy right they wish to exercise and provide\nsufficient information for us to locate the relevant personal information, where necessary.",
         "We will not require more personal information than is reasonably necessary to process the\nrequest.",
         "38.9. Upon receiving an applicable and legally valid opt-out request, we will take the steps\nrequired by applicable law to restrict covered sales or sharing of the individual's personal\ninformation. Requests will be processed within applicable statutory timeframes.",
@@ -756,19 +757,20 @@
         "47.2. Current Sale of Personal Information",
         "We do not currently sell personal information to third parties for monetary or other valuable\nconsideration, as those terms are defined under applicable privacy laws.",
         "47.3. Current Sharing for Cross-Context Behavioral Advertising",
-        "We do not currently share personal information with third parties for cross-context behavioral\nadvertising purposes, as defined under applicable privacy laws.",
+        "We upload email addresses from our customer and email lists to Meta, which runs Facebook and Instagram. We use them to show ads to those people, leave them out of ads, or reach similar people. Under some privacy laws, including California's, this may count as “sharing” personal information for advertising.",
+        "You can ask us to stop at any time. Email operations@getmoneyreset.com with the subject “Do Not Sell or Share My Personal Information.” We will leave your email address out of future uploads and remove it from lists we have already uploaded.",
         "47.4. Reservation of Future Business Practices",
         "We reserve the right to introduce, modify, or expand our use of advertising platforms,\nanalytics providers, marketing technologies, and other third-party services in the future, to\nthe extent permitted by applicable law.",
         "Such activities may involve the collection, processing, disclosure, sale, or sharing of\npersonal information where legally permissible.",
         "47.5. Future Disclosures",
-        "If we introduce practices constituting the sale or sharing of personal information under\napplicable law, we will provide required disclosures, update this Privacy Policy as necessary,\nand implement applicable consumer privacy protections before engaging in those activities.",
+        "If we introduce additional practices constituting the sale or sharing of personal information under applicable law, we will provide required disclosures, update this Privacy Policy as necessary, and implement applicable consumer privacy protections before engaging in those activities.",
         "47.6. Categories of Information Potentially Involved",
         "Future advertising, analytics, and marketing activities may involve categories of information\nsuch as:",
         "●   Internet Protocol (IP) addresses and device identifiers.\n   ●   Cookie identifiers and advertising identifiers.\n   ●   Browser and device information.\n   ●   Website browsing activity and interaction data.\n   ●   Advertising attribution and conversion information.\n   ●   Product engagement and purchase-related events.\n   ●   Other information disclosed in an updated Privacy Policy.",
-        "The inclusion of these categories does not mean that we currently sell or share them for\ncross-context behavioral advertising.",
+        "The inclusion of these categories does not mean that we currently sell or share them for cross-context behavioral advertising. Section 47.3 describes what we currently share.",
         "47.7. Consumer Privacy Rights",
         "Where required by applicable law, individuals will have the right to opt out of qualifying sales\nor sharing of their personal information.",
-        "Before introducing activities that trigger such rights, we will establish the legally required\nmechanisms for exercising them, including recognition of qualifying browser-based opt-out\npreference signals where applicable.",
+        "Before introducing additional activities that trigger such rights, we will establish the legally required mechanisms for exercising them, including recognition of qualifying browser-based opt-out preference signals where applicable.",
         "47.8. Privacy Inquiries",
         "Individuals with questions regarding our information practices or their applicable privacy\nrights may contact:",
         "Company: Get Money Reset LLC",
