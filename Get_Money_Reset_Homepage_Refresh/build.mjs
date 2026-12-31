@@ -678,14 +678,14 @@ add(starterKitPath, 'Frugal Living Starter Kit', 'A 25-page fillable or printabl
     productData: { name: starterKit.name, sku: starterKit.sku, cents: starterKit.cents }
   })
 
-const offerCard = ({ id, item, price, format, includes, skipLabel, skipPath, note, direct = false }) => price ? `<form class="purchase-panel kit-checkout order-card" id="order" tabindex="-1" action="/api/starter-kit-checkout" method="post">
-    <input type="hidden" name="offer" value="${item.sku}">${direct ? '\n    <input type="hidden" name="offer_source" value="direct">' : ''}
-    <h2>${direct ? 'Your order' : 'Add it to what you have'}</h2>
+const offerCard = ({ id, item, price, format, includes, skipLabel, skipPath, note, source = '' }) => price ? `<form class="purchase-panel kit-checkout order-card" id="order" tabindex="-1" action="/api/starter-kit-checkout" method="post">
+    <input type="hidden" name="offer" value="${item.sku}">${source ? `\n    <input type="hidden" name="offer_source" value="${source}">` : ''}
+    <h2>${source ? 'Your order' : 'Add it to what you have'}</h2>
     ${orderItem(id, format, usd(price))}
     ${checkList(includes)}
     <div class="kit-price-row kit-total"><span>Total, paid once</span><span class="kit-amount">${usd(price)} USD</span></div>
     <button class="button" type="submit">Go to secure checkout</button>
-    ${direct ? '' : link(skipLabel, skipPath, 'skip-offer')}
+    ${source ? '' : link(skipLabel, skipPath, 'skip-offer')}
     <p class="kit-delivery">${note}${emailedToo}</p>
     ${optIn}
     ${orderPromise}
@@ -717,19 +717,23 @@ const budgetingFaqs = [
 ]
 const budgetingImage = { socialImage: '/assets/covers/complete-personal-budgeting-system.png', socialImageAlt: 'Complete Personal Budgeting System cover', socialImageSize: [960, 1200] }
 
-add('/products/complete-personal-budgeting-system/', budgetingSystem.name, budgetingDescription,
-  'Sell the six-month budgeting workbook and Excel spreadsheet.', 'Complete Stripe Checkout.',
-  (budgetingOfferEnabled ? section(`<div class="order-hero">
+// The product page and the /go/ campaign page share this order form. The source is recorded on the order.
+const budgetingHero = source => (budgetingOfferEnabled ? section(`<div class="order-hero">
     <div class="order-copy"><p class="sales-name"><span>Complete Personal Budgeting System</span>${statusPill(8)}</p><h1>Make a monthly budget you can stick to.</h1>
     <p class="lede">Six months of budgeting in one place, with a workbook that shows you how and a spreadsheet that does the math.</p>
     ${checkList(['Plan what’s coming in and what’s going out', 'Compare your plan with what you really spent', 'See what to change before next month'])}
     <p class="purchase-preview-link">${link('See what’s included', '#what-you-get', 'text-link')}</p></div>
     <div class="order-cover">${productCover(8, { alt: 'Complete Personal Budgeting System cover', sizes: '250px', attributes: 'fetchpriority="high"' })}</div>
-    <div class="order-side">${offerCard({ id: 8, item: budgetingSystem, price: budgetingPrice, format: 'PDF workbook and Excel spreadsheet', includes: budgetingIncludes, note: 'Your files open in this browser as soon as your payment goes through.', direct: true })}</div>
+    <div class="order-side">${offerCard({ id: 8, item: budgetingSystem, price: budgetingPrice, format: 'PDF workbook and Excel spreadsheet', includes: budgetingIncludes, note: 'Your files open in this browser as soon as your payment goes through.', source })}</div>
   </div>`, 'purchase-section purchase-intro sales-intro') + assurances
-  : salesHero(productById(8), { headline: 'Make a monthly budget you can stick to.', lede: 'Six months of budgeting in one place, with a workbook that shows you how and a spreadsheet that does the math.', format: 'PDF workbook and Excel spreadsheet', actions: `<div class="hero-actions">${link('See what’s included', '#what-you-get', 'button')}</div>` })) +
+  : salesHero(productById(8), { headline: 'Make a monthly budget you can stick to.', lede: 'Six months of budgeting in one place, with a workbook that shows you how and a spreadsheet that does the math.', format: 'PDF workbook and Excel spreadsheet', actions: `<div class="hero-actions">${link('See what’s included', '#what-you-get', 'button')}</div>` }))
+const budgetingSteps = (budgetingOfferEnabled ? howBuyingWorks([['Pay securely on Stripe', `It’s ${usd(budgetingPrice)}, and you only pay once.`], ['Download both files', 'Save the workbook and spreadsheet to your device. You can download them again in the same browser for 7 days.'], ['Set up your first month', 'Start with the workbook, then add your numbers to the spreadsheet.']]) : '')
+
+add('/products/complete-personal-budgeting-system/', budgetingSystem.name, budgetingDescription,
+  'Sell the six-month budgeting workbook and Excel spreadsheet.', 'Complete Stripe Checkout.',
+  budgetingHero('direct') +
   budgetingContents + budgetingExample +
-  (budgetingOfferEnabled ? howBuyingWorks([['Pay securely on Stripe', `It’s ${usd(budgetingPrice)}, and you only pay once.`], ['Download both files', 'Save the workbook and spreadsheet to your device. You can download them again in the same browser for 7 days.'], ['Set up your first month', 'Start with the workbook, then add your numbers to the spreadsheet.']]) : '') +
+  budgetingSteps +
   detailSection(productById(8)) +
   (budgetingOfferEnabled ? section(`<div class="editorial-split"><div><h2>Before you buy</h2><p class="lede">Can’t find your answer? ${link('Ask our team', '/support/')}.</p></div>${accordion([
     ['Do I need the Starter Kit first?', `No. The budgeting system works on its own. The ${link('Starter Kit', starterKitPath)} is for finding spending you can cut.`],
@@ -738,23 +742,20 @@ add('/products/complete-personal-budgeting-system/', budgetingSystem.name, budge
   (budgetingOfferEnabled ? buyBar('Budgeting System', usd(budgetingPrice), 'order') : ''), { ...budgetingImage, crumbs: [['Products', productsPath]],
     ...(budgetingOfferEnabled ? { productData: { name: budgetingSystem.name, sku: budgetingSystem.sku, cents: budgetingPrice } } : {}) })
 
-add(budgetingSystemPath, budgetingSystem.name, budgetingDescription, 'Offer the six-month budgeting system after a Starter Kit purchase.', 'Buy the optional budgeting system.',
-  section(`<p class="offer-note">${icon('check-circle')}<span>Your Starter Kit is ready to download whenever you want it. This offer is optional. ${link('Go to my download', starterKitDownloadPath)}</span></p>
-  <div class="order-hero">
-    <div class="order-copy"><p class="eyebrow">Optional extra for Starter Kit customers</p><h1>Make a monthly budget you can stick to.</h1>
-    <p class="lede">You’ve got the workbook for cutting your spending. This one helps you plan the whole month, and the next five after that.</p>
-    ${checkList(['Plan what’s coming in and what’s going out', 'Compare your plan with what you really spent', 'See what to change before next month'])}
-    <p class="purchase-preview-link">${link('See what’s included', '#what-you-get', 'text-link')}</p></div>
-    <div class="order-cover">${productCover(8, { alt: 'Complete Personal Budgeting System cover', sizes: '250px', attributes: 'fetchpriority="high"' })}</div>
-    <div class="order-side">${offerCard({ id: 8, item: budgetingSystem, price: budgetingOfferEnabled && budgetingPrice, format: 'PDF workbook and Excel spreadsheet', includes: budgetingIncludes, skipLabel: 'No thanks, go to my Starter Kit', skipPath: starterKitDownloadPath, note: 'This is a separate payment. Your files open in this browser once you’ve paid.' })}</div>
-  </div>`, 'purchase-section purchase-intro sales-intro') +
-  (budgetingOfferEnabled ? assurances : '') + budgetingContents + budgetingExample +
-  section(`<div class="editorial-split"><div><h2>Before you buy</h2></div>${accordion([
-    ['Do I need the optional Starter Kit spreadsheet?', 'No. This comes with its own Excel spreadsheet.'],
-    ['Can I skip this offer?', 'Yes. You can go back to your Starter Kit download while your order access is still active.'],
-    ...budgetingFaqs
+// A complete sales page for ads, emails, and links. It also works as the next offer after a Starter Kit order, so it can't assume either.
+add(budgetingSystemPath, budgetingSystem.name, budgetingDescription, 'Sell the budgeting system to visitors from ads, emails, and links.', 'Complete Stripe Checkout.',
+  budgetingHero('funnel') + budgetingContents + budgetingExample +
+  section(`<div class="fit"><div><h2>It’s a good fit if…</h2>${checkList(['You want a budget for the whole month, not just one bill or category.', 'You’d like a spreadsheet to do the math.', 'Your pay or your bills change, and your plan needs to change with them.'])}</div>
+    <div class="fit-other"><h2>Try something else if…</h2><ul><li>You can’t cover this month’s bills. Start with the ${link('free payday planner', funnelPath('next-payday-survival-planner'))}.</li><li>You don’t have Excel. The spreadsheet is an Excel file, so you’d only be able to use the workbook.</li></ul></div></div>`, 'purchase-section') +
+  budgetingSteps +
+  section(`<div class="editorial-split"><div><h2>Questions before you buy?</h2><p class="lede">Can’t find your answer? ${link('Ask our team', '/support/')}.</p></div>${accordion([
+    ['Do I need to buy anything else first?', 'No. The workbook and spreadsheet are everything you need, and they work on their own.'],
+    ['I’ve never made a budget. Can I use this?', 'Yes. The workbook shows you how to set up your first month. Start with the numbers you know, and use your best guess for the rest.'],
+    ...budgetingFaqs,
+    ['Will I be charged again?', 'No. You pay once, and there’s no subscription.']
   ])}</div>`, 'purchase-section') + guarantee +
-  (budgetingOfferEnabled ? buyBar('Budgeting System', usd(budgetingPrice), 'order') : ''), {noindex:true})
+  (budgetingOfferEnabled ? section(`<div class="band"><div><h2>Ready to plan your next six months?</h2><p>${usd(budgetingPrice)} USD, paid once, with a 14-day money-back guarantee.</p></div>${link('Get the budgeting system', '#order', 'button')}</div>`, 'editorial-values') + buyBar('Budgeting System', usd(budgetingPrice), 'order') : ''),
+  { ...budgetingImage, canonicalPath: '/products/complete-personal-budgeting-system/' })
 
 const fileCard = ({ title, text, href, label, style = '', attributes = '' }) => `<li${attributes}>${icon('download')}<div><h2>${title}</h2><p>${text}</p></div><a class="button ${style}" href="${href}">${label}</a></li>`
 const downloadHero = (title, lede, files, links) => section(`<div class="purchase-heading"><p class="sales-name"><span class="status-pill is-live">Your order</span></p><h1>${title}</h1><p class="lede">${lede}</p></div>

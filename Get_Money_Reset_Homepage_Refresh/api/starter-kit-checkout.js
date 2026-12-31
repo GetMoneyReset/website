@@ -3,7 +3,7 @@ import { catalogOnSale } from '../server/catalog-checkout.mjs'
 import { createHash } from 'node:crypto'
 import { campaignParams, checklistFunnel, starterKitFunnel, offerPlacements } from '../assets/funnel-tracking.js'
 import { orderStatusPath, budgetingSystemPath, roommateToolkitPath, starterKitPath, starterKitRetryPath } from '../content/funnel-routes.mjs'
-import { budgetingSystem, budgetingSystemPrice, postSaleOffer, product, protectResponse, readOrderCookie, roommateToolkit, roommateToolkitPrice, spreadsheet, stripe, verifyPurchase } from '../server/starter-kit.mjs'
+import { budgetingSystem, budgetingSystemPrice, cookieName, postSaleOffer, product, protectResponse, readOrderCookie, roommateToolkit, roommateToolkitPrice, spreadsheet, stripe, verifyPurchase } from '../server/starter-kit.mjs'
 
 export default async function checkout(req, res) {
   protectResponse(res)
@@ -27,11 +27,11 @@ export default async function checkout(req, res) {
   const item = selectedOffer ?? product
   const isPostSale = Boolean(selectedOffer)
   const isRoommate = item === roommateToolkit
-  // The Budgeting System is sold on its own product page as well as after a Starter Kit order.
-  const isDirect = item === budgetingSystem && get('offer_source') === 'direct'
+  // The Budgeting System is sold on its product page ("direct") and on its own campaign page ("funnel").
+  const source = item === budgetingSystem && ['direct', 'funnel'].includes(get('offer_source')) ? get('offer_source') : ''
   const cents = catalogItem ? catalogItem.cents : isRoommate ? roommateToolkitPrice() : isPostSale ? budgetingSystemPrice() : product.cents
   const offerPath = catalogItem ? `/products/${catalogItem.slug}/` : isRoommate ? roommateToolkitPath :
-    isDirect ? '/products/complete-personal-budgeting-system/' : budgetingSystemPath
+    source === 'direct' ? '/products/complete-personal-budgeting-system/' : budgetingSystemPath
   const addSpreadsheet = !isPostSale && get('order_bump') === spreadsheet.sku
   if (addSpreadsheet && !process.env.STARTER_KIT_SPREADSHEET_BLOB_PATH) {
     return res.redirect(303, starterKitRetryPath)
@@ -40,7 +40,7 @@ export default async function checkout(req, res) {
   const fromChecklist = get('funnel_id') === checklistFunnel && offerPlacements.includes(placement)
   const campaign = campaignParams(body)
   const attribution = new URLSearchParams(campaign)
-  attribution.set('funnel_id', catalogItem?.slug ?? (isDirect ? 'complete-personal-budgeting-system' : fromChecklist ? checklistFunnel : starterKitFunnel))
+  attribution.set('funnel_id', catalogItem?.slug ?? (source ? 'complete-personal-budgeting-system' : fromChecklist ? checklistFunnel : starterKitFunnel))
   if (fromChecklist) attribution.set('offer_placement', placement)
 
   const form = new URLSearchParams({
@@ -54,7 +54,7 @@ export default async function checkout(req, res) {
     'payment_intent_data[metadata][product]': item.sku,
     success_url: origin + '/api/starter-kit-access?session_id={CHECKOUT_SESSION_ID}' +
       (isPostSale ? '&offer=' + item.sku : ''),
-    cancel_url: origin + (isPostSale ? offerPath : starterKitPath + '?' + attribution)
+    cancel_url: origin + (isPostSale ? offerPath + (source === 'funnel' && campaign.size ? '?' + campaign : '') : starterKitPath + '?' + attribution)
   })
   // Shown on the Stripe page, so buyers can see what they're paying for.
   const describe = (index, entry) => {
@@ -93,7 +93,9 @@ export default async function checkout(req, res) {
       if (isRoommate && !await verifyPurchase(readOrderCookie(req, budgetingSystem.cookie), budgetingSystem)) {
         return res.redirect(303, orderStatusPath)
       }
-      const offerPlacement = isRoommate ? 'budgeting_system_post_purchase' : isDirect ? 'direct' : 'starter_kit_post_purchase'
+      // Starter Kit buyers are sent to the same campaign page, so check for their order to tell the two apart.
+      const afterStarterKit = source === 'funnel' && await verifyPurchase(readOrderCookie(req, cookieName), product).catch(() => null)
+      const offerPlacement = isRoommate ? 'budgeting_system_post_purchase' : source && !afterStarterKit ? source : 'starter_kit_post_purchase'
       form.set('metadata[offer_price_cents]', String(cents))
       form.set('metadata[offer_placement]', offerPlacement)
       form.set('payment_intent_data[metadata][offer_placement]', offerPlacement)
