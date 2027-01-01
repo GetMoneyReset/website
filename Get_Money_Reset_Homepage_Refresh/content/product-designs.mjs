@@ -5,14 +5,14 @@ import { salesPages } from './sales-pages.mjs'
 
 const money = amount => '$' + amount.toLocaleString('en-US')
 
-// On the pages our ads link to, people see the workbook before the price.
+// People see the workbook before the price.
 const peek = (ui, id) => `<div class="pp-peek"><img src="/assets/covers/${salesPages[id].pages[0][0]}.webp" width="760" height="${ui.pageHeight(salesPages[id].pages[0][0])}" alt="Workbook page: ${ui.e(salesPages[id].pages[0][1])}, filled in with sample details." fetchpriority="high">${ui.productCover(id, { alt: '', sizes: '130px' })}<img src="/assets/covers/${salesPages[id].pages[1][0]}.webp" width="760" height="${ui.pageHeight(salesPages[id].pages[1][0])}" alt=""></div>`
 const hero = (ui, product, { tone, headline, lede, actions, scene, beside = false }) => `<section class="section pp-hero pp-${tone}${beside ? ' pp-beside' : ''}"><div class="wrap">
   <div class="pp-top"><div class="pp-copy">
-    <p class="sales-name"><span>${ui.e(product.title)}</span>${ui.price(product.id) && [11, 13].includes(product.id) ? '' : ui.statusPill(product.id)}</p>
+    <p class="sales-name"><span>${ui.e(product.title)}</span>${ui.price(product.id) ? '' : ui.statusPill(product.id)}</p>
     <h1>${ui.e(headline)}</h1><p class="lede">${ui.e(lede)}</p>
     <p class="offer-format">${ui.e(product.format)}</p>${beside ? (ui.price(product.id) ? peek(ui, product.id) : '') + actions : ''}</div>
-    ${beside ? scene : `<div class="pp-order">${actions}</div>`}</div>
+    ${beside ? scene : `<div class="pp-order">${ui.price(product.id) ? peek(ui, product.id) : ''}${actions}</div>`}</div>
   ${beside ? '' : scene}</div></section>`
 
 const head = (title, text = '', id = '') => `<div class="section-head"><h2${id ? ` id="${id}" tabindex="-1"` : ''}>${title}</h2>${text ? `<p>${text}</p>` : ''}</div>`
@@ -36,6 +36,7 @@ const billCalendar = (ui, product, copy) => hero(ui, product, { ...copy, tone: '
     <figcaption>Sample bills, set out by date. In the workbook you fill them in as a list, and the spreadsheet covers 12 months.</figcaption></figure>` }) +
   ui.section(troubles(ui, 9, 'Three ways a bill gets past you', 'is-columns'), 'purchase-section') +
   ui.section(`${inside}${pageGrid(ui, 9, 'is-zigzag', 'is-crop')}`, 'purchase-section pp-white') +
+  ui.freeOffer(9) +
   ui.section(`<div class="pp-states">${head('Every bill has a status', 'You can tell at a glance what still needs you.')}<dl>
     <div class="is-unpaid"><dt>Unpaid</dt><dd>You still have to pay it.</dd></div><div class="is-scheduled"><dt>Scheduled</dt><dd>It’s set to go out. Check that it did.</dd></div>
     <div class="is-paid"><dt>Paid</dt><dd>Done, with the date you paid it.</dd></div></dl></div>`, 'purchase-section purchase-soft')
@@ -53,6 +54,7 @@ const irregularIncome = (ui, product, copy) => {
     <figcaption>A sample year. ${['No', 'One', 'Two', 'Three', 'Four'][short.length]} months fall short, by ${money(gap)} in total. The better months can cover that if some of the extra is set aside.</figcaption></figure>` }) +
   ui.section(`<div class="pp-sum">${head('Only count money that’s arrived', 'Today’s $420 covers the $350 due on Friday and leaves $70. The invoice doesn’t count until it’s paid.')}
     <dl><div><dt>In your account</dt><dd>$420</dd></div><div><dt>Rent, due Friday</dt><dd>− $350</dd></div><div class="is-total"><dt>Safe to plan with</dt><dd>$70</dd></div><div class="is-maybe"><dt>Invoice, not paid yet</dt><dd>$280</dd></div></dl></div>`, 'purchase-section') +
+  ui.freeOffer(10) +
   ui.section(troubles(ui, 10, 'Why uneven pay is hard to budget', 'is-rows'), 'purchase-section pp-white') +
   ui.section(`${inside}${pageGrid(ui, 10, 'is-mosaic', '')}`, 'purchase-section purchase-soft')
 }
@@ -86,6 +88,7 @@ const mealSystem = (ui, product, copy) => hero(ui, product, { ...copy, tone: 'ta
     <p>In this example there are already oats in the cupboard, so they don’t go on the list.</p></div>
     <table><caption class="pp-hidden">Sample shopping list</caption><thead><tr><th scope="col">Item</th><th scope="col">Need</th><th scope="col">Have</th><th scope="col">Buy</th></tr></thead><tbody>${list.map(([item, needed, have]) => `<tr><th scope="row">${item}</th><td>${needed}</td><td>${have}</td><td>${needed - have}</td></tr>`).join('')}</tbody></table></div>`, 'purchase-section') +
   ui.section(`${inside}${pageGrid(ui, 12, 'is-quad', 'is-crop')}`, 'purchase-section pp-white') +
+  ui.freeOffer(12) +
   ui.section(troubles(ui, 12, 'What happens when there’s no plan', 'is-columns'), 'purchase-section pp-warm')
 
 // 30-Day Challenge: the board, then every activity as it's named in the workbook.

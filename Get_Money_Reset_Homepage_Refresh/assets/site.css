@@ -1349,7 +1349,7 @@ p { margin: 0 0 16px }
   .pp-plan ol { columns: 2; column-gap: clamp(24px, 4vw, 56px); }
 }
 
-/* Pages our ads link to */
+/* Workbook pages and the free checklist form */
 .pp-peek { display: flex; align-items: flex-start; max-width: 28rem; height: clamp(132px, 15vw, 190px); margin-top: 20px; overflow: hidden; }
 .pp-peek img { flex: 1 1 0; width: 0; min-width: 0; height: auto; border-radius: 8px; box-shadow: 0 8px 22px rgb(0 0 0 / 28%); }
 .pp-peek img:nth-child(2) { z-index: 1; margin-inline: -14px; }
@@ -1359,3 +1359,9 @@ p { margin: 0 0 16px }
 .pp-free .cl-signup { width: 100%; margin-top: 0; }
 .pp-more summary { display: flex; align-items: center; width: fit-content; min-height: 46px; color: var(--gmr-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media (min-width: 800px) { .pp-free { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pp-order .pp-peek { margin-top: 0; max-width: none; }
+.editorial-hero .cl-signup { margin-top: 20px; }
+.guide-layout .purchase-aside .signup { margin-top: 12px; max-width: none; }
+.guide-layout .purchase-aside .signup-row { grid-template-columns: minmax(0, 1fr); }
+.checklist-delivery .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 20px; }
+@media (max-width: 480px) { .checklist-delivery .hero-actions { display: grid; } }

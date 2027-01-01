@@ -72,6 +72,8 @@ const homeQuestions = [
   ['Do I have to do the checklist in 25 days?', 'You can work through the tasks at your own pace and pick up where you left off.'],
   ['What else will I get by email?', 'We’ll send you practical money tips and occasional updates. You can unsubscribe at any time.']
 ]
+// Visitors can sign up where they are instead of opening the checklist page first. Use it once per page.
+const freeChecklist = (heading, text, style = 'purchase-section') => section(`<div class="pp-free"><div><h2>${heading}</h2><p>${text}</p></div>${signupEnabled ? `<div class="cl-signup">${signup()}</div>` : `<div>${link('Get the free checklist', leadPath, 'button')}</div>`}</div>`, style)
 const accordion = questions => `<div class="faq">${questions.map(([question, answer, action = '']) => `<details><summary>${e(question)}${icon('chevron-down')}</summary><p>${answer}</p>${action}</details>`).join('')}</div>`
 const homeHero = section(`<div class="editorial-hero">
   <div class="editorial-hero-copy">
@@ -79,13 +81,13 @@ const homeHero = section(`<div class="editorial-hero">
   <h1>Make your money last until payday.</h1>
   <p class="lede">Free budgeting tools and simple money guides for when payday is still days away.</p>
   <p class="home-hero-purpose">See which bills are due, where your money went, and what you can change this week.</p>
-  <div class="hero-actions">${link('Get the free 25-Day Checklist', leadPath, 'button')}${link('Try a free tool', '#free-tools', 'text-link')}</div>
-  <p class="hero-offer">It’s a free PDF. Sign up and we’ll email it to you.</p></div>
+  ${signupEnabled ? `<div class="cl-signup"><h2>Get the free 25-Day Checklist</h2><p>One small money task a day, in a PDF we email you.</p>${signup()}</div>
+  <p class="hero-offer">Don’t want to sign up? ${link('Try a free tool', '#free-tools')}.</p>` : `<div class="hero-actions">${link('Get the free 25-Day Checklist', leadPath, 'button')}${link('Try a free tool', '#free-tools', 'text-link')}</div>`}</div>
   <figure class="product-spread" aria-label="Get Money Reset digital products and sample spreadsheet views">
     <img class="spread-checklist" src="/assets/covers/25-day-checklist.webp" width="480" height="600" alt="25-Day Checklist cover">
-    ${coverImage('04-30-day-money-reset', { alt: '30-Day Money Reset cover', style: 'spread-course', sizes: '(max-width: 900px) 23vw, 165px' })}
+    ${coverImage('30-day-spending-reduction-challenge', { alt: '30-Day Spending Reduction Challenge cover', style: 'spread-course', sizes: '(max-width: 900px) 23vw, 165px' })}
     ${coverImage('03-meal-system', { alt: 'Meal System cover', style: 'spread-meal', sizes: '(max-width: 900px) 23vw, 165px' })}
-    ${coverImage('02-roommate-toolkit', { alt: 'Roommate Toolkit cover', style: 'spread-roommate', sizes: '(max-width: 900px) 23vw, 165px' })}
+    ${coverImage('bill-calendar-and-payment-organizer', { alt: 'Bill Calendar & Payment Organizer cover', style: 'spread-roommate', sizes: '(max-width: 900px) 23vw, 165px' })}
     <img class="spread-expense" src="/assets/covers/expense-tracker-preview.webp" width="600" height="340" alt="Sample Expense Tracker sheet with dates, spending categories, and amounts.">
     <img class="spread-savings" src="/assets/covers/savings-goals-preview.webp" width="600" height="340" alt="Sample Savings Goals sheet showing target amounts and amounts saved.">
     ${coverImage(covers[6], { alt: 'Frugal Living Starter Kit cover', style: 'spread-starter', sizes: '(max-width: 900px) 29vw, 200px', attributes: 'fetchpriority="high"' })}
@@ -308,7 +310,7 @@ const fitSection = (id, style = '') => section(`<div class="section-head"><h2>Wh
 const orderBand = id => prices[id] && id !== 7 && id !== 24 ? (isCourse(productById(id)) ? '' : guarantee) + section(`<div class="band"><div><h2>Ready to get started?</h2><p>${usd(prices[id])} USD, paid once.</p></div>${link('Go to the order form', '#order', 'button')}</div>`, 'editorial-values') : ''
 const salesHero = (product, { headline, lede, actions, format = product.format }) => section(`<div class="sales-hero">
     <div class="sales-copy">
-      <p class="sales-name">${headline === product.title ? '' : `<span>${e(product.title)}</span>`}${statusPill(product.id)}</p>
+      <p class="sales-name">${headline === product.title ? '' : `<span>${e(product.title)}</span>`}${prices[product.id] ? '' : statusPill(product.id)}</p>
       <h1>${e(headline)}</h1>
       <p class="lede">${e(lede)}</p>
       <p class="offer-format">${e(format)}</p>
@@ -318,16 +320,19 @@ const salesHero = (product, { headline, lede, actions, format = product.format }
   </div>`, 'purchase-section purchase-intro sales-intro')
 const exampleActions = (tool, target = '#product-example', label = 'See how it works') => `<div class="hero-actions">${link(label, target, 'button')}${link(tool.toolLabel, funnelPath(tool.toolSlug), 'button secondary')}</div>`
 // The five workbook pages have their own designs. They end with the same fit advice, questions, guarantee, and suggestions as other sales pages.
-// Most people who come from an ad aren't ready to buy, so those pages also offer the free checklist by email.
-const freeOffer = id => prices[id] && signupEnabled ? section(`<div class="pp-free"><div><h2>Not ready to buy?</h2><p>Start with our free 25-Day Checklist. It gives you one small money task a day, and the PDF comes by email.</p></div><div class="cl-signup">${signup()}</div></div>`, 'purchase-section') : ''
+// Most people aren't ready to buy on their first visit, so the workbook pages also offer the free checklist by email.
+const freeOffer = id => prices[id] ? freeChecklist('Not ready to buy?', 'Start with our free 25-Day Checklist. It gives you one small money task a day, and the PDF comes by email.') : ''
 const designUi = { freeOffer, e, link, section, statusPill, productCover, checkList, pageHeight, price: id => prices[id] ? usd(prices[id]) : '' }
-// The pages our ads link to keep the price in view on phones, and mention the guarantee in the closing band instead of in a section of its own.
-const adPages = {
+// The workbook pages keep the price in view on phones, and mention the guarantee in the closing band instead of in a section of its own.
+const workbookOffers = {
+  9: { name: 'Bill Calendar', button: 'Get the bill calendar', lede: 'Put every due date, amount, and payment on one list, so you can see what’s paid and what’s next.' },
+  10: { name: 'Irregular Income Toolkit', button: 'Get the income toolkit', lede: 'For freelance, gig, tip, and hourly pay. Cover your bills first, and plan for the months when less comes in.' },
   11: { name: 'Subscription Audit Kit', button: 'Get the audit kit', lede: 'List every charge in one place, see what each one costs a year, and check renewal dates before you pay again.' },
-  13: { name: '30-Day Challenge', button: 'Get the challenge', lede: 'You get one short activity a day. Most take 5 to 10 minutes, and you can skip any that don’t fit.' }
+  13: { name: '30-Day Challenge', button: 'Get the challenge', lede: 'You get one short activity a day. Most take 5 to 10 minutes, and you can skip any that don’t fit.' },
+  12: { name: 'Meal System', button: 'Get the meal system', lede: 'Start with the food you already have, plan meals that share ingredients, and buy only what’s missing.' }
 }
-const designedPage = (id, copy, tool) => productDesign(designUi, productById(id), copy) + fitSection(id, 'purchase-soft') + detailSection(productById(id)) + (prices[id] && !adPages[id] ? guarantee : '') + productClosing(designUi, id, Boolean(adPages[id])) + suggestions(id) + freeStart(productById(id), tool) +
-  (prices[id] && adPages[id] ? buyBar(adPages[id].name, `${usd(prices[id])}, paid once`, 'order', 'Check out', true) : '')
+const designedPage = (id, copy, tool) => productDesign(designUi, productById(id), { ...copy, lede: (prices[id] && workbookOffers[id]?.lede) || copy.lede }) + fitSection(id, 'purchase-soft') + detailSection(productById(id)) + (prices[id] && !workbookOffers[id] ? guarantee : '') + productClosing(designUi, id, Boolean(workbookOffers[id])) + suggestions(id) + freeStart(productById(id), tool) +
+  (prices[id] && workbookOffers[id] ? buyBar(workbookOffers[id].name, `${usd(prices[id])}, paid once`, 'order', 'Check out', true) : '')
 for (const product of catalog.filter(product => product.id > 5)) {
   const {id, title, format, summary, family} = product
   if (funnelPath(product.slug) === budgetingSystemPath) continue
@@ -379,7 +384,7 @@ function addTool({ key, tool, hint, fields, headline, description, prompt, examp
       <div><h2>Common questions</h2>${accordion(guide.faqs)}<p class="tool-guide-link">Read more: ${link(article.title, guidePath(article.slug))}</p></div></div>`, 'purchase-section') +
     toolOffer(key) +
     section(`<h2>Try another free tool</h2>${toolCards(guide.related)}`, 'purchase-section purchase-soft tool-related') +
-    section(`<div class="band"><div><h2>Keep going with the free checklist</h2><p>Get 25 small spending tasks, one for each day, sent to your email.</p></div>${link('Get the free checklist', leadPath, 'button secondary')}</div>`, 'editorial-values') +
+    freeChecklist('Keep going with the free checklist', 'Get 25 small spending tasks, one for each day, in a PDF we email you. We don’t send the numbers you typed above.', 'editorial-values') +
     '<script src="/assets/resource-tools.js" defer></script>', {crumbs: [['Free tools', toolsPath]], freeTool: title})
   freeResourcePaths.add(toolPath(key))
 }
@@ -426,7 +431,7 @@ for (const guide of guides) {
       `<h2 id="${guideId(title)}">${e(title)}</h2>${paragraphs(p)}${list('ul', ul)}${list('ol', ol)}${guideTable(table)}${paragraphs(after)}`).join('')}
       <p class="article-foot">This guide is general financial education. ${link('Read our educational disclaimer', '/legal/educational-disclaimer/')}.</p></article>
       <aside class="guide-aside"><nav class="privacy-contents" aria-label="Guide contents"><h2>In this guide</h2><ul>${guide.sections.map(({ title }) => `<li>${link(title, `#${guideId(title)}`)}</li>`).join('')}</ul></nav>
-      <div class="purchase-aside"><h2>Free 25-Day Checklist</h2><p>One small spending task a day, in a PDF sent by email.</p>${link('Get the checklist', leadPath, 'button')}</div></aside></div>`, 'plain') +
+      <div class="purchase-aside"><h2>Free 25-Day Checklist</h2><p>One small spending task a day, in a PDF sent by email.</p>${signupEnabled ? signup() : link('Get the checklist', leadPath, 'button')}</div></aside></div>`, 'plain') +
     section(`<h2>Free tools for this</h2>${toolCards(guide.tools)}`, 'purchase-section purchase-soft tool-related') +
     section(`<h2>Keep reading</h2>${guideCards([1, 2, 3].map(step => guides[(guides.indexOf(guide) + step) % guides.length]))}`, 'plain'),
     { crumbs: [['Guides', guidesPath]], article: guide, listing: { title: guide.searchTitle } })
@@ -443,11 +448,11 @@ const catalogPurchase = id => {
   return `<form class="purchase-panel kit-checkout" id="order" tabindex="-1" action="/api/starter-kit-checkout" method="post" data-product="${e(item.name)}">
     <input type="hidden" name="offer" value="${e(item.sku)}">
     <div class="kit-price-row"><strong>One-time price</strong><span class="kit-amount">${e(price)} USD</span></div>
-    <button type="submit" class="button">${adPages[id]?.button ?? 'Go to secure checkout'} · ${e(price)}</button>
-    ${adPages[id] ? orderPromise : ''}
+    <button type="submit" class="button">${workbookOffers[id]?.button ?? 'Go to secure checkout'} · ${e(price)}</button>
+    ${workbookOffers[id] ? orderPromise : ''}
     <p class="kit-delivery">After you pay, your files open on your order page in this browser.${emailedToo}</p>
     ${optIn}
-    ${isCourse(item) || adPages[id] ? '' : orderPromise}
+    ${isCourse(item) || workbookOffers[id] ? '' : orderPromise}
     <div class="purchase-links">${link('Refund policy', refundPath)}${link('Digital delivery', '/legal/digital-delivery/')}${link('Get order help', orderStatusPath)}</div>
   </form>`
 }
@@ -478,7 +483,7 @@ for (const offer of productOffers) {
     </div>`, 'purchase-section purchase-intro') +
     section(`<div class="section-head"><h2>Three steps for the call</h2><p>Have your statement and something to write with nearby.</p></div>${stepCards(offer.activities.map(activity => [e(activity)]))}`, 'purchase-section') +
     section(`<div class="band"><div><h2>Start with a free tool</h2><p>See what you have left for bills and essentials before payday.</p></div>${link(offer.toolLabel, funnelPath(offer.toolSlug), 'button secondary')}</div>`, 'editorial-values')
-    : [10, 11, 13].includes(product.id) ? designedPage(product.id, { headline: offer.headline, lede: (purchase && adPages[product.id]?.lede) || offer.description, actions: purchase || exampleActions(offer) }, offer)
+    : [10, 11, 13].includes(product.id) ? designedPage(product.id, { headline: offer.headline, lede: offer.description, actions: purchase || exampleActions(offer) }, offer)
     : salesHero(product, { headline: offer.headline, lede: offer.description, actions: purchase || exampleActions(offer) }) + problemSection(product.id) +
     section(`<div class="purchase-preview"><div><p class="eyebrow">Example</p><h2 id="product-example" tabindex="-1">See how it works</h2><p class="lede">${e(offer.takeaway)}</p></div>${example}</div>`, 'purchase-section') +
     section(`<div class="section-head"><h2>What it helps you do</h2></div>${stepCards(offer.activities.map(activity => [e(activity)]))}`, 'purchase-section purchase-soft') +
@@ -667,7 +672,7 @@ add(starterKitPath, 'Frugal Living Starter Kit', 'A 25-page fillable or printabl
     ['Can I get a refund?', `Yes. Email us within 14 days of buying it, even if you’ve already downloaded it. ${link('Read the refund policy', refundPath)}.`]
   ])}</div>`, 'purchase-section') +
   section(`<div class="band"><div><h2>Ready to see where you can save?</h2><p>${kitPrice} USD, paid once, with a 14-day money-back guarantee.</p></div>${link('Get the Starter Kit', '#starter-kit-order', 'button')}</div>`, 'editorial-values') +
-  (checkoutEnabled ? buyBar('Starter Kit', kitPrice, 'starter-kit-order') : ''), {
+  (checkoutEnabled ? buyBar('Starter Kit', kitPrice, 'starter-kit-order', 'Check out', true) : ''), {
     noindex:!checkoutEnabled,
     socialImage: '/assets/covers/01-frugal-living-starter-kit.png', socialImageAlt: 'Frugal Living Starter Kit cover', socialImageSize: [960, 1200],
     productData: { name: starterKit.name, sku: starterKit.sku, cents: starterKit.cents }
@@ -783,7 +788,7 @@ const budgetingPage = (source, headline, more = '') =>
     ['Will I be charged again?', 'No. You pay once, and there’s no subscription.']
   ])}</div>`, 'purchase-section purchase-soft') +
   more +
-  (budgetingOfferEnabled ? section(`<div class="band"><div><h2>Give next month a plan before it starts.</h2><p>${usd(budgetingPrice)} USD, paid once, with a 14-day money-back guarantee.</p></div>${link('Get the budgeting system', '#order', 'button')}</div>`, 'editorial-values') + buyBar('Budgeting System', usd(budgetingPrice), 'order') : '')
+  (budgetingOfferEnabled ? section(`<div class="band"><div><h2>Give next month a plan before it starts.</h2><p>${usd(budgetingPrice)} USD, paid once, with a 14-day money-back guarantee.</p></div>${link('Get the budgeting system', '#order', 'button')}</div>`, 'editorial-values') + buyBar('Budgeting System', usd(budgetingPrice), 'order', 'Check out', true) : '')
 
 add('/products/complete-personal-budgeting-system/', budgetingSystem.name, budgetingDescription,
   'Sell the six-month budgeting workbook and Excel spreadsheet.', 'Complete Stripe Checkout.',
@@ -901,6 +906,7 @@ const checklistFollowUp = ({ status, instructions, helpTopic, placement }) =>
   section(`<div class="narrow checklist-delivery">
     <h1>${e(status)}</h1>
     <p class="lede">${e(instructions)}</p>
+    <div class="hero-actions">${[['Open Gmail', 'https://mail.google.com/'], ['Open Outlook', 'https://outlook.live.com/mail/'], ['Open Yahoo Mail', 'https://mail.yahoo.com/']].map(([label, href]) => `<a class="button secondary" href="${href}" rel="noreferrer">${label}</a>`).join('')}</div>
     <details class="checklist-delivery-help">
       <summary>Can’t find your checklist email?</summary>
       <p>Check Spam or Promotions. If you still need help, ${link('contact our team', contact(helpTopic))}.</p>
@@ -932,7 +938,7 @@ add(checklistThanksPath, 'Thanks for confirming your email', 'Find your free che
     placement: 'checklist_thank_you'
   }), {noindex:true})
 
-add(checklistRetryPath, 'Try your signup again', 'Get help completing your Get Money Reset email signup.', 'Recover from an unsuccessful signup.', 'Retry signup.', intro('We couldn’t complete your signup', 'Check that your email address is right and try again. If it still doesn’t work, email us.') + section(`<div class="narrow">${`<a class="button" href="${leadPath}" data-carry-campaign>Try again</a>`}${link('Contact support', '/support/', 'text-link back')}</div>`, 'plain') +
+add(checklistRetryPath, 'Try your signup again', 'Get help completing your Get Money Reset email signup.', 'Recover from an unsuccessful signup.', 'Retry signup.', intro('We couldn’t complete your signup', 'Check that your email address is right and try again. If it still doesn’t work, email us.') + section(`<div class="narrow">${signupEnabled ? signup() : `<a class="button" href="${leadPath}" data-carry-campaign>Try again</a>`}${link('Contact support', '/support/', 'text-link back')}</div>`, 'plain') +
   section(`<div class="editorial-split"><div><h2>Things to check</h2><ul><li>Look for typos, such as “gmial” instead of “gmail”.</li><li>Make sure there are no spaces before or after your address.</li><li>If you’ve signed up before, search your inbox for “Get Money Reset”.</li></ul></div>
     <div><h2>While you’re here</h2><p>You don’t need to sign up to use our ${link('free budgeting tools', toolsPath)} or read our ${link('money guides', guidesPath)}.</p></div></div>`, 'purchase-section'), {noindex:true})
 // The matching /go/ page keeps working for campaigns and points its canonical link to it.
@@ -992,7 +998,7 @@ for (const id of [7, 24]) {
 }
 
 const shelfCard = ({ id, title, summary, slug }) => `<li class="shelf-item"><a href="${productPath({ id, slug })}">${id === 21 ? `<span class="shelf-cover shelf-plain">${icon('book')}</span>` : `<span class="shelf-cover">${productCover(id, { sizes: '(max-width: 760px) 90px, 190px', attributes: 'loading="lazy"' })}</span>`}
-  <span class="shelf-copy">${statusPill(id)}<strong>${e(title)}</strong><span>${e(summary)}</span>${prices[id] ? `<span class="choice-price">${usd(prices[id])}</span>` : ''}</span></a></li>`
+  <span class="shelf-copy">${prices[id] ? '' : statusPill(id)}<strong>${e(title)}</strong><span>${e(summary)}</span>${prices[id] ? `<span class="choice-price">${usd(prices[id])}</span>` : ''}</span></a></li>`
 add(productsPath, 'Budgeting workbooks and spreadsheets', 'Browse Get Money Reset budgeting workbooks and spreadsheets for bills, meals, subscriptions, and uneven income. Pay once and download them right away.', 'Help visitors find a product.', 'Open a product or a free tool.',
   section(`<div class="narrow"><h1>Budgeting workbooks and spreadsheets</h1><p class="lede">Find something to help with the part of your money you’re working on. Each page has an example, so you can see how it works first.</p></div>`, 'purchase-section purchase-intro sales-intro') +
   section(`<div class="section-head"><h2>Start here</h2></div>${productChoices(false)}`, 'purchase-section') +
