@@ -4,6 +4,7 @@ import { productDetails } from './content/product-details.mjs'
 import { freeToolOffers, offerMap } from './content/offer-map.mjs'
 import { productOffers } from './content/product-offers.mjs'
 import { productClosing, productDesign } from './content/product-designs.mjs'
+import { checklistPage } from './content/checklist-page.mjs'
 import { salesPages } from './content/sales-pages.mjs'
 import { billCalendar, resources } from './content/resource-pages.mjs'
 import { searchListing, toolGuides } from './content/seo.mjs'
@@ -261,7 +262,7 @@ const emailedToo = orderEmailsOn ? ' We’ll email you a download link too.' : '
 const optIn = orderEmailsOn && signupEnabled ? `<div class="opt-in"><label><input type="checkbox" name="marketing_opt_in" value="yes"><span>Email me money tips and offers too. I can unsubscribe at any time.</span></label>${link('Privacy policy', '/legal/privacy/')}</div>` : ''
 const orderPromise = `<ul class="order-promise"><li>${icon('shield')}14-day money-back guarantee</li><li>${icon('lock')}Secure payment with Stripe</li></ul>`
 const orderItem = (id, format, price) => `<div class="order-item">${productCover(id, { sizes: '64px' })}<div><strong>${e(productById(id).title)}</strong><span class="kit-format">${e(format)}</span></div><span class="kit-amount">${price}</span></div>`
-const buyBar = (label, price, target) => `<div class="buy-bar" data-buy-bar="${target}" hidden><p><strong>${e(label)}</strong><span${target === 'starter-kit-order' ? ' data-order-total' : ''}>${price}</span></p>${link('See my order', `#${target}`, 'button')}</div>`
+const buyBar = (label, price, target, action = 'See my order') => `<div class="buy-bar" data-buy-bar="${target}" hidden><p><strong>${e(label)}</strong><span${target === 'starter-kit-order' ? ' data-order-total' : ''}>${price}</span></p>${link(action, `#${target}`, 'button')}</div>`
 
 const suggestionCard = ([label, id]) => `<li class="suggestion">${productCover(id, { sizes: '88px', attributes: 'loading="lazy"' })}<div><p class="eyebrow">${label}</p>
   <h3>${link(productById(id).title, productPath(productById(id)))}</h3><p>${e(productById(id).summary)}</p><p class="suggestion-status">${usd(prices[id])}</p></div></li>`
@@ -317,7 +318,10 @@ const salesHero = (product, { headline, lede, actions, format = product.format }
 const exampleActions = (tool, target = '#product-example', label = 'See how it works') => `<div class="hero-actions">${link(label, target, 'button')}${link(tool.toolLabel, funnelPath(tool.toolSlug), 'button secondary')}</div>`
 // The five workbook pages have their own designs. They end with the same fit advice, questions, guarantee, and suggestions as other sales pages.
 const designUi = { e, link, section, statusPill, productCover, checkList, pageHeight, price: id => prices[id] ? usd(prices[id]) : '' }
-const designedPage = (id, copy, tool) => productDesign(designUi, productById(id), copy) + fitSection(id, 'purchase-soft') + detailSection(productById(id)) + (prices[id] ? guarantee : '') + productClosing(designUi, id) + suggestions(id) + freeStart(productById(id), tool)
+// The pages our ads link to keep the price in view on phones, and mention the guarantee in the closing band instead of in a section of its own.
+const adPages = { 11: 'Subscription Audit Kit', 13: '30-Day Challenge' }
+const designedPage = (id, copy, tool) => productDesign(designUi, productById(id), copy) + fitSection(id, 'purchase-soft') + detailSection(productById(id)) + (prices[id] && !adPages[id] ? guarantee : '') + productClosing(designUi, id, Boolean(adPages[id])) + suggestions(id) + freeStart(productById(id), tool) +
+  (prices[id] && adPages[id] ? buyBar(adPages[id], `${usd(prices[id])}, paid once`, 'order', 'Get it now') : '')
 for (const product of catalog.filter(product => product.id > 5)) {
   const {id, title, format, summary, family} = product
   if (funnelPath(product.slug) === budgetingSystemPath) continue
@@ -481,70 +485,15 @@ add(mealSystemPath, 'The Money Reset Meal System', 'A meal planning workbook for
   designedPage(12, { headline: 'Plan meals that fit your week and your budget.', lede: 'Start with the food you already have, choose a few meals that share ingredients, and buy only what’s missing. It’s a planning system for the way you eat, so there are no set recipes to follow.', actions: catalogPurchase(12) || exampleActions(mealTool, '#meal-system-preview', 'See how it works') }, mealTool), {noindex:true})
 
 add(leadPath, 'Free 25-Day Spending Checklist', 'Review bills and everyday spending one task at a time with the free Get Money Reset 25-Day Checklist. Get the PDF by email.', 'Collect email requests for the free 25-Day Checklist.', 'Confirm the email address and receive the checklist.',
-  section(`<div class="editorial-split checklist-hero-grid">
-    <div class="checklist-hero-copy"><p class="eyebrow">Free 25-Day Checklist</p><h1>Where did your last paycheck go?</h1>
-    <p class="lede">Find out with one small task a day. This free spending checklist helps you see where your money went, catch charges you forgot about, and choose what to change.</p>
-    <div class="checklist-signup"><h2>Get the free PDF by email</h2><p class="checklist-signup-note">All we need is your email. No payment or bank login.</p>${signup()}</div></div>
-    <figure class="checklist-spread">
-      <div class="checklist-fan" aria-hidden="true">
-        <div class="checklist-paper checklist-paper-left">
-          <small>DAILY ACTIONS</small><strong>Days 1–3</strong>
-          <ul><li>Review your spending</li><li>Choose one target</li><li>Find recurring charges</li></ul>
-          <p>My focus category</p><div class="checklist-paper-field"></div>
-        </div>
-        <div class="checklist-paper checklist-paper-right">
-          <small>SAVINGS TRACKER</small><strong>Running record</strong>
-          <div class="checklist-record"><span>Day</span><span>Money kept</span><span>01</span><span></span><span>02</span><span></span><span>03</span><span></span></div>
-          <p>Record actual changes.</p>
-        </div>
-        <img src="/assets/covers/25-day-checklist-brand.svg" width="1200" height="1500" fetchpriority="high" alt="">
-      </div>
-      <figcaption>25-Day Checklist with sample page layouts. 15-page fillable or printable PDF.</figcaption>
-    </figure>
-  </div>`, 'intro checklist-funnel') +
-  section(`<div class="editorial-split"><div><h2>Who is this checklist for?</h2><p class="lede">Anyone who wants to know where their money goes. All you need to start is a recent bank statement, a bill, or a few receipts.</p></div><ul class="home-approach-list">
-    <li>${icon('calendar')}<div><h3>You lose track of bills</h3><p>List the charges that come out every month and the day each one is due.</p></div></li>
-    <li>${icon('wallet')}<div><h3>Small purchases add up</h3><p>Look at one category, such as groceries or takeout, and see what it really costs you.</p></div></li>
-    <li>${icon('clipboard')}<div><h3>You’re ready to make a change</h3><p>Pick one expense to cut back on, then check later to see if it helped.</p></div></li>
-  </ul></div>`, 'editorial-section checklist-detail') +
-  section(`<div class="editorial-split checklist-sample"><div class="checklist-sample-copy"><h2>See how one task works.</h2>
-    <p class="lede">On day three, you’ll look for charges that repeat. Write down when a subscription renews, ask yourself if you still use it, and decide whether to keep it.</p>
-    <p>It takes a few minutes, and you’ll have a note to come back to.</p></div>
-    <div class="lesson-sheet"><div class="sheet-heading">${icon('wallet')}<span>Day 3 · Find recurring charges</span></div>
-    <dl><div><dt>Charge</dt><dd>Streaming subscription</dd></div><div><dt>Amount</dt><dd>$12 per month</dd></div><div><dt>Next charge</dt><dd>April 18</dd></div></dl>
-    <p>This is an example. You’d write down whether you still use it before you decide.</p></div></div>`, 'editorial-lesson checklist-detail') +
-  section(`<div class="section-head"><h2>What’s in the 15-page checklist</h2><p class="lede">You get a page to help you start, 25 daily tasks with space to write, and a two-page tracker. Fill it in on your device or print it.</p></div><div class="home-format-grid">
-    <article>${icon('calendar')}<h3>Days 1–5 · See where you are</h3><p>Look at a week of spending, choose one goal, find repeat charges, question something you don’t use, and wait on an impulse buy.</p></article>
-    <article>${icon('clipboard')}<h3>Days 6–10 · Spend less on food</h3><p>Check your kitchen, plan three meals, compare prices, write a grocery list, and swap one convenience buy for something cheaper.</p></article>
-    <article>${icon('wallet')}<h3>Days 11–15 · Check bills and fees</h3><p>See how your first change went, look for fees you can avoid, compare a household bill, plan a cheaper trip, and use something you already own.</p></article>
-    <article>${icon('check-circle')}<h3>Days 16–20 · Look at everyday costs</h3><p>Go back to the purchase you put off, plan a low-cost activity, agree on a shared cost, prepare for an occasional bill, and see if anything can be returned.</p></article>
-    <article>${icon('calendar')}<h3>Days 21–25 · See what changed</h3><p>Try a low-spend day, decide what to do with money you’ve saved, set a reminder, look back at your progress, and choose what’s next.</p></article>
-    <article>${icon('clipboard')}<h3>Your savings tracker</h3><p>Write down what you really saved over the 25 days, and keep it separate from refunds and guesses.</p></article>
-    </div>`, 'editorial-section checklist-detail') +
-  section(`<div class="editorial-split"><div><h2>Stop and start whenever you need to.</h2><p class="lede">Missed a few days? That’s fine. Leave yourself a short note when you stop so you know where to pick up.</p></div>
-    <div class="lesson-sheet"><h3>What to write down</h3><dl><div><dt>Confirmed</dt><dd>Amounts from a bill, receipt, or statement.</dd></div><div><dt>Estimated</dt><dd>Your best guess, until you can check it.</dd></div><div><dt>Next step</dt><dd>One thing to look up next time.</dd></div></dl></div></div>`, 'editorial-lesson checklist-detail') +
-  section(`<div class="editorial-split"><div><h2>How to get your checklist</h2><p class="lede">It’s free, and we’ll send it straight to your inbox.</p></div><ol class="checklist-benefits">
-    <li>Enter your email address in the form above.</li><li>If we ask you to confirm it, click the link in the email.</li><li>Open the next email from us to get your PDF.</li>
-    </ol></div>`, 'editorial-values checklist-detail') +
-  section(`<div class="editorial-split"><div><h2>Questions about the checklist?</h2></div>${accordion([
-    ['Do I need to finish in 25 days?', 'You can work through the tasks at your own pace and pick up where you left off.'],
-    ['Do I need a complete budget to start?', 'No. You can start with one bill or something you bought this week.'],
-    ['What if I can’t find the PDF email?', `Look for an email asking you to confirm your address, and check your spam and promotions folders. If it’s still missing, ${link('contact customer support', '/support/')}.`],
-    homeQuestions[3]
-  ])}</div>`, 'editorial-section checklist-detail') +
-  section(`<div class="section-head"><h2>Which one is right for you?</h2></div>
-    <div class="grid cols-2 checklist-choices">
-      <article class="purchase-panel"><h3>25-Day Checklist</h3>
-        <p class="choice-format">Free · 15-page PDF by email</p>
-        <p>Choose this if you want to start small, with one quick task a day.</p>
-        ${link('Get the free checklist', '#signup', 'button')}
-      </article>
-      <article class="purchase-panel"><h3>Frugal Living Starter Kit</h3>
-        <p class="choice-format">${checkoutEnabled ? `${usd(starterKit.cents)} · ` : 'Product preview · '}25-page digital workbook</p>
-        <p>Choose this if you want to go through all of your spending and make a plan you can use every month.</p>
-        ${link('See what’s inside the Starter Kit', starterKitPath, 'button secondary')}
-      </article>
-    </div>`, 'editorial-values checklist-detail'))
+  checklistPage(designUi, { signup: signup(),
+    questions: accordion([
+      ['Is it really free?', 'Yes. You’ll also get occasional emails with money tips and offers, and you can unsubscribe at any time.'],
+      ['Do I need to finish in 25 days?', 'No. Go at your own pace, skip what doesn’t fit, and pick up where you left off.'],
+      ['What if I can’t find the PDF email?', `Look for an email asking you to confirm your address, and check your spam and promotions folders. If it’s still missing, ${link('contact customer support', '/support/')}.`]
+    ]),
+    kit: `<div class="tool-offer">${productCover(6, { sizes: '120px', attributes: 'loading="lazy"' })}<div><p class="eyebrow">Want to go further?</p><h2>Frugal Living Starter Kit</h2>
+    <p>A 25-page workbook for going through all of your spending and making a plan you can use every month.${checkoutEnabled ? ` ${usd(starterKit.cents)}, with a 14-day money-back guarantee.` : ''}</p>${link('See what’s inside', starterKitPath, 'button secondary')}</div></div>` }) +
+  buyBar('25-Day Checklist', 'Free PDF by email', 'signup', 'Get it free'))
 
 
 add('/contact/', 'Contact Get Money Reset', 'Contact Get Money Reset LLC about our budgeting guides, workbooks, accessibility, feedback, or business inquiries. Find dedicated help for existing orders.', 'Route questions to the right contact channel.', 'Email the team or open Customer Support.',

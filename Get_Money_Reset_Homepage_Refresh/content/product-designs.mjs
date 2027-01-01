@@ -7,7 +7,7 @@ const money = amount => '$' + amount.toLocaleString('en-US')
 
 const hero = (ui, product, { tone, headline, lede, actions, scene, beside = false }) => `<section class="section pp-hero pp-${tone}${beside ? ' pp-beside' : ''}"><div class="wrap">
   <div class="pp-top"><div class="pp-copy">
-    <p class="sales-name"><span>${ui.e(product.title)}</span>${ui.statusPill(product.id)}</p>
+    <p class="sales-name"><span>${ui.e(product.title)}</span>${ui.price(product.id) && [11, 13].includes(product.id) ? '' : ui.statusPill(product.id)}</p>
     <h1>${ui.e(headline)}</h1><p class="lede">${ui.e(lede)}</p>
     <p class="offer-format">${ui.e(product.format)}</p>${beside ? actions : ''}</div>
     ${beside ? scene : `<div class="pp-order">${actions}</div>`}</div>
@@ -17,7 +17,7 @@ const head = (title, text = '', id = '') => `<div class="section-head"><h2${id ?
 const inside = head('See inside the workbook', 'These are real pages, filled in with sample details.', 'inside')
 const shot = (ui, [name, title], crop = '') => `<div class="pp-shot ${crop}"><img src="/assets/covers/${name}.webp" width="760" height="${ui.pageHeight(name)}" loading="lazy" alt="Workbook page: ${ui.e(title)}"></div>`
 const caption = (ui, [, title, text]) => `<h3>${ui.e(title)}</h3><p>${ui.e(text)}</p>`
-const pageGrid = (ui, id, style, crop) => `<ul class="pp-pages ${style}">${salesPages[id].pages.map(page => `<li>${shot(ui, page, crop)}<div>${caption(ui, page)}</div></li>`).join('')}</ul>`
+const pageGrid = (ui, id, style, crop) => `<ul class="pp-pages ${style}"${style.includes('is-swipe') ? ' tabindex="0" aria-label="Sample pages"' : ''}>${salesPages[id].pages.map(page => `<li>${shot(ui, page, crop)}<div>${caption(ui, page)}</div></li>`).join('')}</ul>`
 const troubles = (ui, id, title, style) => `${head(title)}<ul class="pp-troubles ${style}">${salesPages[id].problems.map(([, name, text]) => `<li><h3>${ui.e(name)}</h3><p>${ui.e(text)}</p></li>`).join('')}</ul><p class="sales-turn">${ui.e(salesPages[id].turn)}</p>`
 const youGet = (ui, product) => ui.section(`<div class="pp-get">${ui.productCover(product.id, { alt: `${product.title} cover`, sizes: '260px', attributes: 'loading="lazy"' })}
   <div><h2>What you get</h2><p class="lede">A PDF workbook you can type in or print, and an Excel spreadsheet to go with it.</p>${ui.checkList(salesPages[product.id].inside.map(ui.e))}
@@ -62,10 +62,15 @@ const subscriptionAudit = (ui, product, copy) => hero(ui, product, { ...copy, to
     <ul>${services.map(([name, rate, year], i) => `<li><label for="pp-sub-${i}"><input type="checkbox" id="pp-sub-${i}" value="${year}" checked autocomplete="off"><span><strong>${name}</strong><small>${rate}</small></span><b>${money(year)}</b></label></li>`).join('')}</ul>
     <p class="pp-receipt-total"><span>Yearly total</span><b data-receipt-total>${money(services.reduce((sum, [, , year]) => sum + year, 0))}</b></p>
     <p class="pp-receipt-saved" role="status" data-receipt-saved>None of these costs more than $25 a month.</p><p class="pp-receipt-note">Sample prices</p></div>` }) +
+  ui.section(`<div class="pp-yearly" data-yearly>${head('What does one of yours cost?', 'Type in a price to see what it adds up to over a year. Nothing you type is saved or sent.')}
+    <div class="pp-yearly-card"><div class="pp-yearly-fields"><label>Price<span><input type="text" inputmode="decimal" value="14.99" maxlength="8" autocomplete="off" data-yearly-price></span></label>
+      <label>How often you pay<select autocomplete="off" data-yearly-times><option value="52">Every week</option><option value="12" selected>Every month</option><option value="4">Every 3 months</option><option value="1">Every year</option></select></label></div>
+      <p role="status"><span>One year</span><b data-yearly-total>$179.88</b></p></div></div>`, 'purchase-section pp-white') +
   ui.section(troubles(ui, 11, 'How the total creeps up', 'is-rows'), 'purchase-section') +
-  ui.section(`<div class="pp-versus">${head('The same app, two ways to see it', 'A yearly plan sounds small by the month. You still pay all of it on one day, so write down both numbers.')}
-    <dl><div><dt>By the month</dt><dd>$5</dd></div><div><dt>On the day it renews</dt><dd>$60</dd></div></dl></div>`, 'purchase-section pp-white') +
-  ui.section(`${inside}${pageGrid(ui, 11, 'is-pairs', '')}`, 'purchase-section purchase-soft') +
+  ui.section(`<div class="pp-dates">${head('The renewal date is too late', 'By the day it renews, you’ve already paid. The kit has you write down the last day to cancel, and a reminder before that.')}
+    <ol><li><time>Feb 15</time><b>Reminder</b>Decide if you still want it</li><li><time>Mar 1</time><b>Last day to cancel</b>Check the terms for this date</li><li><time>Mar 2</time><b>It renews</b>$60 for another year</li></ol>
+    <p class="small">Example: a $60 design app that’s billed once a year.</p></div>`, 'purchase-section pp-sky-flat') +
+  ui.section(`${inside}${pageGrid(ui, 11, 'is-swipe', 'is-crop')}`, 'purchase-section pp-white') +
   '<script src="/assets/product-pages.js" defer></script>'
 
 // Meal System: a week of dinners. Colored tags show where one ingredient is used more than once.
@@ -87,20 +92,55 @@ const stages = [
   ['Experiment', 'Try one small change and see how it goes.', ['Try a 24-hour pause on one purchase', 'Plan one no-spend window', 'Compare a regular item by unit price', 'Set one reminder before a due date', 'Try one planned alternative', 'Test one small category change', 'Make an easy choice easier', 'Plan for one irregular expense', 'Check a return, refund, or credit']],
   ['Learn', 'Keep what worked and drop what didn’t.', ['Review the experiment without grading yourself', 'Check whether a change took effect', 'Repeat one useful action', 'Write a spending rule that helps', 'Choose what to keep, change, or stop', 'Plan your next month']]
 ]
+// What you do each day and about how long it takes, from the workbook.
+const days = [
+  [6, 'Write down what you remember spending in the last seven days.'],
+  [8, 'Think of up to five recent purchases and what was going on at the time.'],
+  [10, 'Sort a week of purchases into a few broad groups.'],
+  [8, 'Mark 6 to 10 expenses as fixed, flexible, or irregular.'],
+  [5, 'Pick one category to look at, and write down a question about it.'],
+  [8, 'Look at a week of delivery, last-minute buys, and paid shortcuts.'],
+  [10, 'List what renews, when, and how much it costs.'],
+  [8, 'Check its price, its renewal date, and how to cancel or downgrade.'],
+  [12, 'Compare its total cost with one alternative.'],
+  [8, 'Find out what caused each fee and how to prevent the next one.'],
+  [10, 'Split one receipt into planned and unplanned items.'],
+  [8, 'Check one cupboard or the fridge, and plan to use something in it.'],
+  [10, 'Look at a few recent trips and see if any could be combined.'],
+  [12, 'Compare your latest bill with the one before it.'],
+  [8, 'Notice what tends to happen right before you spend.'],
+  [2, 'Save the link, wait a day, and then decide.'],
+  [5, 'Choose one evening and one category, and plan something you’ll enjoy instead.'],
+  [8, 'Compare two sizes or brands of something you already buy.'],
+  [5, 'Add a reminder for a bill or renewal, early enough to act on it.'],
+  [10, 'Swap one regular purchase for something cheaper, once, and see how it goes.'],
+  [5, 'Choose one specific change to try for the next week.'],
+  [7, 'Put a list or reminder where you’ll see it when you need it.'],
+  [10, 'Divide the cost by the paydays left before it’s due.'],
+  [8, 'Look for a refund you’re owed, and check the deadline.'],
+  [8, 'Write down what happened, what got in the way, and whether it was worth it.'],
+  [10, 'Check the next bill to see if the price really went down.'],
+  [8, 'Do your most useful activity again, adjusted for this week.'],
+  [8, 'Write one short rule for a situation you want to handle differently.'],
+  [10, 'Go through what you tried and decide what stays.'],
+  [10, 'Choose up to three things to do next month, with a date for each.']
+]
 const spendingChallenge = (ui, product, copy) => {
   let day = 0
-  const plan = stages.map(([name, text, tasks]) => ({ name, text, from: day + 1, tasks: tasks.map(task => [++day, task]) }))
-  return hero(ui, product, { ...copy, tone: 'deep', beside: true, scene: `<figure class="pp-board" id="product-example" tabindex="-1">
-    <ol>${plan.flatMap(({ name, tasks }) => tasks.map(([number]) => `<li class="is-${name.toLowerCase()}${number < 9 ? ' is-done' : ''}"><span>${number}</span>${number < 9 ? '<span class="pp-hidden"> done</span>' : ''}</li>`)).join('')}</ol>
-    <figcaption>${plan.map(({ name, from, tasks }) => `<span class="is-${name.toLowerCase()}"><b>${name}</b> Days ${from}–${from + tasks.length - 1}</span>`).join('')}</figcaption></figure>` }) +
-  ui.section(`${head('All 30 activities', 'Most take 5 to 10 minutes. Skip any that don’t fit, and take as long as you like.')}<div class="pp-stages">${plan.map(({ name, text, from, tasks }) =>
-    `<section class="is-${name.toLowerCase()}"><h3>${name}</h3><p>${text}</p><ol start="${from}" style="--from:${from}">${tasks.map(([, task]) => `<li>${task}</li>`).join('')}</ol></section>`).join('')}</div>`, 'purchase-section') +
-  ui.section(troubles(ui, 13, 'Why cutting back doesn’t last', 'is-columns'), 'purchase-section purchase-soft') +
-  ui.section(`${inside}${pageGrid(ui, 13, 'is-trio', '')}`, 'purchase-section pp-white')
+  const plan = stages.map(([name, text, tasks]) => ({ name, text, from: day + 1, tasks: tasks.map(task => ({ number: ++day, task, minutes: days[day - 1][0], what: days[day - 1][1] })) }))
+  const first = plan[0].tasks[0]
+  return hero(ui, product, { ...copy, tone: 'navy', beside: true, scene: `<div class="pp-board" id="product-example" tabindex="-1" data-board>
+    <fieldset><legend>Pick a day to see what you’d do</legend><div>${plan.flatMap(({ name, tasks }) => tasks.map(({ number, task, minutes, what }) => `<label class="is-${name.toLowerCase()}"><input type="radio" name="challenge-day" value="${number}"${number === 1 ? ' checked' : ''} autocomplete="off" aria-label="Day ${number}" data-task="${task}" data-what="${what}" data-note="${name} · about ${minutes} minutes"><span>${number}</span></label>`)).join('')}</div></fieldset>
+    <div class="pp-day" role="status"><p data-day-note>Day 1 · Notice · about ${first.minutes} minutes</p><h2 data-day-task>${first.task}</h2><p data-day-what>${first.what}</p></div></div>` }) +
+  ui.section(troubles(ui, 13, 'Why cutting back doesn’t last', 'is-columns'), 'purchase-section pp-white') +
+  ui.section(`${head('All 30 activities', 'Most take 5 to 10 minutes. Skip any that don’t fit, and take as long as you like.')}<div class="pp-plan">${plan.map(({ name, text, from, tasks }) =>
+    `<section class="is-${name.toLowerCase()}"><div><h3>${name}</h3><p><b>Days ${from} to ${from + tasks.length - 1}</b>${text}</p></div><ol start="${from}">${tasks.map(({ number, task, minutes }) => `<li><b aria-hidden="true">${number}</b><span>${task}</span><small>${minutes} min</small></li>`).join('')}</ol></section>`).join('')}</div>`, 'purchase-section') +
+  ui.section(`${inside}${pageGrid(ui, 13, 'is-swipe', 'is-crop')}`, 'purchase-section pp-sky-flat') +
+  '<script src="/assets/product-pages.js" defer></script>'
 }
 
 const closings = { 9: ['sky', 'Know what’s due before it’s due.'], 10: ['navy', 'Make a plan that holds up in a slow month.'], 11: ['blue', 'Find out what a year of subscriptions costs you.'], 12: ['tan', 'Know what’s for dinner before 6 p.m.'], 13: ['navy', 'Day one takes about six minutes.'] }
-export const productClosing = (ui, id) => ui.price(id) ? `<section class="section pp-hero pp-close pp-${closings[id][0]}"><div class="wrap"><div><h2>${closings[id][1]}</h2><p>${ui.price(id)} USD, paid once.</p></div>${ui.link('Go to the order form', '#order', `button${['navy', 'blue'].includes(closings[id][0]) ? ' secondary' : ''}`)}</div></section>` : ''
+export const productClosing = (ui, id, withGuarantee = false) => ui.price(id) ? `<section class="section pp-hero pp-close pp-${closings[id][0]}"><div class="wrap"><div><h2>${closings[id][1]}</h2><p>${ui.price(id)} USD, paid once.${withGuarantee ? ' If it’s not for you, email us within 14 days for a refund.' : ''}</p></div>${ui.link('Go to the order form', '#order', `button${['navy', 'blue'].includes(closings[id][0]) ? ' secondary' : ''}`)}</div></section>` : ''
 
 const designs = { 9: billCalendar, 10: irregularIncome, 11: subscriptionAudit, 12: mealSystem, 13: spendingChallenge }
 export const productDesign = (ui, product, copy) => designs[product.id](ui, product, copy) + youGet(ui, product)
