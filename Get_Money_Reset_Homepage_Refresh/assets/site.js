@@ -71,11 +71,11 @@ if (kitTotal && orderBump) {
   updateKitTotal()
 }
 
-// On small screens, keep the price and a link to the order in view once the order form has scrolled away.
+// On small screens, keep the price and a link to the order in view while the order form is off screen.
 const buyBar = document.querySelector('[data-buy-bar]')
 const buyTarget = buyBar && document.getElementById(buyBar.dataset.buyBar)
 if (buyTarget && 'IntersectionObserver' in window) {
   new IntersectionObserver(([entry]) => {
-    buyBar.hidden = entry.isIntersecting || entry.boundingClientRect.top > 0
-  }).observe(buyTarget)
+    buyBar.hidden = entry.isIntersecting || (entry.boundingClientRect.top > 0 && !('early' in buyBar.dataset))
+  }).observe(buyTarget.querySelector('button[type=submit]') ?? buyTarget)
 }

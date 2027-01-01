@@ -5,11 +5,13 @@ import { salesPages } from './sales-pages.mjs'
 
 const money = amount => '$' + amount.toLocaleString('en-US')
 
+// On the pages our ads link to, people see the workbook before the price.
+const peek = (ui, id) => `<div class="pp-peek"><img src="/assets/covers/${salesPages[id].pages[0][0]}.webp" width="760" height="${ui.pageHeight(salesPages[id].pages[0][0])}" alt="Workbook page: ${ui.e(salesPages[id].pages[0][1])}, filled in with sample details." fetchpriority="high">${ui.productCover(id, { alt: '', sizes: '130px' })}<img src="/assets/covers/${salesPages[id].pages[1][0]}.webp" width="760" height="${ui.pageHeight(salesPages[id].pages[1][0])}" alt=""></div>`
 const hero = (ui, product, { tone, headline, lede, actions, scene, beside = false }) => `<section class="section pp-hero pp-${tone}${beside ? ' pp-beside' : ''}"><div class="wrap">
   <div class="pp-top"><div class="pp-copy">
     <p class="sales-name"><span>${ui.e(product.title)}</span>${ui.price(product.id) && [11, 13].includes(product.id) ? '' : ui.statusPill(product.id)}</p>
     <h1>${ui.e(headline)}</h1><p class="lede">${ui.e(lede)}</p>
-    <p class="offer-format">${ui.e(product.format)}</p>${beside ? actions : ''}</div>
+    <p class="offer-format">${ui.e(product.format)}</p>${beside ? (ui.price(product.id) ? peek(ui, product.id) : '') + actions : ''}</div>
     ${beside ? scene : `<div class="pp-order">${actions}</div>`}</div>
   ${beside ? '' : scene}</div></section>`
 
@@ -66,6 +68,7 @@ const subscriptionAudit = (ui, product, copy) => hero(ui, product, { ...copy, to
     <div class="pp-yearly-card"><div class="pp-yearly-fields"><label>Price<span><input type="text" inputmode="decimal" value="14.99" maxlength="8" autocomplete="off" data-yearly-price></span></label>
       <label>How often you pay<select autocomplete="off" data-yearly-times><option value="52">Every week</option><option value="12" selected>Every month</option><option value="4">Every 3 months</option><option value="1">Every year</option></select></label></div>
       <p role="status"><span>One year</span><b data-yearly-total>$179.88</b></p></div></div>`, 'purchase-section pp-white') +
+  ui.freeOffer(11) +
   ui.section(troubles(ui, 11, 'How the total creeps up', 'is-rows'), 'purchase-section') +
   ui.section(`<div class="pp-dates">${head('The renewal date is too late', 'By the day it renews, you’ve already paid. The kit has you write down the last day to cancel, and a reminder before that.')}
     <ol><li><time>Feb 15</time><b>Reminder</b>Decide if you still want it</li><li><time>Mar 1</time><b>Last day to cancel</b>Check the terms for this date</li><li><time>Mar 2</time><b>It renews</b>$60 for another year</li></ol>
@@ -133,9 +136,10 @@ const spendingChallenge = (ui, product, copy) => {
     <fieldset><legend>Pick a day to see what you’d do</legend><div>${plan.flatMap(({ name, tasks }) => tasks.map(({ number, task, minutes, what }) => `<label class="is-${name.toLowerCase()}"><input type="radio" name="challenge-day" value="${number}"${number === 1 ? ' checked' : ''} autocomplete="off" aria-label="Day ${number}" data-task="${task}" data-what="${what}" data-note="${name} · about ${minutes} minutes"><span>${number}</span></label>`)).join('')}</div></fieldset>
     <div class="pp-day" role="status"><p data-day-note>Day 1 · Notice · about ${first.minutes} minutes</p><h2 data-day-task>${first.task}</h2><p data-day-what>${first.what}</p></div></div>` }) +
   ui.section(troubles(ui, 13, 'Why cutting back doesn’t last', 'is-columns'), 'purchase-section pp-white') +
-  ui.section(`${head('All 30 activities', 'Most take 5 to 10 minutes. Skip any that don’t fit, and take as long as you like.')}<div class="pp-plan">${plan.map(({ name, text, from, tasks }) =>
-    `<section class="is-${name.toLowerCase()}"><div><h3>${name}</h3><p><b>Days ${from} to ${from + tasks.length - 1}</b>${text}</p></div><ol start="${from}">${tasks.map(({ number, task, minutes }) => `<li><b aria-hidden="true">${number}</b><span>${task}</span><small>${minutes} min</small></li>`).join('')}</ol></section>`).join('')}</div>`, 'purchase-section') +
   ui.section(`${inside}${pageGrid(ui, 13, 'is-swipe', 'is-crop')}`, 'purchase-section pp-sky-flat') +
+  ui.freeOffer(13) +
+  ui.section(`${head('All 30 activities', 'Most take 5 to 10 minutes. Skip any that don’t fit, and take as long as you like.')}<details class="pp-more"><summary>See the full list</summary><div class="pp-plan">${plan.map(({ name, text, from, tasks }) =>
+    `<section class="is-${name.toLowerCase()}"><div><h3>${name}</h3><p><b>Days ${from} to ${from + tasks.length - 1}</b>${text}</p></div><ol start="${from}">${tasks.map(({ number, task, minutes }) => `<li><b aria-hidden="true">${number}</b><span>${task}</span><small>${minutes} min</small></li>`).join('')}</ol></section>`).join('')}</div></details>`, 'purchase-section') +
   '<script src="/assets/product-pages.js" defer></script>'
 }
 

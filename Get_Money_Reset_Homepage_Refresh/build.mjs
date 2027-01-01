@@ -262,7 +262,8 @@ const emailedToo = orderEmailsOn ? ' We’ll email you a download link too.' : '
 const optIn = orderEmailsOn && signupEnabled ? `<div class="opt-in"><label><input type="checkbox" name="marketing_opt_in" value="yes"><span>Email me money tips and offers too. I can unsubscribe at any time.</span></label>${link('Privacy policy', '/legal/privacy/')}</div>` : ''
 const orderPromise = `<ul class="order-promise"><li>${icon('shield')}14-day money-back guarantee</li><li>${icon('lock')}Secure payment with Stripe</li></ul>`
 const orderItem = (id, format, price) => `<div class="order-item">${productCover(id, { sizes: '64px' })}<div><strong>${e(productById(id).title)}</strong><span class="kit-format">${e(format)}</span></div><span class="kit-amount">${price}</span></div>`
-const buyBar = (label, price, target, action = 'See my order') => `<div class="buy-bar" data-buy-bar="${target}" hidden><p><strong>${e(label)}</strong><span${target === 'starter-kit-order' ? ' data-order-total' : ''}>${price}</span></p>${link(action, `#${target}`, 'button')}</div>`
+// With early set, the bar also shows before the visitor has scrolled down to the order form, and its button goes straight to checkout.
+const buyBar = (label, price, target, action = 'See my order', early = false) => `<div class="buy-bar" data-buy-bar="${target}"${early ? ' data-early' : ''} hidden><p><strong>${e(label)}</strong><span${target === 'starter-kit-order' ? ' data-order-total' : ''}>${price}</span></p>${early ? `<button class="button" type="submit" form="${target}">${action}</button>` : link(action, `#${target}`, 'button')}</div>`
 
 const suggestionCard = ([label, id]) => `<li class="suggestion">${productCover(id, { sizes: '88px', attributes: 'loading="lazy"' })}<div><p class="eyebrow">${label}</p>
   <h3>${link(productById(id).title, productPath(productById(id)))}</h3><p>${e(productById(id).summary)}</p><p class="suggestion-status">${usd(prices[id])}</p></div></li>`
@@ -317,11 +318,16 @@ const salesHero = (product, { headline, lede, actions, format = product.format }
   </div>`, 'purchase-section purchase-intro sales-intro')
 const exampleActions = (tool, target = '#product-example', label = 'See how it works') => `<div class="hero-actions">${link(label, target, 'button')}${link(tool.toolLabel, funnelPath(tool.toolSlug), 'button secondary')}</div>`
 // The five workbook pages have their own designs. They end with the same fit advice, questions, guarantee, and suggestions as other sales pages.
-const designUi = { e, link, section, statusPill, productCover, checkList, pageHeight, price: id => prices[id] ? usd(prices[id]) : '' }
+// Most people who come from an ad aren't ready to buy, so those pages also offer the free checklist by email.
+const freeOffer = id => prices[id] && signupEnabled ? section(`<div class="pp-free"><div><h2>Not ready to buy?</h2><p>Start with our free 25-Day Checklist. It gives you one small money task a day, and the PDF comes by email.</p></div><div class="cl-signup">${signup()}</div></div>`, 'purchase-section') : ''
+const designUi = { freeOffer, e, link, section, statusPill, productCover, checkList, pageHeight, price: id => prices[id] ? usd(prices[id]) : '' }
 // The pages our ads link to keep the price in view on phones, and mention the guarantee in the closing band instead of in a section of its own.
-const adPages = { 11: 'Subscription Audit Kit', 13: '30-Day Challenge' }
+const adPages = {
+  11: { name: 'Subscription Audit Kit', button: 'Get the audit kit', lede: 'List every charge in one place, see what each one costs a year, and check renewal dates before you pay again.' },
+  13: { name: '30-Day Challenge', button: 'Get the challenge', lede: 'You get one short activity a day. Most take 5 to 10 minutes, and you can skip any that don’t fit.' }
+}
 const designedPage = (id, copy, tool) => productDesign(designUi, productById(id), copy) + fitSection(id, 'purchase-soft') + detailSection(productById(id)) + (prices[id] && !adPages[id] ? guarantee : '') + productClosing(designUi, id, Boolean(adPages[id])) + suggestions(id) + freeStart(productById(id), tool) +
-  (prices[id] && adPages[id] ? buyBar(adPages[id], `${usd(prices[id])}, paid once`, 'order', 'Get it now') : '')
+  (prices[id] && adPages[id] ? buyBar(adPages[id].name, `${usd(prices[id])}, paid once`, 'order', 'Check out', true) : '')
 for (const product of catalog.filter(product => product.id > 5)) {
   const {id, title, format, summary, family} = product
   if (funnelPath(product.slug) === budgetingSystemPath) continue
@@ -437,10 +443,11 @@ const catalogPurchase = id => {
   return `<form class="purchase-panel kit-checkout" id="order" tabindex="-1" action="/api/starter-kit-checkout" method="post" data-product="${e(item.name)}">
     <input type="hidden" name="offer" value="${e(item.sku)}">
     <div class="kit-price-row"><strong>One-time price</strong><span class="kit-amount">${e(price)} USD</span></div>
-    <button type="submit" class="button">Go to secure checkout · ${e(price)}</button>
+    <button type="submit" class="button">${adPages[id]?.button ?? 'Go to secure checkout'} · ${e(price)}</button>
+    ${adPages[id] ? orderPromise : ''}
     <p class="kit-delivery">After you pay, your files open on your order page in this browser.${emailedToo}</p>
     ${optIn}
-    ${isCourse(item) ? '' : orderPromise}
+    ${isCourse(item) || adPages[id] ? '' : orderPromise}
     <div class="purchase-links">${link('Refund policy', refundPath)}${link('Digital delivery', '/legal/digital-delivery/')}${link('Get order help', orderStatusPath)}</div>
   </form>`
 }
@@ -471,7 +478,7 @@ for (const offer of productOffers) {
     </div>`, 'purchase-section purchase-intro') +
     section(`<div class="section-head"><h2>Three steps for the call</h2><p>Have your statement and something to write with nearby.</p></div>${stepCards(offer.activities.map(activity => [e(activity)]))}`, 'purchase-section') +
     section(`<div class="band"><div><h2>Start with a free tool</h2><p>See what you have left for bills and essentials before payday.</p></div>${link(offer.toolLabel, funnelPath(offer.toolSlug), 'button secondary')}</div>`, 'editorial-values')
-    : [10, 11, 13].includes(product.id) ? designedPage(product.id, { headline: offer.headline, lede: offer.description, actions: purchase || exampleActions(offer) }, offer)
+    : [10, 11, 13].includes(product.id) ? designedPage(product.id, { headline: offer.headline, lede: (purchase && adPages[product.id]?.lede) || offer.description, actions: purchase || exampleActions(offer) }, offer)
     : salesHero(product, { headline: offer.headline, lede: offer.description, actions: purchase || exampleActions(offer) }) + problemSection(product.id) +
     section(`<div class="purchase-preview"><div><p class="eyebrow">Example</p><h2 id="product-example" tabindex="-1">See how it works</h2><p class="lede">${e(offer.takeaway)}</p></div>${example}</div>`, 'purchase-section') +
     section(`<div class="section-head"><h2>What it helps you do</h2></div>${stepCards(offer.activities.map(activity => [e(activity)]))}`, 'purchase-section purchase-soft') +
