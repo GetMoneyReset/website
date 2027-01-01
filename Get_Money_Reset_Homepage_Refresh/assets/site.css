@@ -1365,3 +1365,64 @@ p { margin: 0 0 16px }
 .guide-layout .purchase-aside .signup-row { grid-template-columns: minmax(0, 1fr); }
 .checklist-delivery .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 20px; }
 @media (max-width: 480px) { .checklist-delivery .hero-actions { display: grid; } }
+
+/* Above the fold: keep each page's main button, form, or calculator on the first screen of a phone or laptop. */
+.intro, .purchase-intro, .home-masthead { padding-block: clamp(22px, 3.2vw, 44px); }
+.intro + .section, .purchase-intro + .section { padding-top: clamp(28px, 3.5vw, 48px); }
+.sales-intro { padding-bottom: clamp(56px, 7vw, 100px); }
+.hero-wave { height: clamp(32px, 5vw, 70px); }
+.breadcrumbs { padding-block: 8px; }
+.intro h1 { font-size: clamp(30px, 3.6vw, 46px); margin-bottom: 12px; }
+.intro .lede { font-size: clamp(16px, 1.3vw, 18px); line-height: 1.55; }
+.intro .hero-actions, .guide-intro .hero-actions { margin-top: 18px; }
+.editorial-hero h1 { font-size: clamp(36px, 3.9vw, 54px); margin-bottom: 14px; }
+.purchase-heading h1 { max-width: 20ch; margin-bottom: 12px; font-size: clamp(28px, 3.4vw, 44px); }
+.pp-hero { padding-block: clamp(22px, 3vw, 44px) clamp(36px, 5vw, 72px); }
+.pp-hero h1 { max-width: 20ch; margin-bottom: 14px; font-size: clamp(31px, 3.8vw, 50px); }
+.pp-hero .lede { font-size: 17px; line-height: 1.5; margin-bottom: 10px; }
+.pp-peek { height: 102px; }
+.pp-beside .pp-copy .hero-actions { margin-top: 18px; }
+.cl-hero { padding-top: clamp(22px, 3vw, 44px); }
+.tool-hero { display: grid; gap: 18px clamp(28px, 5vw, 72px); }
+.tool-hero .purchase-heading { margin: 0; }
+.tool-hero .purchase-panel h2, .tool-hero .resource-example h2 { margin-bottom: 8px; font-size: clamp(20px, 2vw, 26px); }
+.resource-fields { gap: 12px; }
+.resource-fields > p { margin: 0; font-size: 15px; }
+.resource-field:has(input) { grid-template-columns: minmax(0, 1fr) minmax(0, 8.5rem); align-items: center; gap: 12px; line-height: 1.35; }
+.tool-hero .resource-check { padding-block: 10px; }
+@media (min-width: 900px) {
+  .tool-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
+  .tool-hero .purchase-panel { grid-column: 2; grid-row: 1 / span 2; }
+  .tool-hero .resource-example { align-self: start; }
+  .pp-peek { height: 150px; }
+  .pp-beside .pp-top { align-items: start; }
+  .pp-beside .pp-peek { height: 96px; }
+}
+@media (max-width: 899px) {
+  /* Show the product right after the introduction, then the details and the order form. */
+  .budget-hero { gap: 0; }
+  .budget-hero .order-copy { display: contents; }
+  .budget-hero :is(.page-stack, .budget-stack) { order: 1; margin-top: 18px; max-width: 420px; }
+  .budget-hero .check-list { order: 2; margin-top: 22px; }
+  .budget-hero .purchase-preview-link { order: 3; }
+  .budget-hero .order-side { order: 4; margin-top: 26px; }
+}
+@media (max-width: 767px) {
+  .breadcrumbs li[aria-current] { display: none; }
+  .guide-intro .guide-meta { margin-top: 12px; }
+  .choice { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 0 16px; padding: 18px; }
+  .choice > img { grid-row: 1 / span 3; width: 72px; margin: 0; }
+  .choice > :not(img) { grid-column: 2; }
+  .choice .check-list { grid-column: 1 / -1; margin-block: 14px; }
+  .choice .button { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  .tool-hero { gap: 14px; }
+  .tool-hero .eyebrow { display: none; }
+  .tool-hero .purchase-heading h1 { margin-bottom: 8px; }
+  .tool-hero .lede { font-size: 15px; line-height: 1.5; }
+  .tool-hero .purchase-panel { padding: 14px 16px; }
+  .tool-hero .purchase-panel h2 { margin-bottom: 4px; }
+  .tool-hero .resource-fields { gap: 9px; }
+  .tool-hero .resource-fields > p { font-size: 14px; line-height: 1.4; }
+}

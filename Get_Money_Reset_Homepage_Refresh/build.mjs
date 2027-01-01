@@ -43,7 +43,7 @@ const link = (label, href, style = '') => `<a ${style ? `class="${style}" ` : ''
 const icon = name => `<img class="icon" src="/assets/icons/${name}.svg" alt="" width="24" height="24">`
 const wave = '<div class="hero-wave" aria-hidden="true"><svg viewBox="0 0 1600 100" preserveAspectRatio="none"><path d="M0 50Q250 120 550 55T1150 58T1600 5L1600 100H0Z" fill="#D4E7FB"/><path d="M0 85Q320 32 700 90T1300 60T1600 42L1600 100H0Z" fill="#A5CFF4" opacity=".8"/></svg></div>'
 const section = (body, style = '') => `<section class="section ${style}"><div class="wrap">${body}</div>${style.includes('sales-intro') ? wave : ''}</section>`
-const intro = (title, description, eyebrow = '') => section(`<div class="narrow">${eyebrow ? `<p class="eyebrow">${e(eyebrow)}</p>` : ''}<h1>${e(title)}</h1><p class="lede">${e(description)}</p></div>`, 'intro')
+const intro = (title, description, eyebrow = '', actions = '') => section(`<div class="narrow">${eyebrow ? `<p class="eyebrow">${e(eyebrow)}</p>` : ''}<h1>${e(title)}</h1><p class="lede">${e(description)}</p>${actions ? `<div class="hero-actions">${actions}</div>` : ''}</div>`, 'intro')
 const card = ({ title, summary, href, label = 'Read more', glyph, topic, cover, level = 3 }) => `<article class="card">${cover ? `<div class="cover">${coverImage(cover, { sizes: '160px', attributes: 'loading="lazy"' })}</div>` : ''}<div class="card-body">${glyph ? icon(glyph) : ''}${topic ? `<p class="eyebrow">${e(topic)}</p>` : ''}<h${level}>${e(title)}</h${level}><p>${e(summary)}</p>${href ? link(label, href, 'text-link') : ''}</div></article>`
 const grid = (items, cols = 3) => `<div class="grid cols-${cols}">${items.map(card).join('')}</div>`
 const contact = (subject = '') => `mailto:${email}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`
@@ -79,8 +79,7 @@ const homeHero = section(`<div class="editorial-hero">
   <div class="editorial-hero-copy">
   <p class="eyebrow">For the math that never stops</p>
   <h1>Make your money last until payday.</h1>
-  <p class="lede">Free budgeting tools and simple money guides for when payday is still days away.</p>
-  <p class="home-hero-purpose">See which bills are due, where your money went, and what you can change this week.</p>
+  <p class="lede">Free budgeting tools and simple money guides that show you which bills are due, where your money went, and what you can change this week.</p>
   ${signupEnabled ? `<div class="cl-signup"><h2>Get the free 25-Day Checklist</h2><p>One small money task a day, in a PDF we email you.</p>${signup()}</div>
   <p class="hero-offer">Don’t want to sign up? ${link('Try a free tool', '#free-tools')}.</p>` : `<div class="hero-actions">${link('Get the free 25-Day Checklist', leadPath, 'button')}${link('Try a free tool', '#free-tools', 'text-link')}</div>`}</div>
   <figure class="product-spread" aria-label="Get Money Reset digital products and sample spreadsheet views">
@@ -176,6 +175,7 @@ add('/about/', 'About Get Money Reset', 'Get Money Reset makes simple budgeting 
     <p class="eyebrow">About Get Money Reset</p><h1>Simple help with everyday money.</h1>
     <p class="lede">We make budgeting guides, workbooks, and spreadsheets for people who want to know where their money goes and get to payday with less stress.</p>
     <p>You don’t need to be good at math or have a perfect budget. You can start with one bill.</p>
+    <div class="hero-actions">${link('Get the free checklist', leadPath, 'button')}${link('Try a free tool', toolsPath, 'text-link')}</div>
   </div><div class="about-tools">
     <h2>What we help you do</h2>
     <ul><li>${icon('calendar')}<span>See which bills are due before your next paycheck.</span></li><li>${icon('wallet')}<span>Find out where your money went.</span></li><li>${icon('home')}<span>Plan for groceries, rent, and costs you share.</span></li></ul>
@@ -200,7 +200,7 @@ add('/about/', 'About Get Money Reset', 'Get Money Reset makes simple budgeting 
   </div></div>`, 'editorial-section about-story') +
   section(`<div class="narrow about-closing"><h2>What we hope you’ll take away</h2><p>Progress doesn’t have to be big. It might mean knowing what’s due on Friday, canceling something you don’t use, or saving your first $20.</p><p>Small steps like these add up, and they get easier with practice.</p><p>We teach general money skills. The numbers in our examples are made up to show you how things work. For advice about your own situation, talk to a qualified professional.</p></div>`, 'editorial-values'))
 
-add('/mission/', 'Our mission', 'Get Money Reset helps more people build practical money skills through plain-language education and useful tools.', 'Explain the educational mission and teaching standards.', 'Visit the checklist signup page.', intro('Our mission', 'We want everyone to feel able to handle their own money. That means teaching it in plain English, in small steps you can use on an ordinary Tuesday.') + section(`<div class="section-head"><h2>How we do it</h2></div>${grid([
+add('/mission/', 'Our mission', 'Get Money Reset helps more people build practical money skills through plain-language education and useful tools.', 'Explain the educational mission and teaching standards.', 'Visit the checklist signup page.', intro('Our mission', 'We want everyone to feel able to handle their own money. That means teaching it in plain English, in small steps you can use on an ordinary Tuesday.', '', `${link('Get the free checklist', leadPath, 'button')}${link('Try a free tool', toolsPath, 'text-link')}`) + section(`<div class="section-head"><h2>How we do it</h2></div>${grid([
   {title:'We start with one step', summary:'You don’t need a full budget on day one. We’ll show you how to list a bill or check an expense first.', glyph:'clipboard'},
   {title:'We plan for real life', summary:'Hours change, bills go up, and some weeks are harder than others. Our tools let you stop and pick up again.', glyph:'calendar'},
   {title:'We’re clear about the numbers', summary:'We tell you when a number is an example or an estimate, so you always know what you’re looking at.', glyph:'info'}
@@ -368,8 +368,7 @@ function addTool({ key, tool, hint, fields, headline, description, prompt, examp
     ? `<label class="resource-check"><input type="checkbox"> ${e(label)}</label>`
     : `<label class="resource-field">${e(label)}${{ answer: answerSelect, count: countInput, percent: percentInput }[kind] ?? moneyInput}</label>`).join('')
   add(toolPath(key), title, description, 'Provide a free self-guided activity.', 'Complete the activity.',
-    section(`<div class="purchase-heading"><p class="eyebrow">${e(title)} · Free tool</p><h1>${e(headline)}</h1><p class="lede">${e(description)}</p></div>
-      <div class="purchase-support resource-layout">
+    section(`<div class="resource-layout tool-hero"><div class="purchase-heading"><p class="eyebrow">${e(title)} · Free tool</p><h1>${e(headline)}</h1><p class="lede">${e(description)}</p></div>
         <section class="purchase-panel"><h2>${e(prompt)}</h2>
           <div class="resource-fields" data-resource="${tool}">
             ${hint ? `<p>${e(hint)}</p>` : ''}
@@ -421,12 +420,13 @@ const guideId = title => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace
 const guideDate = new Date(`${guidesPublished}T00:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' })
 
 add(guidesPath, 'Money guides', 'Plain-language guides for payday planning, saving, spending, and shared costs.', 'Help visitors find a guide.', 'Read a guide.',
-  intro('Simple money guides for everyday life', 'Learn how to get to payday, save for a bill, pay off debt, and more. Each guide has simple steps and an example you can follow.') +
+  intro('Simple money guides for everyday life', 'Learn how to get to payday, save for a bill, pay off debt, and more. Each guide has simple steps and an example you can follow.', '', `${link('Try a free tool', toolsPath, 'button')}${link('Get the free checklist', leadPath, 'text-link')}`) +
   section(`<h2>Pick a guide</h2>${guideCards(guides)}`, 'plain') +
   section(`<div class="band"><div><h2>Want to try it with your own numbers?</h2><p>Our free tools do the math for you. No account needed.</p></div>${link('Browse free tools', toolsPath, 'button secondary')}</div>`, 'editorial-values'))
 for (const guide of guides) {
   add(guidePath(guide.slug), guide.title, guide.description, 'Teach one practical money task.', 'Use a related free tool or request the checklist.',
-    section(`<div class="narrow"><p class="eyebrow">${e(guide.topic)}</p><h1>${e(guide.title)}</h1><p class="lede">${richText(guide.intro)}</p><p class="guide-meta">By Get Money Reset · <time datetime="${guidesPublished}">${guideDate}</time></p></div>`, 'intro guide-intro') +
+    section(`<div class="narrow"><p class="eyebrow">${e(guide.topic)}</p><h1>${e(guide.title)}</h1><p class="lede">${richText(guide.intro)}</p>
+      <div class="hero-actions">${link(toolGuides[guide.tools[0]].action, toolPath(guide.tools[0]), 'button')}${link('Get the free checklist', signupEnabled ? '#signup' : leadPath, 'text-link')}</div><p class="guide-meta">By Get Money Reset · <time datetime="${guidesPublished}">${guideDate}</time></p></div>`, 'intro guide-intro') +
     section(`<div class="guide-layout"><article class="prose guide-body">${guide.sections.map(({ title, p, ul, ol, table, after }) =>
       `<h2 id="${guideId(title)}">${e(title)}</h2>${paragraphs(p)}${list('ul', ul)}${list('ol', ol)}${guideTable(table)}${paragraphs(after)}`).join('')}
       <p class="article-foot">This guide is general financial education. ${link('Read our educational disclaimer', '/legal/educational-disclaimer/')}.</p></article>
@@ -1000,10 +1000,10 @@ for (const id of [7, 24]) {
 const shelfCard = ({ id, title, summary, slug }) => `<li class="shelf-item"><a href="${productPath({ id, slug })}">${id === 21 ? `<span class="shelf-cover shelf-plain">${icon('book')}</span>` : `<span class="shelf-cover">${productCover(id, { sizes: '(max-width: 760px) 90px, 190px', attributes: 'loading="lazy"' })}</span>`}
   <span class="shelf-copy">${prices[id] ? '' : statusPill(id)}<strong>${e(title)}</strong><span>${e(summary)}</span>${prices[id] ? `<span class="choice-price">${usd(prices[id])}</span>` : ''}</span></a></li>`
 add(productsPath, 'Budgeting workbooks and spreadsheets', 'Browse Get Money Reset budgeting workbooks and spreadsheets for bills, meals, subscriptions, and uneven income. Pay once and download them right away.', 'Help visitors find a product.', 'Open a product or a free tool.',
-  section(`<div class="narrow"><h1>Budgeting workbooks and spreadsheets</h1><p class="lede">Find something to help with the part of your money you’re working on. Each page has an example, so you can see how it works first.</p></div>`, 'purchase-section purchase-intro sales-intro') +
+  section(`<div class="narrow"><h1>Budgeting workbooks and spreadsheets</h1><p class="lede">Find something to help with the part of your money you’re working on. Each page has an example, so you can see how it works first.</p><div class="hero-actions">${link('See all workbooks', '#all-products', 'button')}${link('Get the free checklist', leadPath, 'text-link')}</div></div>`, 'purchase-section purchase-intro sales-intro') +
   section(`<div class="section-head"><h2>Start here</h2></div>${productChoices(false)}`, 'purchase-section') +
   (checkoutEnabled ? assurances : '') +
-  section(`<h2>Browse our workbooks and tools</h2><ul class="shelf">${catalog.filter(({ id }) => id > 6 && isAvailable(id)).map(shelfCard).join('')}</ul>`, 'plain shelf-section') +
+  section(`<h2 id="all-products" tabindex="-1">Browse our workbooks and tools</h2><ul class="shelf">${catalog.filter(({ id }) => id > 6 && isAvailable(id)).map(shelfCard).join('')}</ul>`, 'plain shelf-section') +
   section(`<div class="editorial-split"><div><h2>Questions about our products</h2></div>${accordion([
     ['Which products can I buy today?', `Every product on this page is ready to download.${spreadsheetOnSale ? ` The ${link(productById(7).title, productPath(productById(7)))} is an add-on, so you order it with the ${link('Frugal Living Starter Kit', starterKitPath)}.` : ''}`],
     ['How will I get my order?', 'Our products are digital. After you pay, your download opens in the same browser. Nothing is mailed to you.'],

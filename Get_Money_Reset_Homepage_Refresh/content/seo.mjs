@@ -74,6 +74,7 @@ export const toolGuides = {
   debt: {
     card: 'Estimate the months and interest left on a credit card or loan.',
     cardTitle: 'How long until this debt is paid off?',
+    action: 'Use the free payoff calculator',
     glyph: 'clipboard',
     related: [5, 'savings', 3],
     guide: 'debt-snowball-vs-avalanche',
@@ -92,6 +93,7 @@ export const toolGuides = {
   savings: {
     card: 'Find out how much to set aside each payday or month to reach a goal.',
     cardTitle: 'How much should I save each payday?',
+    action: 'Use the free savings calculator',
     glyph: 'coins',
     related: [5, 3, 'split'],
     guide: 'sinking-funds',
@@ -110,6 +112,7 @@ export const toolGuides = {
   split: {
     card: 'Compare an even split with one based on what each person takes home.',
     cardTitle: 'How should we split the bills?',
+    action: 'Use the free bill splitter',
     glyph: 'home',
     related: [5, 'savings', 3],
     guide: 'split-bills-with-roommates',
@@ -128,6 +131,7 @@ export const toolGuides = {
   2: {
     card: 'Answer three questions to find one money task you can work on this week.',
     cardTitle: 'I don’t know where to start.',
+    action: 'Take the free scorecard',
     glyph: 'check-circle',
     related: [5, 3, 4],
     guide: 'budget-until-payday',
@@ -146,6 +150,7 @@ export const toolGuides = {
   3: {
     card: 'Add up a week of spending and see which category took the most.',
     cardTitle: 'Where did the week’s money go?',
+    action: 'Add up my week for free',
     glyph: 'wallet',
     related: [5, 'savings', 4],
     guide: 'find-subscriptions-to-cancel',
@@ -164,6 +169,7 @@ export const toolGuides = {
   4: {
     card: 'Check what’s in the kitchen, pick meals with shared ingredients, and list what’s missing.',
     cardTitle: 'What can I make before buying more groceries?',
+    action: 'Use the free grocery planner',
     glyph: 'utensils',
     related: [5, 3, 'savings'],
     guide: 'budget-until-payday',
@@ -182,6 +188,7 @@ export const toolGuides = {
   5: {
     card: 'Compare the money you have with the bills and essentials still to come.',
     cardTitle: 'What’s due before payday?',
+    action: 'Use the free payday planner',
     glyph: 'calendar',
     related: [3, 4, 'savings'],
     guide: 'budget-until-payday',
