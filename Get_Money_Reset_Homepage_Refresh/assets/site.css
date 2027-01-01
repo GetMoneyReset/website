@@ -1396,7 +1396,7 @@ p { margin: 0 0 16px }
   .tool-hero .resource-example { align-self: start; }
   .pp-peek { height: 150px; }
   .pp-beside .pp-top { align-items: start; }
-  .pp-beside .pp-peek { height: 96px; }
+  .pp-beside .pp-peek { height: 88px; }
 }
 @media (max-width: 899px) {
   /* Show the product right after the introduction, then the details and the order form. */
@@ -1426,3 +1426,9 @@ p { margin: 0 0 16px }
   .tool-hero .resource-fields { gap: 9px; }
   .tool-hero .resource-fields > p { font-size: 14px; line-height: 1.4; }
 }
+
+/* Many visitors are over 55, so sales and signup text is never smaller than 16px. */
+.button { font-size: 16px; }
+.signup label, .signup .small, .pp-hero :is(.sales-name, .offer-format), .kit-checkout :is(.order-promise, .kit-delivery, .opt-in, .opt-in a, .kit-format), .purchase-links a,
+.pp-receipt small, .pp-receipt-note, .pp-yearly-fields label, .pp-day p, .pp-buy span, .pp-plan small, .pp-plan li b, .cl-tasks small, .cl-tasks b,
+.suggestion, .suggestion :is(p, span, .eyebrow), .suggestion-status, .hero-offer, .buy-bar p { font-size: 16px; }

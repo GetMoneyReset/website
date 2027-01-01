@@ -16,7 +16,7 @@ const sample = ([name, title], attributes = 'loading="lazy"') => `<img src="/ass
 const times = [5, 10, 15]
 
 export const checklistPage = (ui, { signup, questions, kit }) => `<section class="section pp-hero pp-sky cl-hero"><div class="wrap"><div class="cl-top">
-    <div><p class="sales-name">Free 25-Day Checklist</p><h1>Where did your last paycheck go?</h1>
+    <div><p class="sales-name">Free 25-Day Checklist</p><h1>Where did last month’s money go?</h1>
       <p class="lede">Find out with one small task a day, and catch the charges you forgot about.</p>
       <div class="cl-signup"><h2>Get the free PDF by email</h2><p>No payment and no bank login.</p>${signup}</div></div>
     <figure class="cl-pages">${sample(samples[1], 'aria-hidden="true"').replace(/alt="[^"]*"/, 'alt=""')}${sample(samples[0], 'fetchpriority="high"')}</figure>

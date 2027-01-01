@@ -280,7 +280,7 @@ const suggestions = id => {
 const familyGuides = { 2: ['budget-until-payday', 'budget-with-irregular-income'], 3: ['sinking-funds', 'start-an-emergency-fund'], 4: ['debt-snowball-vs-avalanche', 'what-to-do-when-you-cant-pay-a-bill'], 5: ['split-bills-with-roommates', 'cost-of-moving-into-an-apartment'], 6: ['budget-until-payday', 'set-a-grocery-budget'], 7: ['start-an-emergency-fund', 'sinking-funds'], 8: ['budget-until-payday', 'start-an-emergency-fund'], 9: ['budget-with-irregular-income', 'debt-snowball-vs-avalanche'] }
 const detailSection = ({ id }) => {
   const details = productDetails[id]
-  if (salesPages[id]) return section(`<div class="editorial-split"><div><h2>Common questions</h2><p class="lede">Can’t find your answer? ${link('Ask our team', '/support/')}.</p></div>${accordion(details.faqs.map(([question, answer]) => [question, e(answer)]))}</div>`, 'purchase-section')
+  if (salesPages[id]) return section(`<div class="editorial-split"><div><h2>Common questions</h2><p class="lede">Can’t find your answer? ${link('Ask our team', '/support/')}.</p></div>${accordion([...details.faqs.map(([question, answer]) => [question, e(answer)]), ...(prices[id] && workbookOffers[id] ? workbookQuestions : [])])}</div>`, 'purchase-section')
   return section(`<div class="editorial-split"><div><h2>Who it’s for</h2><p class="lede">${e(details.who)}</p></div><div><h2>Common questions</h2>${accordion(details.faqs.map(([question, answer]) => [question, e(answer)]))}</div></div>`, 'purchase-section')
 }
 const freeStart = (product, { toolLabel, toolSlug, toolPath: path = funnelPath(toolSlug) }) => section(`<div class="free-start"><div><h2>${prices[product.id] ? 'Want to try something free first?' : 'Start for free today'}</h2>
@@ -323,6 +323,11 @@ const exampleActions = (tool, target = '#product-example', label = 'See how it w
 // Most people aren't ready to buy on their first visit, so the workbook pages also offer the free checklist by email.
 const freeOffer = id => prices[id] ? freeChecklist('Not ready to buy?', 'Start with our free 25-Day Checklist. It gives you one small money task a day, and the PDF comes by email.') : ''
 const designUi = { freeOffer, e, link, section, statusPill, productCover, checkList, pageHeight, price: id => prices[id] ? usd(prices[id]) : '' }
+const workbookQuestions = [
+  ['Do I need Excel or a computer?', 'No. You can print the workbook and fill it in by hand. The spreadsheet is optional, and you’ll need a program that opens Excel files to use it.'],
+  ['Does it work with Social Security or a pension?', 'Yes. Use whatever money you have coming in, including Social Security, a pension, or a paycheck.'],
+  ['How do I get it after I pay?', `Your files open on your order page, and we email you a download link too. If you get stuck, ${link('send us a message', '/support/')} and we’ll help.`]
+]
 // The workbook pages keep the price in view on phones, and mention the guarantee in the closing band instead of in a section of its own.
 const workbookOffers = {
   9: { name: 'Bill Calendar', button: 'Get the bill calendar', lede: 'Put every due date, amount, and payment on one list, so you can see what’s paid and what’s next.' },
