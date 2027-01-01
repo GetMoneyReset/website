@@ -1,5 +1,5 @@
 import { isCourse, workbookPages, workbookV3 } from './content/checkout-details.mjs'
-import { catalogOnSale, incompleteCatalogProducts } from './server/catalog-checkout.mjs'
+import { catalogOnSale, catalogProducts, incompleteCatalogProducts } from './server/catalog-checkout.mjs'
 import { productDetails } from './content/product-details.mjs'
 import { freeToolOffers, offerMap } from './content/offer-map.mjs'
 import { productOffers } from './content/product-offers.mjs'
@@ -434,7 +434,7 @@ const catalogPurchase = id => {
   const item = catalogOnSale.find(entry => entry.id === id)
   if (!item) return ''
   const price = new Intl.NumberFormat('en-US', {style:'currency', currency: item.currency}).format(item.cents / 100)
-  return `<form class="purchase-panel kit-checkout" id="order" tabindex="-1" action="/api/starter-kit-checkout" method="post">
+  return `<form class="purchase-panel kit-checkout" id="order" tabindex="-1" action="/api/starter-kit-checkout" method="post" data-product="${e(item.name)}">
     <input type="hidden" name="offer" value="${e(item.sku)}">
     <div class="kit-price-row"><strong>One-time price</strong><span class="kit-amount">${e(price)} USD</span></div>
     <button type="submit" class="button">Go to secure checkout · ${e(price)}</button>
@@ -584,7 +584,7 @@ const trackerPreviews = `<div class="sheet-features">
     ${trackerSheet('bills', 462, 1449, 'Know which bills are next', 'Each bill shows whether it’s paid, coming up, or missing an amount, so you know what to do about it.', 'Bill Tracker sheet with due dates, amounts, and the next step for each bill.')}
     ${trackerSheet('goals', 216, 1227, 'Turn a goal into a monthly amount', 'Enter the goal, the date, and what you’ve saved so far. The sheet works out what to set aside each month.', 'Savings Goals sheet with targets, progress, and the monthly amount needed.')}
   </div>`
-const kitCheckout = `<form id="starter-kit-order" tabindex="-1" class="kit-checkout purchase-panel order-card" action="/api/starter-kit-checkout" method="post">
+const kitCheckout = `<form id="starter-kit-order" tabindex="-1" class="kit-checkout purchase-panel order-card" action="/api/starter-kit-checkout" method="post" data-product="${e(starterKit.name)}">
   <h2>Your order</h2>
   ${orderItem(6, '25-page fillable or printable PDF', kitPrice)}
   ${spreadsheetOffer}
@@ -666,7 +666,7 @@ add(starterKitPath, 'Frugal Living Starter Kit', 'A 25-page fillable or printabl
     productData: { name: starterKit.name, sku: starterKit.sku, cents: starterKit.cents }
   })
 
-const offerCard = ({ id, item, price, format, includes, skipLabel, skipPath, note, source = '' }) => price ? `<form class="purchase-panel kit-checkout order-card" id="order" tabindex="-1" action="/api/starter-kit-checkout" method="post">
+const offerCard = ({ id, item, price, format, includes, skipLabel, skipPath, note, source = '' }) => price ? `<form class="purchase-panel kit-checkout order-card" id="order" tabindex="-1" action="/api/starter-kit-checkout" method="post" data-product="${e(item.name)}">
     <input type="hidden" name="offer" value="${item.sku}">${source ? `\n    <input type="hidden" name="offer_source" value="${source}">` : ''}
     <h2>${source ? 'Your order' : 'Add it to what you have'}</h2>
     ${orderItem(id, format, usd(price))}
@@ -1063,6 +1063,12 @@ function structuredData(page) {
   return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c')}</script>`
 }
 
+const orderPages = new Set([starterKitDownloadPath, budgetingSystemDownloadPath, roommateToolkitDownloadPath, orderStatusPath])
+const productNames = e(JSON.stringify(Object.fromEntries([starterKit, budgetingSystem, roommateToolkit, ...catalogProducts.filter(item => item.approved)].map(({ sku, name }) => [sku, name]))))
+// The free tools never load analytics. Order pages load it only to report a purchase.
+const analyticsTag = page => !analyticsEnabled || page === notFound || freeResourcePaths.has(page.path) || page.path === downloadRecoveryPath ? '' :
+  `<script type="module" src="/assets/analytics.js" data-analytics${analyticsScript ? ` data-analytics-script="${e(analyticsScript)}"` : ''}${orderPages.has(page.path) ? ` data-order-page data-products="${productNames}"` : ''}></script>`
+
 function layout(page) {
   const title = searchTitle(page)
   const description = searchDescription(page)
@@ -1093,9 +1099,7 @@ ${structuredData(page)}
 <footer class="footer footer-home"><div class="wrap"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="/" aria-label="Get Money Reset home"><img src="/assets/logos/compact.webp" alt="" width="520" height="134"></a><p>Simple money tools and guides for everyday life.</p>
 <nav class="footer-socials" aria-label="Social media">${socialLinks.map(({ label, icon: name, href }) => `<a href="${e(href)}" aria-label="${e(label)}"><img src="/assets/icons/${e(name)}.svg" alt="" width="20" height="20"></a>`).join('')}</nav></div>
 ${footerGroups.map(([heading, links]) => `<div><h2>${e(heading)}</h2><ul>${links.map(([label,path])=>`<li>${link(label,path)}</li>`).join('')}</ul></div>`).join('')}</div>
-<div class="footer-base"><small>© ${new Date().getUTCFullYear()} Get Money Reset LLC</small>${link(email, contact())}</div></div></footer>${analyticsEnabled && page !== notFound && !freeResourcePaths.has(page.path) && page.path !== starterKitDownloadPath && page.path !== budgetingSystemDownloadPath && page.path !== roommateToolkitDownloadPath && page.path !== orderStatusPath && page.path !== downloadRecoveryPath
-  ? `<script type="module" src="/assets/analytics.js"${analyticsScript ? ` data-analytics-script="${e(analyticsScript)}"` : ''}></script>`
-  : ''}</body></html>`
+<div class="footer-base"><small>© ${new Date().getUTCFullYear()} Get Money Reset LLC</small>${link(email, contact())}</div></div></footer>${analyticsTag(page)}</body></html>`
 }
 
 await rm('dist', {recursive:true, force:true})
