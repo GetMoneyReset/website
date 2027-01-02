@@ -36,6 +36,6 @@ export const socialLinks = [
   { label: 'Pinterest', icon: 'pinterest', href: 'https://pin.it/sYt1M53m4' }
 ]
 
-// The public ID of our Meta Pixel. Meta counts signups, checkouts, and purchases that come from our ads. Clear it to turn the Pixel off.
-export const metaPixelId = '2149880165736388'
+// The public ID of our Meta Pixel. Meta counts signups, checkouts, and purchases that come from our ads. It is empty, so the Pixel is off. Before adding an ID (ours is 2149880165736388), update the privacy policy.
+export const metaPixelId = ''
 export const privacyChoicesPath = '/privacy-choices/'
