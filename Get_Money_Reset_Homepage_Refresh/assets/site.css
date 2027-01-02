@@ -1433,11 +1433,7 @@ p { margin: 0 0 16px }
 .pp-receipt small, .pp-receipt-note, .pp-yearly-fields label, .pp-day p, .pp-buy span, .pp-plan small, .pp-plan li b, .cl-tasks small, .cl-tasks b,
 .suggestion, .suggestion :is(p, span, .eyebrow), .suggestion-status, .hero-offer, .buy-bar p { font-size: 16px; }
 
-/* The free checklist, right under the price on the pages our ads link to */
+/* The link to the free checklist, right under the price on the pages our ads link to */
 .kit-checkout .free-jump { display: flex; align-items: center; justify-self: center; min-height: 44px; margin-block: -6px; color: var(--gmr-primary); font-size: 16px; font-weight: 600; text-underline-offset: 4px; }
-.pp-free-card { max-width: 28rem; margin-top: 18px; color: var(--gmr-text); }
-.pp-free-card h2 { color: var(--gmr-navy); }
-.pp-free-card .signup { max-width: none; scroll-margin-top: 110px; }
-.pp-free-card .signup a { color: var(--gmr-primary); }
-.buy-bar p a { display: inline-block; min-height: 24px; color: var(--gmr-primary); text-underline-offset: 3px; }
 .buy-bar .button { flex: none; white-space: nowrap; }
+.kit-checkout .free-jump + * { justify-self: stretch; width: 100%; max-width: none; }

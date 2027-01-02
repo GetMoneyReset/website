@@ -11,7 +11,7 @@ const hero = (ui, product, { tone, headline, lede, actions, scene, beside = fals
   <div class="pp-top"><div class="pp-copy">
     <p class="sales-name"><span>${ui.e(product.title)}</span>${ui.price(product.id) ? '' : ui.statusPill(product.id)}</p>
     <h1>${ui.e(headline)}</h1><p class="lede">${ui.e(lede)}</p>
-    <p class="offer-format">${ui.price(product.id) ? 'Print it or type in it. Excel file included.' : ui.e(product.format)}</p>${beside ? (ui.price(product.id) ? peek(ui, product.id) : '') + actions + ui.freeCard(product.id) : ''}</div>
+    <p class="offer-format">${ui.price(product.id) ? 'Print it or type in it. Excel file included.' : ui.e(product.format)}</p>${beside ? (ui.price(product.id) ? peek(ui, product.id) : '') + actions : ''}</div>
     ${beside ? scene : `<div class="pp-order">${ui.price(product.id) ? peek(ui, product.id) : ''}${actions}</div>`}</div>
   ${beside ? '' : scene}</div></section>`
 
