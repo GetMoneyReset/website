@@ -2,7 +2,7 @@
   "preamble": [
     "GET MONEY RESET LLC",
     "COMPREHENSIVE PRIVACY POLICY\nAND PERSONAL INFORMATION NOTICE",
-    "Policy Version: 1.2\nLast Updated: December 31, 2026\nCompany: Get Money Reset LLC\nOperating Brand: Get Money Reset / Money Reset\nWebsite: https://getmoneyreset.com\nPrivacy Contact: operations@getmoneyreset.com\nJurisdiction: United States, including applicable California privacy law"
+    "Policy Version: 1.3\nLast Updated: January 1, 2027\nCompany: Get Money Reset LLC\nOperating Brand: Get Money Reset / Money Reset\nWebsite: https://getmoneyreset.com\nPrivacy Contact: operations@getmoneyreset.com\nJurisdiction: United States, including applicable California privacy law"
   ],
   "sections": [
     {
@@ -347,8 +347,8 @@
       "title": "18. Advertising and Analytics Providers",
       "blocks": [
         "18.1. We may use advertising and analytics platforms to understand website activity,\nmeasure campaigns, and assess conversion events.",
-        "18.2. We do not currently use advertising pixels or advertising conversion tracking on our website. We do upload email addresses to Meta for advertising, as described in Section 47.3.",
-        "18.3. If we begin using advertising measurement, events may include page visits, lead submissions, purchase completions, or other interactions.",
+        "18.2. We use the Meta Pixel on some pages of our website to measure and improve our Facebook and Instagram ads, as described in Section 22. We also upload email addresses to Meta for advertising, as described in Section 47.3.",
+        "18.3. The events we measure are page visits, free checklist signups, started checkouts, and completed purchases.",
         "18.4. These events may involve technical identifiers and information about the relevant\ninteraction.",
         "18.5. Advertising providers may use information under their own applicable terms and\nprivacy policies.",
         "18.6. Some advertising-related disclosures may constitute a sale or sharing of personal\ninformation under applicable laws, even where the Company does not receive direct\nmonetary payment for the information.",
@@ -367,9 +367,9 @@
       "level": 3,
       "title": "19. Cookies and Similar Technologies",
       "blocks": [
-        "19.1. Our website uses a small number of cookies and similar technologies. We do not currently use advertising cookies.",
+        "19.1. Our website uses a small number of cookies and similar technologies. Some of them are used for advertising.",
         "19.2. They are:",
-        "●   Order cookies. After you buy something, we save a cookie in your browser that lets you open your order page and download your files. It lasts 7 days; and\n   ●   Campaign information. If you visit our free checklist pages from a link that includes campaign details, we may keep those details in your browser until you close the tab, so we know which link brought you to us.",
+        "●   Order cookies. After you buy something, we save a cookie in your browser that lets you open your order page and download your files. It lasts 7 days;\n   ●   Meta Pixel cookies. On pages that use the Meta Pixel, cookies named _fbp and _fbc may be saved so Meta can connect a visit with an ad. Meta sets how long they last, usually up to 90 days;\n   ●   Your ad tracking choice. If you turn ad tracking off, we save that choice in your browser; and\n   ●   Campaign information. If you visit our free checklist pages from a link that includes campaign details, we may keep those details in your browser until you close the tab, so we know which link brought you to us.",
         "19.3. Stripe may set its own cookies on its payment page, including for security and fraud prevention. Those are covered by Stripe's privacy policy.",
         "19.4. If we add technologies that require your choice or consent, we will tell you and provide that choice."
       ]
@@ -387,7 +387,7 @@
       "level": 3,
       "title": "21. Analytics Technologies",
       "blocks": [
-        "21.1. We use Vercel Web Analytics to understand which pages people visit, how they found us, and how the website is performing.",
+        "21.1. We use Vercel Web Analytics to understand which pages people visit, how they found us, and how the website is performing. We also count when someone stays on or scrolls a sales or checklist page, starts a checkout, completes a purchase, or requests our free checklist, along with the page or product and the ad or link that brought them to us. We do not include names, email addresses, order numbers, or anything entered into our tools in these events.",
         "21.2. It does not use cookies. It may process information such as the page visited, the website that referred you, your approximate location, and your browser and device type. Vercel states that it recognizes a visit using a code created from the request your browser sends, and that this code is reset every day.",
         "21.3. We may use aggregated reports to evaluate marketing and site performance.",
         "21.4. Aggregation does not automatically make the underlying raw event information\nanonymous.",
@@ -398,9 +398,9 @@
       "level": 3,
       "title": "22. Advertising Pixels and Conversion Events",
       "blocks": [
-        "22.1. We do not currently use Meta Pixel, the Pinterest tag, or a similar advertising pixel on our website, and our website does not send purchase or signup events to advertising platforms. Separately, we upload email addresses to Meta, as described in Section 47.3.",
+        "22.1. We use the Meta Pixel on our sales, free checklist, and order pages. It tells Meta, which runs Facebook and Instagram, when someone visits a sales or checklist page, requests our free checklist, starts a checkout, or completes a purchase, along with the product and its price. Meta also receives information such as your IP address, browser and device details, the page address, and Meta cookies, and may connect it with your Facebook or Instagram account. We use this to see which ads work, show ads to people more likely to be interested, and show ads to people who have visited us. We do not send Meta your name, email address, or order number through the Pixel, and we do not load it on our free tools or guides. Separately, we upload email addresses to Meta, as described in Section 47.3.",
         "22.2. Our website links to our social media pages. If you follow one of those links, that platform's own privacy policy applies.",
-        "22.3. Before we begin using an advertising pixel or a server-side conversion tool, we will update this Policy and provide any opt-out choices required by law, including recognizing legally required opt-out preference signals.",
+        "22.3. You can turn the Meta Pixel off at any time on our Your Privacy Choices page, at www.getmoneyreset.com/privacy-choices/, which is linked at the bottom of every page. We do not load it in browsers that send a Global Privacy Control signal. Before we add another advertising pixel or a similar tool, we will update this Policy.",
         "22.4. We do not intend to include personal budgeting entries or banking credentials in any advertising event."
       ]
     },
@@ -420,7 +420,7 @@
       "title": "24. Global Privacy Control and Do Not Track",
       "blocks": [
         "24.1. The Global Privacy Control (GPC) is a browser-based mechanism that can\ncommunicate applicable privacy preferences.",
-        "24.2. Where legally required, we will process a recognized GPC signal as an opt-out of\nrelevant sale or sharing activities.",
+        "24.2. If your browser sends a GPC signal, we do not load the Meta Pixel in that browser. The signal does not tell us your email address, so to stop email uploads to Meta, contact us as described in Section 47.3.",
         "24.3. We will evaluate how the signal should apply to an identifiable account or particular\nbrowser in accordance with applicable law.",
         "24.4. Traditional browser Do Not Track signals and legally recognized opt-out preference\nsignals are not necessarily equivalent.",
         "24.7. We will not claim technical support for privacy signals that our websites are not\nconfigured to recognize."
@@ -758,7 +758,7 @@
         "We do not currently sell personal information to third parties for monetary or other valuable\nconsideration, as those terms are defined under applicable privacy laws.",
         "47.3. Current Sharing for Cross-Context Behavioral Advertising",
         "We upload email addresses from our customer and email lists to Meta, which runs Facebook and Instagram. We use them to show ads to those people, leave them out of ads, or reach similar people. Under some privacy laws, including California's, this may count as “sharing” personal information for advertising.",
-        "You can ask us to stop at any time. Email operations@getmoneyreset.com with the subject “Do Not Sell or Share My Personal Information.” We will leave your email address out of future uploads and remove it from lists we have already uploaded.",
+        "We also use the Meta Pixel on some pages, as described in Section 22. This may count as “sharing” under the same laws. You can turn it off at www.getmoneyreset.com/privacy-choices/.\nYou can ask us to stop uploading your email address at any time. Email operations@getmoneyreset.com with the subject “Do Not Sell or Share My Personal Information.” We will leave your email address out of future uploads and remove it from lists we have already uploaded.",
         "47.4. Reservation of Future Business Practices",
         "We reserve the right to introduce, modify, or expand our use of advertising platforms,\nanalytics providers, marketing technologies, and other third-party services in the future, to\nthe extent permitted by applicable law.",
         "Such activities may involve the collection, processing, disclosure, sale, or sharing of\npersonal information where legally permissible.",

@@ -11,7 +11,7 @@ import { searchListing, toolGuides } from './content/seo.mjs'
 import { calculators, guides, guidePath, guidesPath, guidesPublished } from './content/guides.mjs'
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { email, policies, socialLinks } from './content/site.mjs'
+import { email, metaPixelId, policies, privacyChoicesPath, socialLinks } from './content/site.mjs'
 
 import { orderStatusPath, downloadRecoveryPath, budgetingSystemPath, budgetingSystemDownloadPath, roommateToolkitPath, roommateToolkitDownloadPath, funnelPath, checklistPath as leadPath, checklistInboxPath, checklistRetryPath, checklistThanksPath, starterKitPath, starterKitDownloadPath, starterKitRetryPath } from './content/funnel-routes.mjs'
 const leadLabel = 'Get the free checklist'
@@ -454,7 +454,7 @@ const catalogPurchase = id => {
   const item = catalogOnSale.find(entry => entry.id === id)
   if (!item) return ''
   const price = new Intl.NumberFormat('en-US', {style:'currency', currency: item.currency}).format(item.cents / 100)
-  return `<form class="purchase-panel kit-checkout" id="order" tabindex="-1" action="/api/starter-kit-checkout" method="post" data-product="${e(item.name)}">
+  return `<form class="purchase-panel kit-checkout" id="order" tabindex="-1" action="/api/starter-kit-checkout" method="post" data-product="${e(item.name)}" data-price="${item.cents / 100}">
     <input type="hidden" name="offer" value="${e(item.sku)}">
     <div class="kit-price-row"><strong>One-time price</strong><span class="kit-amount">${e(price)} USD</span></div>
     <button type="submit" class="button">${workbookOffers[id]?.button ?? 'Go to secure checkout'} · ${e(price)}</button>
@@ -606,7 +606,7 @@ const trackerPreviews = `<div class="sheet-features">
     ${trackerSheet('bills', 462, 1449, 'Know which bills are next', 'Each bill shows whether it’s paid, coming up, or missing an amount, so you know what to do about it.', 'Bill Tracker sheet with due dates, amounts, and the next step for each bill.')}
     ${trackerSheet('goals', 216, 1227, 'Turn a goal into a monthly amount', 'Enter the goal, the date, and what you’ve saved so far. The sheet works out what to set aside each month.', 'Savings Goals sheet with targets, progress, and the monthly amount needed.')}
   </div>`
-const kitCheckout = `<form id="starter-kit-order" tabindex="-1" class="kit-checkout purchase-panel order-card" action="/api/starter-kit-checkout" method="post" data-product="${e(starterKit.name)}">
+const kitCheckout = `<form id="starter-kit-order" tabindex="-1" class="kit-checkout purchase-panel order-card" action="/api/starter-kit-checkout" method="post" data-product="${e(starterKit.name)}" data-price="${starterKit.cents / 100}">
   <h2>Your order</h2>
   ${orderItem(6, '25-page fillable or printable PDF', kitPrice)}
   ${spreadsheetOffer}
@@ -688,7 +688,7 @@ add(starterKitPath, 'Frugal Living Starter Kit', 'A 25-page fillable or printabl
     productData: { name: starterKit.name, sku: starterKit.sku, cents: starterKit.cents }
   })
 
-const offerCard = ({ id, item, price, format, includes, skipLabel, skipPath, note, source = '' }) => price ? `<form class="purchase-panel kit-checkout order-card" id="order" tabindex="-1" action="/api/starter-kit-checkout" method="post" data-product="${e(item.name)}">
+const offerCard = ({ id, item, price, format, includes, skipLabel, skipPath, note, source = '' }) => price ? `<form class="purchase-panel kit-checkout order-card" id="order" tabindex="-1" action="/api/starter-kit-checkout" method="post" data-product="${e(item.name)}" data-price="${price / 100}">
     <input type="hidden" name="offer" value="${item.sku}">${source ? `\n    <input type="hidden" name="offer_source" value="${source}">` : ''}
     <h2>${source ? 'Your order' : 'Add it to what you have'}</h2>
     ${orderItem(id, format, usd(price))}
@@ -1020,6 +1020,14 @@ add(productsPath, 'Budgeting workbooks and spreadsheets', 'Browse Get Money Rese
     ['Where should I start?', `If money is tight right now, try the ${link('free payday planner', funnelPath('next-payday-survival-planner'))} first. If you want to work on your spending over the month, start with the checklist or the Starter Kit.`]
   ])}</div>`, 'purchase-section'))
 
+if (metaPixelId) add(privacyChoicesPath, 'Your privacy choices', 'Turn ad tracking on or off in your browser, and ask us to stop using your email address for ads.', 'Let visitors opt out of ad tracking.', 'Change the ad tracking setting.',
+  intro('Your privacy choices', 'We use the Meta Pixel on some pages to see which Facebook and Instagram ads lead to signups and sales. You can turn it off here.') +
+  section(`<div class="narrow prose"><h2>Ad tracking on our website</h2><p id="ad-choice-status" role="status">Turn on JavaScript to change this setting. Without it, the Meta Pixel doesn’t load.</p>
+    <p><button class="button" type="button" id="ad-choice" hidden></button></p>
+    <p>This setting applies to the browser you’re using now. If you clear your browser data or switch to another device, set it again.</p>
+    <h2>Your email address</h2><p>We also upload email addresses to Meta for ads. To stop that, ${link('email us', contact('Do Not Sell or Share My Personal Information'))} and we’ll leave yours out and remove it from lists we’ve already uploaded.</p>
+    <p>Our ${link('privacy policy', '/legal/privacy/')} explains what we share.</p></div><script src="/assets/privacy-choices.js" type="module"></script>`, 'plain'), {noindex:true})
+
 const sitemapSections = [
   ['Main pages', ['/', toolsPath, productsPath, '/about/', '/mission/', '/contact/', '/support/']],
   ['Free tools', [...freeResourcePaths, ...productOffers.filter(offer => offer.freeGuide).map(offer => funnelPath(catalog.find(item => item.id === offer.id).slug))]],
@@ -1087,10 +1095,14 @@ function structuredData(page) {
 }
 
 const orderPages = new Set([starterKitDownloadPath, budgetingSystemDownloadPath, roommateToolkitDownloadPath, orderStatusPath])
-const productNames = e(JSON.stringify(Object.fromEntries([starterKit, budgetingSystem, roommateToolkit, ...catalogProducts.filter(item => item.approved)].map(({ sku, name }) => [sku, name]))))
+const orderProducts = e(JSON.stringify(Object.fromEntries([
+  { ...starterKit, spreadsheet: spreadsheet.cents / 100 }, { ...budgetingSystem, cents: budgetingPrice }, { ...roommateToolkit, cents: roommatePrice }, ...catalogProducts.filter(item => item.approved)
+].map(({ sku, name, cents, spreadsheet }) => [sku, { name, price: cents / 100, spreadsheet }]))))
+// The Meta Pixel loads only where someone can sign up from an ad, buy, or finish an order.
+const pixelTag = page => metaPixelId && (orderPages.has(page.path) || page.path === leadPath || page.path === checklistInboxPath || page.body.includes(' data-product="')) ? ` data-pixel="${metaPixelId}"` : ''
 // The free tools never load analytics. Order pages load it only to report a purchase.
 const analyticsTag = page => !analyticsEnabled || page === notFound || freeResourcePaths.has(page.path) || page.path === downloadRecoveryPath ? '' :
-  `<script type="module" src="/assets/analytics.js" data-analytics${analyticsScript ? ` data-analytics-script="${e(analyticsScript)}"` : ''}${orderPages.has(page.path) ? ` data-order-page data-products="${productNames}"` : ''}></script>`
+  `<script type="module" src="/assets/analytics.js" data-analytics${analyticsScript ? ` data-analytics-script="${e(analyticsScript)}"` : ''}${orderPages.has(page.path) ? ` data-order-page data-products="${orderProducts}"` : ''}${pixelTag(page)}></script>`
 
 function layout(page) {
   const title = searchTitle(page)
@@ -1107,7 +1119,7 @@ function layout(page) {
   const footerGroups = [
     ['Get started', [[leadLabel, leadPath], ['Free tools', toolsPath], ['Guides', guidesPath], ['Products', productsPath], ['About', '/about/'], ['Our mission', '/mission/'], ['Site map', '/sitemap/']]],
     ['Get help', [['Customer support', '/support/'], ['Order status', orderStatusPath], ['Download help', downloadRecoveryPath], ['Contact us', '/contact/']]],
-    ['Policies', policies.map(policy => [policy.title, `/legal/${policy.slug}/`])]
+    ['Policies', [...policies.map(policy => [policy.title, `/legal/${policy.slug}/`]), ...(metaPixelId ? [['Your privacy choices', privacyChoicesPath]] : [])]]
   ]
   return `<!doctype html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${e(title)}</title><meta name="description" content="${e(description)}">
