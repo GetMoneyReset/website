@@ -35,3 +35,7 @@ export const socialLinks = [
   { label: 'Instagram', icon: 'instagram', href: 'https://www.instagram.com/startgetmoneyreset?cnvx=MW84a2tudDdyd21uZg%3D%3D&utm_source=qr' },
   { label: 'Pinterest', icon: 'pinterest', href: 'https://pin.it/sYt1M53m4' }
 ]
+
+// The public ID of our Meta Pixel. Meta counts signups, checkouts, and purchases that come from our ads. Clear it to turn the Pixel off.
+export const metaPixelId = '2149880165736388'
+export const privacyChoicesPath = '/privacy-choices/'
