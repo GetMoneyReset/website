@@ -265,7 +265,7 @@ const optIn = orderEmailsOn && signupEnabled ? `<div class="opt-in"><label><inpu
 const orderPromise = `<ul class="order-promise"><li>${icon('shield')}14-day money-back guarantee</li><li>${icon('lock')}Secure payment with Stripe</li></ul>`
 const orderItem = (id, format, price) => `<div class="order-item">${productCover(id, { sizes: '64px' })}<div><strong>${e(productById(id).title)}</strong><span class="kit-format">${e(format)}</span></div><span class="kit-amount">${price}</span></div>`
 // With early set, the bar also shows before the visitor has scrolled down to the order form, and its button goes straight to checkout.
-const buyBar = (label, price, target, action = 'See my order', early = false) => `<div class="buy-bar" data-buy-bar="${target}"${early ? ' data-early' : ''} hidden><p><strong>${e(label)}</strong><span${target === 'starter-kit-order' ? ' data-order-total' : ''}>${price}</span></p>${early ? `<button class="button" type="submit" form="${target}">${action}</button>` : link(action, `#${target}`, 'button')}</div>`
+const buyBar = (label, price, target, action = 'See my order', early = false, extra = '') => `<div class="buy-bar" data-buy-bar="${target}"${early ? ' data-early' : ''} hidden><p><strong>${e(label)}</strong><span${target === 'starter-kit-order' ? ' data-order-total' : ''}>${price}</span>${extra}</p>${early ? `<button class="button" type="submit" form="${target}">${action}</button>` : link(action, `#${target}`, 'button')}</div>`
 
 const suggestionCard = ([label, id]) => `<li class="suggestion">${productCover(id, { sizes: '88px', attributes: 'loading="lazy"' })}<div><p class="eyebrow">${label}</p>
   <h3>${link(productById(id).title, productPath(productById(id)))}</h3><p>${e(productById(id).summary)}</p><p class="suggestion-status">${usd(prices[id])}</p></div></li>`
@@ -322,7 +322,11 @@ const exampleActions = (tool, target = '#product-example', label = 'See how it w
 // The five workbook pages have their own designs. They end with the same fit advice, questions, guarantee, and suggestions as other sales pages.
 // Most people aren't ready to buy on their first visit, so the workbook pages also offer the free checklist by email.
 const freeOffer = id => prices[id] ? freeChecklist('Not ready to buy?', 'Start with our free 25-Day Checklist. It gives you one small money task a day, and the PDF comes by email.') : ''
-const designUi = { freeOffer, e, link, section, statusPill, productCover, checkList, pageHeight, price: id => prices[id] ? usd(prices[id]) : '' }
+// Ads send people who don't know us yet to these two pages, so the free checklist sits right under the price.
+const adPages = [11, 13]
+const freeCard = id => prices[id] && signupEnabled ? `<div class="cl-signup pp-free-card"><h2>Not ready to buy? Start free.</h2><p>Get our 25-Day Checklist by email. It’s one small money task a day.</p>${signup()}</div>` : ''
+const freeJump = id => adPages.includes(id) && signupEnabled ? `<a class="free-jump" href="#signup">Or start with the free checklist</a>` : ''
+const designUi = { freeOffer, freeCard, e, link, section, statusPill, productCover, checkList, pageHeight, price: id => prices[id] ? usd(prices[id]) : '' }
 const workbookQuestions = [
   ['Do I need Excel or a computer?', 'No. You can print the workbook and fill it in by hand. The spreadsheet is optional, and you’ll need a program that opens Excel files to use it.'],
   ['Does it work with Social Security or a pension?', 'Yes. Use whatever money you have coming in, including Social Security, a pension, or a paycheck.'],
@@ -337,7 +341,7 @@ const workbookOffers = {
   12: { name: 'Meal System', button: 'Get the meal system', lede: 'Start with the food you already have, plan meals that share ingredients, and buy only what’s missing.' }
 }
 const designedPage = (id, copy, tool) => productDesign(designUi, productById(id), { ...copy, lede: (prices[id] && workbookOffers[id]?.lede) || copy.lede }) + fitSection(id, 'purchase-soft') + detailSection(productById(id)) + (prices[id] && !workbookOffers[id] ? guarantee : '') + productClosing(designUi, id, Boolean(workbookOffers[id])) + suggestions(id) + freeStart(productById(id), tool) +
-  (prices[id] && workbookOffers[id] ? buyBar(workbookOffers[id].name, `${usd(prices[id])}, paid once`, 'order', 'Check out', true) : '')
+  (prices[id] && workbookOffers[id] ? buyBar(...(freeJump(id) ? [`${usd(prices[id])}, paid once`, ''] : [workbookOffers[id].name, `${usd(prices[id])}, paid once`]), 'order', 'Check out', true, freeJump(id) && '<a href="#signup">or get the free checklist</a>') : '')
 for (const product of catalog.filter(product => product.id > 5)) {
   const {id, title, format, summary, family} = product
   if (funnelPath(product.slug) === budgetingSystemPath) continue
@@ -454,6 +458,7 @@ const catalogPurchase = id => {
     <input type="hidden" name="offer" value="${e(item.sku)}">
     <div class="kit-price-row"><strong>One-time price</strong><span class="kit-amount">${e(price)} USD</span></div>
     <button type="submit" class="button">${workbookOffers[id]?.button ?? 'Go to secure checkout'} · ${e(price)}</button>
+    ${freeJump(id)}
     ${workbookOffers[id] ? orderPromise : ''}
     <p class="kit-delivery">After you pay, your files open on your order page in this browser.${emailedToo}</p>
     ${optIn}

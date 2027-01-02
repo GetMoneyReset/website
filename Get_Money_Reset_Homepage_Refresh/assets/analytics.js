@@ -1,7 +1,7 @@
 import { inject, track } from './vercel-analytics.mjs'
 import { campaignValue } from './funnel-tracking.js'
 
-// Counts page views and three custom events in Vercel Web Analytics: Checkout Started, Purchase, and Checklist Requested.
+// Counts page views and four custom events in Vercel Web Analytics: Checkout Started, Purchase, Checklist Requested, and Page Read.
 // Each event has at most two properties. Vercel discards events that go over the plan's limit.
 // Never add an email address, an order number, or anything typed into a tool.
 const { analyticsScript, orderPage, products } = document.querySelector('script[data-analytics]').dataset
@@ -21,6 +21,24 @@ if (orderPage === undefined) {
         from: from(data.get('utm_source'), data.get('utm_content'))
       })
     })
+  }
+
+  // On the sales and checklist pages, tell readers apart from people who leave right away. Each step counts once per visit.
+  if (document.querySelector('form[data-product], .cl-hero')) {
+    const read = action => track('Page Read', { page: location.pathname, action })
+    let seconds = 0
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible' && ++seconds === 15) {
+        clearInterval(timer)
+        read('Stayed 15 seconds')
+      }
+    }, 1000)
+    const onScroll = () => {
+      if (scrollY < innerHeight) return
+      removeEventListener('scroll', onScroll)
+      read('Scrolled past first screen')
+    }
+    addEventListener('scroll', onScroll, { passive: true })
   }
 
   // People land here from the signup form. Reloading the page or going back to it doesn't count again.
